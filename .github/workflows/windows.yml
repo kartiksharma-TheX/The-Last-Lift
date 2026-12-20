@@ -4,23 +4,28 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
-    paths-ignore:
-      - '**.md'
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thelastlift-unity-build
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Windows x64
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
+      - uses: actions/checkout@v4
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk \
                       /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
           df -h /
-
-      - name: Checkout
-        uses: actions/checkout@v4
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -32,17 +37,15 @@ jobs:
             Library-
 
       - name: Build Windows x64
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.0.58f2
-          containerRegistryImageVersion: '4'
           targetPlatform: StandaloneWindows64
+          customImage: unityci/editor:ubuntu-6000.3.30f1-windows-mono-4
           buildMethod: LastLift.EditorTools.CIBuild.BuildWindows64
-          versioning: Semantic
+          versioning: None
 
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
@@ -50,3 +53,4 @@ jobs:
           name: THE-LAST-LIFT-windows64
           path: build/StandaloneWindows64
           retention-days: 30
+          if-no-files-found: error

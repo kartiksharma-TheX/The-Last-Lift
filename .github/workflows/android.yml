@@ -1,32 +1,65 @@
 name: Android Build
 
+# Phone-only build. Two repository secrets are required, nothing else:
+#   UNITY_EMAIL, UNITY_PASSWORD   (your free Unity Personal account)
+# Repo > Settings > Secrets and variables > Actions > New repository secret
+# Personal accounts need no serial and no .ulf file — GameCI activates the
+# free seat from the email/password pair. Password must be letters+numbers only.
+
 on:
   workflow_dispatch:
+    inputs:
+      export_type:
+        description: 'apk = installable build · aab = Google Play upload'
+        required: true
+        default: 'apk'
+        type: choice
+        options: [apk, aab]
   push:
     branches: [ main ]
-    paths-ignore:
-      - '**.md'
+    paths-ignore: ['**.md']
 
+permissions:
+  contents: read
+
+# One Unity licence seat at a time: queue runs, never cancel a running activation.
 concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
+  group: thelastlift-unity-build
+  cancel-in-progress: false
 
 jobs:
-  build:
-    name: Android APK + AAB
+  check-secrets:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
     steps:
+      - id: check
+        env:
+          UE: ${{ secrets.UNITY_EMAIL }}
+          UP: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "${UE:-}" ] || [ -z "${UP:-}" ]; then
+            echo "ok=false" >> $GITHUB_OUTPUT
+            echo "::error::UNITY_EMAIL / UNITY_PASSWORD secrets are missing. Add them in Settings > Secrets and variables > Actions."
+          else
+            echo "ok=true" >> $GITHUB_OUTPUT
+            echo "Unity credentials present."
+          fi
+
+  build-apk:
+    name: Android APK
+    needs: check-secrets
+    if: needs.check-secrets.outputs.ok == 'true' && (github.event_name == 'push' || inputs.export_type == 'apk')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk \
                       /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
           df -h /
-
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          lfs: false
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -37,33 +70,22 @@ jobs:
             Library-Android-
             Library-
 
-      - name: Build APK
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          unityVersion: 6000.0.58f2
-          containerRegistryImageVersion: '4'
-          targetPlatform: Android
-          androidExportType: androidPackage
-          buildMethod: LastLift.EditorTools.CIBuild.BuildAndroidApk
-          versioning: Semantic
+      - name: Validate project before spending a licence seat
+        run: python3 tools/validate_project.py
 
-      - name: Build AAB
-        uses: game-ci/unity-builder@v4
+      - name: Build APK
+        id: unity_build
+        uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.0.58f2
-          containerRegistryImageVersion: '4'
           targetPlatform: Android
-          androidExportType: androidAppBundle
-          buildMethod: LastLift.EditorTools.CIBuild.BuildAndroidBundle
-          versioning: Semantic
+          customImage: unityci/editor:ubuntu-6000.3.30f1-android-4
+          buildMethod: LastLift.EditorTools.CIBuild.BuildAndroidApk
+          androidExportType: androidPackage
+          versioning: None
+          customParameters: -logFile /github/workspace/build/UnityEditor.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -73,6 +95,59 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Upload build report and editor log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thelastlift-android-logs
+          path: |
+            build/build-report-*.json
+            build/UnityEditor.log
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Size report
+        if: always()
+        run: |
+          echo "## Artifact sizes (measured, not estimated)" >> $GITHUB_STEP_SUMMARY
+          echo '| file | bytes | MB |' >> $GITHUB_STEP_SUMMARY
+          echo '|---|---|---|' >> $GITHUB_STEP_SUMMARY
+          find build -name '*.apk' 2>/dev/null | while read f; do
+            printf '| %s | %s | %.1f |\n' "$(basename $f)" "$(stat -c%s $f)" "$(echo "scale=2; $(stat -c%s $f)/1048576" | bc)" >> $GITHUB_STEP_SUMMARY
+          done
+
+  build-aab:
+    name: Android AAB
+    needs: check-secrets
+    if: needs.check-secrets.outputs.ok == 'true' && github.event_name == 'workflow_dispatch' && inputs.export_type == 'aab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk \
+                      /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h /
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+            Library-
+      - name: Build AAB
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          customImage: unityci/editor:ubuntu-6000.3.30f1-android-4
+          buildMethod: LastLift.EditorTools.CIBuild.BuildAndroidBundle
+          androidExportType: androidAppBundle
+          versioning: None
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
@@ -80,10 +155,3 @@ jobs:
           path: build/Android/*.aab
           retention-days: 30
           if-no-files-found: warn
-
-      - name: Size report
-        run: |
-          echo "## Build sizes" >> $GITHUB_STEP_SUMMARY
-          find build -name '*.apk' -o -name '*.aab' | while read f; do
-            printf '| %s | %s bytes (%.1f MB) |\n' "$(basename $f)" "$(stat -c%s $f)" "$(echo "scale=1; $(stat -c%s $f)/1048576" | bc)" >> $GITHUB_STEP_SUMMARY
-          done
