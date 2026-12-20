@@ -1,0 +1,89 @@
+name: Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android APK + AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk \
+                      /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+            Library-
+
+      - name: Build APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          containerRegistryImageVersion: '4'
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildMethod: LastLift.EditorTools.CIBuild.BuildAndroidApk
+          versioning: Semantic
+
+      - name: Build AAB
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          containerRegistryImageVersion: '4'
+          targetPlatform: Android
+          androidExportType: androidAppBundle
+          buildMethod: LastLift.EditorTools.CIBuild.BuildAndroidBundle
+          versioning: Semantic
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE-LAST-LIFT-android-apk
+          path: build/Android/*.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE-LAST-LIFT-android-aab
+          path: build/Android/*.aab
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Size report
+        run: |
+          echo "## Build sizes" >> $GITHUB_STEP_SUMMARY
+          find build -name '*.apk' -o -name '*.aab' | while read f; do
+            printf '| %s | %s bytes (%.1f MB) |\n' "$(basename $f)" "$(stat -c%s $f)" "$(echo "scale=1; $(stat -c%s $f)/1048576" | bc)" >> $GITHUB_STEP_SUMMARY
+          done

@@ -1,0 +1,26 @@
+name: Project Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  validate:
+    name: Static project checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate project structure
+        run: python tools/validate_project.py
+      - name: Report source size
+        run: |
+          echo "## Source size (Library excluded)" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          du -sh Assets Packages ProjectSettings tools >> $GITHUB_STEP_SUMMARY
+          du -sh . >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY

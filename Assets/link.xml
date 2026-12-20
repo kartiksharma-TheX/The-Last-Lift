@@ -1,0 +1,6 @@
+<linker>
+  <!-- JsonUtility needs these types intact even under Medium stripping. -->
+  <assembly fullname="Assembly-CSharp" preserve="all"/>
+  <assembly fullname="Unity.RenderPipelines.Universal.Runtime" preserve="all"/>
+  <assembly fullname="Unity.RenderPipelines.Core.Runtime" preserve="all"/>
+</linker>
