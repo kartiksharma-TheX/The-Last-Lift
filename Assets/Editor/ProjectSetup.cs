@@ -107,7 +107,7 @@ namespace LastLift.EditorTools
         {
             PlayerSettings.companyName = "Toxic Devil";
             PlayerSettings.productName = "THE LAST LIFT";
-            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.bundleVersion = "0.1.1";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, BundleId);
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, BundleId);
