@@ -49,3 +49,9 @@ build-config.json
 /Assets/Settings/URP-Mid.asset*
 /Assets/Settings/URP-High.asset*
 /Assets/Settings/UniversalRenderer*.asset*
+
+# Photoreal asset library (6.4 GB) — re-fetch with tools/fetch_photolibrary.sh
+PhotoLibrary/
+!PhotoLibrary/README.md
+# npm tooling (gltf-validator)
+node_modules/

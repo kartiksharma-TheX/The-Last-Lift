@@ -426,16 +426,16 @@ namespace LastLift.UI
                     GameManager.Instance.StartNewGame();
                     break;
                 case "menu.chapters":
-                    Toast("Chapters unlock as the campaign is built (Prologue ready).");
+                    MenuScreens.Open(MenuScreens.Kind.Chapters);
                     break;
                 case "menu.settings":
-                    Toast("Settings: use the pause menu in-game. Full settings screen in Phase 6.");
+                    MenuScreens.Open(MenuScreens.Kind.Settings);
                     break;
                 case "menu.extras":
-                    Toast("Extras: evidence gallery, 12 identities, endings. Phase 5.");
+                    MenuScreens.Open(MenuScreens.Kind.Extras);
                     break;
                 case "menu.credits":
-                    Toast("THE LAST LIFT — one dev, Unity 6 URP, procedural everything.");
+                    MenuScreens.Open(MenuScreens.Kind.Credits);
                     break;
                 case "menu.quit":
                     GameManager.Instance.QuitApp();
