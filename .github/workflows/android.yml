@@ -76,20 +76,32 @@ jobs:
       - name: Ensure build directory exists (logFile target)
         run: mkdir -p build
 
-      - name: Build APK
+      - name: Build APK (direct game-ci CLI, full log capture)
         id: unity_build
-        continue-on-error: true
-        uses: game-ci/unity-builder@v6
+        shell: bash
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           GAME_CI_COLLECT_UNITY_LOGS: "true"
-        with:
-          targetPlatform: Android
-          customImage: unityci/editor:ubuntu-6000.3.30f1-android-4
-          buildMethod: LastLift.EditorTools.CIBuild.BuildAndroidApk
-          androidExportType: androidPackage
-          versioning: None
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          TAG=$(gh api repos/game-ci/cli/releases/latest --jq .tag_name)
+          echo "game-ci CLI tag: $TAG"
+          curl -sSL "https://raw.githubusercontent.com/game-ci/cli/$TAG/scripts/install.sh" -o /tmp/gci-install.sh
+          BIN=$(bash /tmp/gci-install.sh "$TAG" "$HOME/.game-ci/bin" | tail -1)
+          echo "binary: $BIN"
+          set +e
+          "$BIN" build . \
+            --targetPlatform=Android \
+            --customImage=unityci/editor:ubuntu-6000.3.30f1-android-4 \
+            --buildMethod=LastLift.EditorTools.CIBuild.BuildAndroidApk \
+            --versioningStrategy=None \
+            --androidExportType=androidPackage \
+            2>&1 | tee build/cli-console.log
+          RC=${PIPESTATUS[0]}
+          echo "CLI exit code: $RC"
+          exit $RC
 
       - name: Surface Unity errors
         if: always()
@@ -114,6 +126,10 @@ jobs:
           fi
           echo "::error title=DIAG::workspace logs: $(find . -maxdepth 6 -name '*.log' -size +0c 2>/dev/null | head -8 | tr '\n' ' ')"
           echo "::error title=DIAG::UnityDiagnostics: $(ls -A Logs/UnityDiagnostics 2>/dev/null | head -8 | tr '\n' ' ')"
+          if [ -f build/cli-console.log ]; then
+            echo "::error title=CONSOLE::lines=$(wc -l < build/cli-console.log)"
+            tail -60 build/cli-console.log | while IFS= read -r l; do echo "::error title=COUT::${l:0:380}"; done
+          fi
           find . -maxdepth 6 -name '*.log' -size +0c 2>/dev/null | while IFS= read -r f; do
             grep -H "error CS[0-9]" "$f" 2>/dev/null
           done | sort -u | head -12 | while IFS= read -r l; do
@@ -139,6 +155,7 @@ jobs:
           path: |
             build/build-report-*.json
             build/UnityEditor.log
+            build/cli-console.log
             Logs/UnityDiagnostics/**
           retention-days: 7
           if-no-files-found: warn
