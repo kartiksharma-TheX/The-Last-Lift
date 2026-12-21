@@ -87,14 +87,14 @@ namespace LastLift.UI
                         label = "Look sensitivity",
                         get = () => GameSettings.LookSensitivity.ToString("0.00"),
                         step = d => GameSettings.LookSensitivity =
-                            Mathf.Clamp(GameSettings.LookSensitivity + d * 0.25f, 0.25f, 3f)
+                            Mathf.Clamp(GameSettings.LookSensitivity + (d ? 1f : -1f) * 0.25f, 0.25f, 3f)
                     });
                     _rows.Add(new Row
                     {
                         label = "Field of view",
                         get = () => Mathf.RoundToInt(GameSettings.Fov).ToString() + "°",
                         step = d => GameSettings.Fov =
-                            Mathf.Clamp(GameSettings.Fov + d * 5f, 70f, 110f)
+                            Mathf.Clamp(GameSettings.Fov + (d ? 1f : -1f) * 5f, 70f, 110f)
                     });
                     _rows.Add(new Row
                     {
@@ -113,7 +113,7 @@ namespace LastLift.UI
                         label = "Screen shake",
                         get = () => Mathf.RoundToInt(GameSettings.ShakeStrength * 100f) + "%",
                         step = d => GameSettings.ShakeStrength =
-                            Mathf.Clamp(Mathf.Round((GameSettings.ShakeStrength + d * 0.15f) * 100f) / 100f, 0f, 1.5f)
+                            Mathf.Clamp(Mathf.Round((GameSettings.ShakeStrength + (d ? 1f : -1f) * 0.15f) * 100f) / 100f, 0f, 1.5f)
                     });
                     _rows.Add(new Row
                     {
@@ -138,14 +138,14 @@ namespace LastLift.UI
                         label = "HUD scale",
                         get = () => GameSettings.HudScale.ToString("0.0") + "×",
                         step = d => GameSettings.HudScale =
-                            Mathf.Clamp(Mathf.Round((GameSettings.HudScale + d * 0.1f) * 10f) / 10f, 0.7f, 1.4f)
+                            Mathf.Clamp(Mathf.Round((GameSettings.HudScale + (d ? 1f : -1f) * 0.1f) * 10f) / 10f, 0.7f, 1.4f)
                     });
                     _rows.Add(new Row
                     {
                         label = "Master volume",
                         get = () => Mathf.RoundToInt(GameSettings.MasterVolume * 100f) + "%",
                         step = d => GameSettings.MasterVolume =
-                            Mathf.Clamp(Mathf.Round((GameSettings.MasterVolume + d * 0.1f) * 10f) / 10f, 0f, 1f)
+                            Mathf.Clamp(Mathf.Round((GameSettings.MasterVolume + (d ? 1f : -1f) * 0.1f) * 10f) / 10f, 0f, 1f)
                     });
                     _rows.Add(new Row
                     {

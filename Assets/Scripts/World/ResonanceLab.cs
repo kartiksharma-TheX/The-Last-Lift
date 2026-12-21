@@ -168,7 +168,7 @@ namespace LastLift.World
             if (!gm.HasFlag("separator"))
             {
                 gm.SetFlag("separator");
-                StartCoroutine(Run(gm));
+                StartCoroutine(Run(gm.Data));
                 return;
             }
 
