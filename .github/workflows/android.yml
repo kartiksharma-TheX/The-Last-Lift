@@ -73,8 +73,12 @@ jobs:
       - name: Validate project before spending a licence seat
         run: python3 tools/validate_project.py
 
+      - name: Ensure build directory exists (logFile target)
+        run: mkdir -p build
+
       - name: Build APK
         id: unity_build
+        continue-on-error: true
         uses: game-ci/unity-builder@v6
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -86,6 +90,33 @@ jobs:
           androidExportType: androidPackage
           versioning: None
           customParameters: -logFile /github/workspace/build/UnityEditor.log
+
+      - name: Surface Unity errors
+        if: always()
+        run: |
+          echo "Build outcome: ${{ steps.unity_build.outcome }}"
+          LOG=build/UnityEditor.log
+          if [ -f "$LOG" ]; then
+            echo "Editor log found: $(wc -l < "$LOG") lines" >> "$GITHUB_STEP_SUMMARY"
+            grep -E "error CS[0-9]+" "$LOG" | sort -u | head -30 | while IFS= read -r l; do
+              echo "::error title=Unity compile::$l"
+            done
+            grep -E "Exception|Aborting|Failed to|is missing" "$LOG" | sort -u | head -25 | while IFS= read -r l; do
+              echo "::error title=Unity::$l"
+            done
+            { echo '### Editor log tail'; echo '```'; tail -100 "$LOG"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::build/UnityEditor.log was not created"
+            {
+              echo "No editor log produced — Unity may have failed before starting."
+              echo '```'
+              docker images 2>/dev/null | head -8
+              df -h /
+              find . -maxdepth 4 -name "*.log" -size +0c 2>/dev/null | head -10
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "${{ steps.unity_build.outcome }}" != "success" ]; then exit 1; fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
