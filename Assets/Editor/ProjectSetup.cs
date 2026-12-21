@@ -75,7 +75,7 @@ namespace LastLift.EditorTools
                 urp.supportsCameraDepthTexture = true;
                 urp.supportsCameraOpaqueTexture = false;
                 urp.msaaSampleCount = 2;
-                urp.supportsTerrainHoles = false;
+                // supportsTerrainHoles is read-only in URP 17.3 (Unity 6000.3)
                 EditorUtility.SetDirty(urp);
             }
             catch (System.Exception e)
@@ -83,14 +83,8 @@ namespace LastLift.EditorTools
                 Debug.LogWarning("[Setup] URP retune skipped: " + e.Message);
             }
 
-            try
-            {
-                UniversalRenderPipelineGlobalSettings.Ensure();
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogWarning("[Setup] URP global settings: " + e.Message);
-            }
+            // UniversalRenderPipelineGlobalSettings is internal in URP 17.3;
+            // Unity creates/ensures it automatically on first load.
 
             GraphicsSettings.defaultRenderPipeline = urp;
             for (int i = 0; i < QualitySettings.names.Length; i++)
