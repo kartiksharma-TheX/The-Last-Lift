@@ -123,34 +123,18 @@ jobs:
         shell: bash
         run: |
           set +e
+          # GitHub allows only ~10 workflow annotations per step — emit FEW,
+          # single-line (newlines flattened), most important FIRST.
           OUT="${{ steps.unity_build.outcome }}"
-          echo "::error title=DIAG::outcome=$OUT"
-          echo "::error title=DOCKER::images: $(docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' 2>/dev/null | head -8 | tr '\n' '|')"
-          echo "::error title=DOCKER::containers: $(docker ps -a --format '{{.ID}} {{.Image}} {{.Status}}' 2>/dev/null | head -6 | tr '\n' '|')"
-          for c in $(docker ps -aq 2>/dev/null | head -3); do
-            echo "::error title=DOCKER::container $c exit=$(docker inspect -f '{{.State.ExitCode}} err={{.State.Error}}' "$c" 2>/dev/null)"
-            docker logs --tail 40 "$c" 2>&1 | while IFS= read -r l; do echo "::error title=CLOG::${l:0:380}"; done
-          done
-          GC="$HOME/.game-ci/game-ci.log"
-          if [ -f "$GC" ]; then
-            echo "::error title=DIAG::game-ci.log lines=$(wc -l < "$GC")"
-            head -10 "$GC" | while IFS= read -r l; do echo "::error title=GL0::${l:0:380}"; done
-            tail -14 "$GC" | while IFS= read -r l; do echo "::error title=GL1::${l:0:380}"; done
-          else
-            echo "::error title=DIAG::no game-ci.log; HOME: $(ls -A "$HOME" 2>/dev/null | head -20 | tr '\n' ' ')"
-          fi
-          echo "::error title=DIAG::workspace logs: $(find . -maxdepth 6 -name '*.log' -size +0c 2>/dev/null | head -8 | tr '\n' ' ')"
-          echo "::error title=DIAG::UnityDiagnostics: $(ls -A Logs/UnityDiagnostics 2>/dev/null | head -8 | tr '\n' ' ')"
+          echo "::error title=DIAG::outcome=$OUT console=$( [ -f build/cli-console.log ] && wc -l < build/cli-console.log || echo MISSING ) lines"
           if [ -f build/cli-console.log ]; then
-            echo "::error title=CONSOLE::lines=$(wc -l < build/cli-console.log)"
-            tail -60 build/cli-console.log | while IFS= read -r l; do echo "::error title=COUT::${l:0:380}"; done
+            echo "::error title=FATAL::$(grep -nE 'error CS[0-9]+|Exception|FAILURE|Aborting|Batchmode|Unable to|Cannot |is missing|No project|failed' build/cli-console.log | tail -30 | tr '\n' '~' | cut -c1-4500)"
+            echo "::error title=TAIL::$(tail -55 build/cli-console.log | tr '\n' '~' | cut -c1-5500)"
+            echo "::error title=HEAD::$(head -30 build/cli-console.log | tr '\n' '~' | cut -c1-2500)"
+            echo "::error title=FILES::workspace=$(find . -maxdepth 4 -name '*.log' -size +0c 2>/dev/null | head -6 | tr '\n' ' ') unitydiag=$(ls -A Logs/UnityDiagnostics 2>/dev/null | head -6 | tr '\n' ' ')"
+          else
+            echo "::error title=DIAG::no console log; setup died early. HOME=$(ls -A "$HOME" 2>/dev/null | head -15 | tr '\n' ' ')"
           fi
-          find . -maxdepth 6 -name '*.log' -size +0c 2>/dev/null | while IFS= read -r f; do
-            grep -H "error CS[0-9]" "$f" 2>/dev/null
-          done | sort -u | head -12 | while IFS= read -r l; do
-            echo "::error title=COMPILE::${l:0:380}"
-          done
-          { echo "diag outcome=$OUT"; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null
           if [ "$OUT" != "success" ]; then exit 1; fi
           exit 0
 
