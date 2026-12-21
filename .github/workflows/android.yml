@@ -55,6 +55,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Fetch photoreal models (510 CC0 GLBs, ~1.8 GB)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash tools/fetch_android_models.sh
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk \

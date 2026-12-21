@@ -166,6 +166,47 @@ namespace LastLift.World
         static readonly Dictionary<string, GameObject> _templates =
             new Dictionary<string, GameObject>();
 
+        // PC builds ship the full PhotoLibrary in StreamingAssets (see
+        // windows.yml staging step) — standalone players can spawn any of the
+        // 600+ library models by file name even though only19 live in
+        // Resources for Android. Android never reaches this path (jar URLs).
+        static Dictionary<string, string> _streamIndex;
+
+        static byte[] LoadFromStreamingAssets(string name)
+        {
+            try
+            {
+                switch (Application.platform)
+                {
+                    case RuntimePlatform.WindowsPlayer:
+                    case RuntimePlatform.WindowsEditor:
+                    case RuntimePlatform.LinuxPlayer:
+                    case RuntimePlatform.LinuxEditor:
+                    case RuntimePlatform.OSXPlayer:
+                    case RuntimePlatform.OSXEditor:
+                        break;
+                    default:
+                        return null;
+                }
+                string root = System.IO.Path.Combine(Application.streamingAssetsPath, "PhotoLibrary");
+                if (!System.IO.Directory.Exists(root)) return null;
+                if (_streamIndex == null)
+                {
+                    _streamIndex = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var f in System.IO.Directory.GetFiles(
+                                 root, "*.glb", System.IO.SearchOption.AllDirectories))
+                        _streamIndex[System.IO.Path.GetFileNameWithoutExtension(f)] = f;
+                }
+                if (_streamIndex.TryGetValue(name, out var path))
+                    return System.IO.File.ReadAllBytes(path);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[GLBLoader] streaming fallback failed: " + e.Message);
+            }
+            return null;
+        }
+
         static Transform TemplateRoot()
         {
             var existing = GameObject.Find("GLB_Templates");
@@ -189,10 +230,13 @@ namespace LastLift.World
                 return reuse;
             }
 
+            byte[] bytes = null;
             var ta = Resources.Load<TextAsset>("Models/" + resourceName);
-            if (ta == null)
+            if (ta != null) bytes = ta.bytes;
+            else bytes = LoadFromStreamingAssets(resourceName); // PC full-library path
+            if (bytes == null)
             {
-                Debug.LogWarning("[GLBLoader] missing Resources/Models/" + resourceName);
+                Debug.LogWarning("[GLBLoader] missing model: " + resourceName);
                 return null;
             }
 
@@ -201,7 +245,7 @@ namespace LastLift.World
 
             try
             {
-                Build(ta.bytes, root);
+                Build(bytes, root);
 
                 // stash an inactive master for future spawns, then use a clone
                 root.SetActive(false);

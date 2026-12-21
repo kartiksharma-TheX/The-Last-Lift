@@ -1,5 +1,10 @@
 name: Windows Build
 
+# PC build, no compromise: fetches the FULL6.4 GB PhotoLibrary on the runner,
+# stages it into Assets/StreamingAssets (copied as-is, no Unity import), and
+# builds — the result ships every model/texture/HDRI alongside the game.
+# The artifact is split into <4 GB parts (GitHub artifact size cap).
+
 on:
   workflow_dispatch:
   push:
@@ -27,6 +32,18 @@ jobs:
                       /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
           df -h /
 
+      - name: Fetch full photo library (~6.4 GB)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash tools/fetch_photolibrary.sh
+
+      - name: Stage library into StreamingAssets (move, no duplicate copy)
+        run: |
+          mkdir -p Assets/StreamingAssets
+          mv PhotoLibrary Assets/StreamingAssets/PhotoLibrary
+          du -sh Assets/StreamingAssets
+          df -h /
+
       - name: Cache Unity Library
         uses: actions/cache@v4
         with:
@@ -36,21 +53,92 @@ jobs:
             Library-Windows-
             Library-
 
-      - name: Build Windows x64
-        uses: game-ci/unity-builder@v6
+      - name: Validate project before spending a licence seat
+        run: python3 tools/validate_project.py
+
+      - name: Build Windows x64 (direct game-ci CLI, full log capture)
+        id: unity_build
+        shell: bash
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: StandaloneWindows64
-          customImage: unityci/editor:ubuntu-6000.3.30f1-windows-mono-4
-          buildMethod: LastLift.EditorTools.CIBuild.BuildWindows64
-          versioning: None
+          GITHUB_TOKEN: ${{ github.token }}
+          GAME_CI_COLLECT_UNITY_LOGS: "true"
+        run: |
+          set -euo pipefail
+          mk() { echo "::error title=SETUP::$1"; }
+          mkdir -p build
+          BOOT_URL="https://raw.githubusercontent.com/game-ci/cli/main/scripts/install.sh"
+          for i in 1 2 3; do
+            curl -fsSL --retry 4 --retry-delay 3 --connect-timeout 20 "$BOOT_URL" -o /tmp/gci-install.sh && break
+            mk "bootstrap attempt $i failed"; sleep 5
+          done
+          [ -s /tmp/gci-install.sh ] || { mk "bootstrap MISSING"; exit 1; }
+          if ! BIN=$(bash /tmp/gci-install.sh latest "$HOME/.game-ci/bin" | tail -1); then
+            mk "install.sh FAILED"; exit 1
+          fi
+          mk "binary=$BIN"
+          set +e
+          "$BIN" build . \
+            --targetPlatform=StandaloneWindows64 \
+            --customImage=unityci/editor:ubuntu-6000.3.30f1-windows-mono-4 \
+            --buildMethod=LastLift.EditorTools.CIBuild.BuildWindows64 \
+            --versioningStrategy=None \
+            2>&1 | tee build/cli-console.log
+          RC=${PIPESTATUS[0]}
+          mk "CLI exit code: $RC"
+          exit $RC
 
-      - name: Upload Windows build
+      - name: Surface build errors
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          OUT="${{ steps.unity_build.outcome }}"
+          echo "::error title=DIAG::outcome=$OUT console=$( [ -f build/cli-console.log ] && wc -l < build/cli-console.log || echo MISSING ) lines"
+          if [ -f build/cli-console.log ]; then
+            echo "::error title=FATAL::$(grep -nE 'error CS[0-9]+|Exception|FAILURE|Aborting|Unable to|Cannot |is missing|No project|failed' build/cli-console.log | tail -30 | tr '\n' '~' | cut -c1-4500)"
+            echo "::error title=TAIL::$(tail -55 build/cli-console.log | tr '\n' '~' | cut -c1-5500)"
+            echo "::error title=HEAD::$(head -30 build/cli-console.log | tr '\n' '~' | cut -c1-2500)"
+          else
+            echo "::error title=DIAG::console log missing; early setup failure"
+          fi
+          if [ "$OUT" != "success" ]; then exit 1; fi
+          exit 0
+
+      - name: Package build into split parts (<4 GB each)
+        run: |
+          set -euo pipefail
+          ls -la build/StandaloneWindows64 | head -20
+          du -sh build/StandaloneWindows64
+          cd build/StandaloneWindows64
+          tar -cf - . | split -b3400m -d -a1 - ../win-part-
+          ls -la ../win-part-*
+          du -sh ../win-part-*
+
+      - name: Upload Windows build part 1
         uses: actions/upload-artifact@v4
         with:
-          name: THE-LAST-LIFT-windows64
-          path: build/StandaloneWindows64
+          name: THE-LAST-LIFT-windows64-part1
+          path: build/win-part-0
           retention-days: 30
           if-no-files-found: error
+
+      - name: Upload Windows build part 2
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE-LAST-LIFT-windows64-part2
+          path: build/win-part-1
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload Windows logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thelastlift-windows-logs
+          path: |
+            build/cli-console.log
+            Logs/UnityDiagnostics/**
+          retention-days: 7
+          if-no-files-found: warn
