@@ -8,13 +8,20 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DB=$(gh api repos/Un96/home-3d-models --jq .default_branch)
+DB2=$(gh api repos/KhronosGroup/glTF-Sample-Assets --jq .default_branch)
 TMP=$(mktemp -d)
 echo "fetching Un96/home-3d-models [$DB] ..."
-curl -sL --max-time 900 -o "$TMP/un96.tgz" \
+curl -sL --max-time 2400 -o "$TMP/un96.tgz" \
   "https://codeload.github.com/Un96/home-3d-models/tar.gz/refs/heads/$DB"
 mkdir -p "$TMP/ext"
 tar -xzf "$TMP/un96.tgz" -C "$TMP/ext" \
   --wildcards --no-anchored '*.glb' --strip-components=2
+echo "fetching KhronosGroup/glTF-Sample-Assets [$DB2] ..."
+curl -sL --max-time 2400 -o "$TMP/khronos.tgz" \
+  "https://codeload.github.com/KhronosGroup/glTF-Sample-Assets/tar.gz/refs/heads/$DB2"
+tar -xzf "$TMP/khronos.tgz" -C "$TMP/ext" \
+  --wildcards '*/glTF-Binary/*.glb' --strip-components=3
+echo "glb files staged: $(find "$TMP/ext" -name '*.glb' | wc -l)"
 
 python3 - "$TMP/ext" <<'PYEOF'
 import os, sys, shutil, hashlib, glob, uuid

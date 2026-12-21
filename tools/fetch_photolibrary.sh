@@ -11,7 +11,7 @@ fetch() { # repo dest [pattern...]
   local repo="$1" dest="$2"; shift 2
   local br; br=$(gh api "repos/$repo" --jq .default_branch)
   echo "→ $repo [$br]"
-  curl -sL --max-time 900 -o pkg.tgz "https://codeload.github.com/$repo/tar.gz/refs/heads/$br"
+  curl -sL --max-time 2400 -o pkg.tgz "https://codeload.github.com/$repo/tar.gz/refs/heads/$br"
   mkdir -p "$dest"
   if [ $# -gt 0 ]; then
     tar -xzf pkg.tgz -C "$dest" --wildcards "$@" --strip-components=1 2>/dev/null || true
@@ -33,7 +33,7 @@ fetch "pmndrs/drei-assets"                  "$PL/drei-hdri"          --no-anchor
 
 # three.js: keep only examples/textures + examples/models
 BR=$(gh api repos/mrdoob/three.js --jq .default_branch)
-curl -sL --max-time 900 -o three.tgz "https://codeload.github.com/mrdoob/three.js/tar.gz/refs/heads/$BR"
+curl -sL --max-time 2400 -o three.tgz "https://codeload.github.com/mrdoob/three.js/tar.gz/refs/heads/$BR"
 mkdir -p "$PL/threejs-examples"
 tar -xzf three.tgz -C "$PL/threejs-examples" --wildcards \
   '*/examples/textures/*' '*/examples/models/*' --strip-components=2 2>/dev/null || true
