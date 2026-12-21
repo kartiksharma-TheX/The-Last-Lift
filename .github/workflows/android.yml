@@ -82,15 +82,30 @@ jobs:
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          GITHUB_TOKEN: ${{ github.token }}
           GAME_CI_COLLECT_UNITY_LOGS: "true"
         run: |
           set -euo pipefail
+          mk() { echo "::error title=SETUP::$1"; }
           mkdir -p build
-          TAG=$(gh api repos/game-ci/cli/releases/latest --jq .tag_name)
-          echo "game-ci CLI tag: $TAG"
-          curl -sSL "https://raw.githubusercontent.com/game-ci/cli/$TAG/scripts/install.sh" -o /tmp/gci-install.sh
-          BIN=$(bash /tmp/gci-install.sh "$TAG" "$HOME/.game-ci/bin" | tail -1)
-          echo "binary: $BIN"
+          mk "install start"
+          BOOT_URL="https://raw.githubusercontent.com/game-ci/cli/main/scripts/install.sh"
+          for i in 1 2 3; do
+            if curl -fsSL --retry 4 --retry-delay 3 --connect-timeout 20 "$BOOT_URL" -o /tmp/gci-install.sh; then
+              break
+            fi
+            rc=$?
+            mk "bootstrap curl attempt $i failed rc=$rc"
+            sleep 5
+          done
+          [ -s /tmp/gci-install.sh ] || { mk "bootstrap install.sh MISSING/EMPTY"; exit 1; }
+          mk "bootstrap ok size=$(stat -c%s /tmp/gci-install.sh)"
+          if ! BIN=$(bash /tmp/gci-install.sh latest "$HOME/.game-ci/bin" | tail -1); then
+            mk "install.sh FAILED rc=$?"
+            exit 1
+          fi
+          mk "binary=$BIN"
+          [ -x "$BIN" ] || { mk "binary not executable"; exit 1; }
           set +e
           "$BIN" build . \
             --targetPlatform=Android \
@@ -100,7 +115,7 @@ jobs:
             --androidExportType=androidPackage \
             2>&1 | tee build/cli-console.log
           RC=${PIPESTATUS[0]}
-          echo "CLI exit code: $RC"
+          mk "CLI exit code: $RC"
           exit $RC
 
       - name: Surface Unity errors
