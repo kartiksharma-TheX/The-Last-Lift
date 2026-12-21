@@ -96,47 +96,27 @@ jobs:
         shell: bash
         run: |
           set +e
-          echo "Build outcome: ${{ steps.unity_build.outcome }}"
-          {
-            echo "## Unity diagnostics (outcome: ${{ steps.unity_build.outcome }})"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-          # 1) collected Unity logs (GAME_CI_COLLECT_UNITY_LOGS -> Logs/UnityDiagnostics)
-          if [ -d Logs/UnityDiagnostics ]; then
-            echo "collected:" >> "$GITHUB_STEP_SUMMARY"
-            find Logs/UnityDiagnostics -type f -exec ls -la {} \; >> "$GITHUB_STEP_SUMMARY" 2>&1
-          else
-            echo "Logs/UnityDiagnostics not present" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-          # 2) hunt every workspace log for compile errors -> annotations
-          find . -maxdepth 5 \( -name "*.log" -o -name "*.txt" \) -size +0c 2>/dev/null | while IFS= read -r f; do
-            grep -H "error CS[0-9]" "$f" 2>/dev/null
-          done | sort -u | head -30 | while IFS= read -r l; do
-            echo "::error title=Unity compile::$l"
-          done
-
-          # 3) CLI log: full tail into summary + errors into annotations
+          OUT="${{ steps.unity_build.outcome }}"
+          echo "::error title=DIAG::outcome=$OUT summary_file=$( [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo set || echo UNSET )"
           GC="$HOME/.game-ci/game-ci.log"
           if [ -f "$GC" ]; then
-            echo "game-ci.log: $(wc -l < "$GC") lines" >> "$GITHUB_STEP_SUMMARY"
-            grep -E "error CS[0-9]+|Batchmode.*fail|UnityBatchmodeFailure|Exception:|Aborting" "$GC" | sort -u | head -30 | while IFS= read -r l; do
-              echo "::error title=Unity::$l"
-            done
-            tail -150 "$GC" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=DIAG::game-ci.log lines=$(wc -l < "$GC") home=$HOME"
+            head -18 "$GC" | while IFS= read -r l; do echo "::error title=GL0::${l:0:380}"; done
+            tail -22 "$GC" | while IFS= read -r l; do echo "::error title=GL1::${l:0:380}"; done
           else
-            echo "no ~/.game-ci/game-ci.log" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=DIAG::no game-ci.log; HOME listing: $(ls -A "$HOME" 2>/dev/null | head -25 | tr '\n' ' ')"
           fi
-
-          # 4) workspace log tails
-          find . -maxdepth 5 -name "*.log" -size +0c 2>/dev/null | head -5 | while IFS= read -r f; do
-            echo "--- $f (tail) ---" >> "$GITHUB_STEP_SUMMARY"
-            tail -60 "$f" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=DIAG::workspace logs: $(find . -maxdepth 6 -name '*.log' -size +0c 2>/dev/null | head -12 | tr '\n' ' ')"
+          echo "::error title=DIAG::UnityDiagnostics: $(ls -A Logs/UnityDiagnostics 2>/dev/null | head -12 | tr '\n' ' ')"
+          echo "::error title=DIAG::workspace top: $(ls -A . | head -25 | tr '\n' ' ')"
+          # compile errors anywhere in workspace
+          find . -maxdepth 6 -name '*.log' -size +0c 2>/dev/null | while IFS= read -r f; do
+            grep -H "error CS[0-9]" "$f" 2>/dev/null
+          done | sort -u | head -15 | while IFS= read -r l; do
+            echo "::error title=COMPILE::${l:0:380}"
           done
-
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          if [ "${{ steps.unity_build.outcome }}" != "success" ]; then exit 1; fi
+          { echo "diag outcome=$OUT"; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null
+          if [ "$OUT" != "success" ]; then exit 1; fi
           exit 0
 
       - name: Upload APK
