@@ -1,6 +1,7 @@
 using UnityEngine;
 using LastLift.Core;
 using LastLift.Player;
+using LastLift.Gameplay;
 
 namespace LastLift.World
 {

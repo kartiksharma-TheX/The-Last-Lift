@@ -24,9 +24,10 @@ namespace LastLift.Core
 
         /// <summary>URP Lit material sampling a Resources/Textures scan + derived normal.</summary>
         public static Material Surface(string texName, Color tint, float smoothness = 0.25f,
-                                       float metallic = 0f, Vector2 tiling, string cacheKey = null,
+                                       float metallic = 0f, Vector2 tiling = default, string cacheKey = null,
                                        float normalStrength = 2.4f)
         {
+            if (tiling == Vector2.zero) tiling = Vector2.one; // default param can't express (1,1)
             string key = cacheKey ?? (texName + "_" + tint.ToString("F2") + "_" + smoothness + "_" + metallic);
             if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
 
