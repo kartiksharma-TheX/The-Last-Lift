@@ -39,7 +39,9 @@ namespace LastLift.World
             RenderSettings.fogColor = new Color(0.035f, 0.040f, 0.048f);
 
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.055f, 0.062f, 0.075f);
+            // Was (0.055,0.062,0.075) — so dark the world read as an empty blue
+            // void. Bright enough to see the photoreal textures, still moody.
+            RenderSettings.ambientLight = new Color(0.24f, 0.26f, 0.30f);
             RenderSettings.ambientIntensity = 1f;
 
             RenderSettings.skybox = null;
@@ -50,7 +52,7 @@ namespace LastLift.World
             Object.DontDestroyOnLoad(sunGo);
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 0.10f;
+            sun.intensity = 0.30f;
             sun.color = new Color(0.55f, 0.65f, 0.85f);
             sun.shadows = LightShadows.None;
             sunGo.transform.rotation = Quaternion.Euler(62f, 148f, 0f);

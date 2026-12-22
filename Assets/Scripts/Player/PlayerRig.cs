@@ -56,6 +56,10 @@ namespace LastLift.Player
             cam.fieldOfView = GameSettings.Fov;
             cam.allowHDR = false;
             cam.allowMSAA = false;
+            // Deterministic clear: no skybox in this project, so pin a near-black
+            // background instead of relying on pipeline defaults.
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.016f, 0.020f, 0.028f, 1f);
             camGo.AddComponent<AudioListener>();
 
             var shake = camGo.AddComponent<CameraShake>();

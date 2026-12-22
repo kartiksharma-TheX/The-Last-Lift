@@ -94,6 +94,33 @@ namespace LastLift.EditorTools
             }
             QualitySettings.SetQualityLevel(2, false);
 
+            // BUILD-CRITICAL: every runtime material is created via Shader.Find().
+            // Shaders not referenced by a saved asset get STRIPPED from player
+            // builds → all surfaces render INVISIBLE (blue void + floating UI).
+            var want = new[]
+            {
+                "Universal Render Pipeline/Lit",
+                "Universal Render Pipeline/Simple Lit",
+                "Universal Render Pipeline/Unlit",
+                "Universal Render Pipeline/Baked Lit",
+                "Standard",
+                "Legacy Shaders/Diffuse",
+                "UI/Default",
+                "Sprites/Default"
+            };
+            var list = new System.Collections.Generic.List<Shader>(
+                GraphicsSettings.alwaysIncludedShaders ?? new Shader[0]);
+            var seen = new System.Collections.Generic.HashSet<Shader>();
+            foreach (var s in list) if (s != null) seen.Add(s);
+            int added = 0;
+            foreach (var n in want)
+            {
+                var sh = Shader.Find(n);
+                if (sh != null && seen.Add(sh)) { list.Add(sh); added++; }
+            }
+            GraphicsSettings.alwaysIncludedShaders = list.ToArray();
+            Debug.Log("[Setup] alwaysIncludedShaders +" + added + " total=" + list.Count);
+
             return urp;
         }
 

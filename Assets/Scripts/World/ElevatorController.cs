@@ -247,7 +247,9 @@ namespace LastLift.World
             var go = new GameObject("SensorScreen");
             go.transform.SetParent(transform, false);
             go.transform.localPosition = new Vector3(-Width * 0.5f + 0.02f, 1.55f, 0.35f);
-            go.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            // -90° yaw: screen front (+X) faces the cabin interior where the
+            // player stands; +90° pointed it into the wall (mirrored backside).
+            go.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
             go.transform.localScale = Vector3.one * 0.0012f;
 
             var canvas = go.AddComponent<Canvas>();

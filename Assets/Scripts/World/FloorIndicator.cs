@@ -18,7 +18,9 @@ namespace LastLift.World
             var go = new GameObject("FloorIndicator");
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
-            go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            // Identity: the panel must face the cabin interior (-Z), i.e. readable
+            // from the player's side. A 180° yaw showed its mirrored backside.
+            go.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
             go.transform.localScale = Vector3.one * 0.0016f;
 
             _canvas = go.AddComponent<Canvas>();
