@@ -123,6 +123,35 @@ namespace LastLift.UI
             return img;
         }
 
+        // Round sprite for the emulator-style joystick + action buttons.
+        static Sprite _circle;
+        static Sprite CircleSprite()
+        {
+            if (_circle != null) return _circle;
+            const int s = 128;
+            var tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            var px = new Color32[s * s];
+            float r = s * 0.5f - 1f;
+            var c = new Vector2(s * 0.5f, s * 0.5f);
+            for (int y = 0; y < s; y++)
+            {
+                for (int x = 0; x < s; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), c);
+                    byte a;
+                    if (d <= r - 1.5f) a = 255;
+                    else if (d <= r) a = (byte)(255f * (r - d) / 1.5f);
+                    else a = 0;
+                    px[y * s + x] = new Color32(255, 255, 255, a);
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            _circle = Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 100f);
+            _circle.name = "ui_circle";
+            return _circle;
+        }
+
         static Text MakeText(Transform parent, string name, int size, Color color, TextAnchor anchor)
         {
             var go = new GameObject(name);
@@ -282,12 +311,14 @@ namespace LastLift.UI
             stickRoot.rectTransform.anchoredPosition = new Vector2(170f, 170f);
             stickRoot.rectTransform.sizeDelta = new Vector2(260f, 260f);
             stickRoot.raycastTarget = true;
+            stickRoot.sprite = CircleSprite();
 
             var stickKnob = MakeImage(stickRoot.transform, "knob", new Color(1f, 1f, 1f, mobile ? 0.28f : 0.18f));
             stickKnob.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
             stickKnob.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             stickKnob.rectTransform.sizeDelta = new Vector2(110f, 110f);
             stickKnob.raycastTarget = false;
+            stickKnob.sprite = CircleSprite();
 
             var stick = stickRoot.gameObject.AddComponent<VirtualJoystick>();
             stick.Knob = stickKnob.rectTransform;
@@ -325,6 +356,7 @@ namespace LastLift.UI
         {
             var img = MakeImage(_hudRoot, name, color);
             img.raycastTarget = true;
+            img.sprite = CircleSprite();
             var rt = img.rectTransform;
             rt.anchorMin = new Vector2(1f, 0f);
             rt.anchorMax = new Vector2(1f, 0f);
@@ -504,6 +536,21 @@ namespace LastLift.UI
                 _sensorMini.text = string.Format("FLOOR {0}\nPERSONS {1}  HEART {2}\nWEIGHT {3} KG",
                     lift.CurrentFloor < 0 ? "B" + (-lift.CurrentFloor) : lift.CurrentFloor.ToString(),
                     lift.VisiblePersons, lift.Heartbeats, Mathf.RoundToInt(lift.WeightKg));
+            }
+
+            // R = radio (static sweep), I = evidence inventory — both were
+            // pressing into queues nothing ever read; wire them here.
+            if (_rig.Input.RadioPressed)
+            {
+                LastLift.Audio.AudioDirector.Instance?.PlayAt("radio_static",
+                    _rig.transform.position, 0.55f, Random.Range(0.96f, 1.05f));
+                SetSubtitle(Loc.Get("ui.radio_on"));
+            }
+            if (_rig.Input.InventoryPressed)
+            {
+                var d = GameManager.Instance != null ? GameManager.Instance.Data : null;
+                int ev = d != null && d.evidence != null ? d.evidence.Count : 0;
+                Toast(string.Format(Loc.Get("ui.inventory"), ev));
             }
 
             if (GameManager.Instance != null && GameManager.Instance.State == GameState.Playing && _rig.Input.PausePressed)

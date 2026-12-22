@@ -4,8 +4,22 @@ using LastLift.Audio;
 namespace LastLift.World
 {
     /// <summary>Two-leaf sliding door, 1.2 m clear opening, with motor and slam audio.</summary>
-    public class ElevatorDoor : MonoBehaviour
+    public class ElevatorDoor : MonoBehaviour, LastLift.Gameplay.IInteractable
     {
+        // --- IInteractable: aim at the doors and press E to open/close them.
+        public string PromptKey => IsOpen ? "prompt.doors_close" : "prompt.doors_open";
+        public bool CanInteract => true;
+
+        public void OnInteract(LastLift.Player.PlayerRig rig)
+        {
+            bool open = IsOpen;
+            if (open) Close(); else Open();
+            LastLift.Audio.AudioDirector.Instance?.PlayAt(open ? "door_close" : "door_slide",
+                transform.position, 0.7f);
+            LastLift.UI.HUD.Instance?.Toast(
+                LastLift.Core.Loc.Get(open ? "hud.doors_close" : "hud.doors_open"));
+        }
+
         public float OpenWidth = 0.62f;
         public float Speed = 1.35f;
 

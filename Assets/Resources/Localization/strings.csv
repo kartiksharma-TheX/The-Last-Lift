@@ -38,3 +38,8 @@
 "sub.maya_1","Maya: There are two files with your name.","माया: तुम्हारे नाम की दो फाइलें हैं।"
 "sub.daniel_1","Daniel: I stopped watching the cameras at 02:14.","डैनियल: मैंने 02:14 पर कैमरे देखना बंद कर दिया।"
 "sub.final_secret","Sarah: Everyone is accounted for.","सारा: अब सबका हिसाब मिल गया है।"
+"prompt.doors_open","Open doors","दरवाज़े खोलें"
+"prompt.doors_close","Close doors","दरवाज़े बंद करें"
+"hint.controls","Left stick: move · drag right side: look · E: interact","बायाँ स्टिक: चलें · दायाँ हिस्सा: चारों ओर देखें · E: इंटरैक्ट"
+"ui.radio_on","Radio: static — no signal yet","रेडियो: स्टैटिक — अभी कोई सिग्नल नहीं"
+"ui.inventory","Evidence collected: {0}","इकट्ठे सबूत: {0}"

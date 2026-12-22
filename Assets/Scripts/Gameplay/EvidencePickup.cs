@@ -86,7 +86,7 @@ namespace LastLift.Gameplay
         public void OnInteract(PlayerRig rig)
         {
             bool first = !string.IsNullOrEmpty(FlagKey) && !HasFlag();
-            if (first) GameManager.Instance?.SetFlag(FlagKey);
+            if (first) { GameManager.Instance?.SetFlag(FlagKey); GameManager.Instance?.Data?.evidence?.Add(FlagKey); }
 
             Campaign.CampaignText.Say(TextEn, TextHi);
             LastLift.Audio.AudioDirector.Instance?.Play2D(string.IsNullOrEmpty(ClipName) ? "paper" : ClipName, 0.7f);

@@ -41,7 +41,7 @@ namespace LastLift.World
             RenderSettings.ambientMode = AmbientMode.Flat;
             // Was (0.055,0.062,0.075) — so dark the world read as an empty blue
             // void. Bright enough to see the photoreal textures, still moody.
-            RenderSettings.ambientLight = new Color(0.24f, 0.26f, 0.30f);
+            RenderSettings.ambientLight = new Color(0.30f, 0.32f, 0.36f);
             RenderSettings.ambientIntensity = 1f;
 
             RenderSettings.skybox = null;

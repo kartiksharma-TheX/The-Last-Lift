@@ -8,6 +8,11 @@ namespace LastLift.Player
     /// One input surface for desktop and touch. The mobile HUD writes into
     /// VirtualMove / VirtualLook; touch swipes on the right half feed the camera
     /// directly. Nothing here requires the Input System package.
+    ///
+    /// Pressed flags are STICKY QUEUES: set any time (touch callbacks run in the
+    /// EventSystem, outside our Update), cleared only when a consumer reads them.
+    /// The old "clear at start of Update" scheme raced the Interactor/Flashlight
+    /// updates and dropped most on-screen button presses.
     /// </summary>
     public class PlayerInput : MonoBehaviour
     {
@@ -17,12 +22,14 @@ namespace LastLift.Player
         public bool SprintHeld { get; private set; }
         public bool CrouchHeld { get; private set; }
 
-        public bool InteractPressed { get; private set; }
-        public bool FlashlightPressed { get; private set; }
-        public bool InventoryPressed { get; private set; }
-        public bool RadioPressed { get; private set; }
-        public bool PausePressed { get; private set; }
-        public bool CameraModePressed { get; private set; }
+        bool _qi, _qf, _qinv, _qradio, _qpause, _qcam;
+
+        public bool InteractPressed { get { bool v = _qi; _qi = false; return v; } }
+        public bool FlashlightPressed { get { bool v = _qf; _qf = false; return v; } }
+        public bool InventoryPressed { get { bool v = _qinv; _qinv = false; return v; } }
+        public bool RadioPressed { get { bool v = _qradio; _qradio = false; return v; } }
+        public bool PausePressed { get { bool v = _qpause; _qpause = false; return v; } }
+        public bool CameraModePressed { get { bool v = _qcam; _qcam = false; return v; } }
 
         public bool VirtualSprint { get; set; }
         public bool VirtualCrouch { get; set; }
@@ -38,28 +45,24 @@ namespace LastLift.Player
 
         public void AddVirtualLook(Vector2 delta) { _virtualLook += delta * _lookSensitivityFactor; }
 
-        public void PressInteract() { InteractPressed = true; }
-        public void PressFlashlight() { FlashlightPressed = true; }
-        public void PressInventory() { InventoryPressed = true; }
-        public void PressRadio() { RadioPressed = true; }
-        public void PressPause() { PausePressed = true; }
-        public void PressCameraMode() { CameraModePressed = true; }
+        public void PressInteract() { _qi = true; }
+        public void PressFlashlight() { _qf = true; }
+        public void PressInventory() { _qinv = true; }
+        public void PressRadio() { _qradio = true; }
+        public void PressPause() { _qpause = true; }
+        public void PressCameraMode() { _qcam = true; }
 
         void Update()
         {
             LookDelta = Vector2.zero;
-            InteractPressed = false;
-            FlashlightPressed = false;
-            InventoryPressed = false;
-            RadioPressed = false;
-            PausePressed = false;
-            CameraModePressed = false;
 
             if (InputLocked)
             {
+                _qi = _qf = _qinv = _qradio = _qpause = _qcam = false;
                 Move = Vector2.zero;
                 SprintHeld = false;
                 CrouchHeld = false;
+                _virtualLook = Vector2.zero;
                 return;
             }
 
@@ -71,7 +74,7 @@ namespace LastLift.Player
                 SprintHeld = VirtualSprint;
                 CrouchHeld = VirtualCrouch;
                 ReadTouches();
-                if (Input.GetKeyDown(KeyCode.Escape)) PausePressed = true;
+                if (Input.GetKeyDown(KeyCode.Escape)) _qpause = true;
             }
             else
             {
@@ -82,12 +85,12 @@ namespace LastLift.Player
                             * (2.2f * GameSettings.LookSensitivity);
                 SprintHeld = Input.GetKey(KeyCode.LeftShift);
                 CrouchHeld = Input.GetKey(KeyCode.LeftControl);
-                if (Input.GetKeyDown(KeyCode.E)) InteractPressed = true;
-                if (Input.GetKeyDown(KeyCode.F)) FlashlightPressed = true;
-                if (Input.GetKeyDown(KeyCode.Tab)) InventoryPressed = true;
-                if (Input.GetKeyDown(KeyCode.R)) RadioPressed = true;
-                if (Input.GetKeyDown(KeyCode.C)) CameraModePressed = true;
-                if (Input.GetKeyDown(KeyCode.Escape)) PausePressed = true;
+                if (Input.GetKeyDown(KeyCode.E)) _qi = true;
+                if (Input.GetKeyDown(KeyCode.F)) _qf = true;
+                if (Input.GetKeyDown(KeyCode.Tab)) _qinv = true;
+                if (Input.GetKeyDown(KeyCode.R)) _qradio = true;
+                if (Input.GetKeyDown(KeyCode.C)) _qcam = true;
+                if (Input.GetKeyDown(KeyCode.Escape)) _qpause = true;
             }
 
             if (GameSettings.InvertY) LookDelta = new Vector2(LookDelta.x, -LookDelta.y);

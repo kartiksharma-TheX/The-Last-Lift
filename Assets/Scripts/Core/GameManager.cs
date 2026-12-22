@@ -55,8 +55,18 @@ namespace LastLift.Core
             LastLift.Player.PlayerRig.Instance?.SetActive(true);
             LastLift.UI.HUD.Instance?.HideMainMenu();
             LastLift.UI.HUD.Instance?.Toast(Loc.Get("chapter.prologue"));
+            // Arrived at floor 47 with the doors shut — open them so the player
+            // can step out into the landing immediately.
+            LastLift.World.ElevatorController.Instance?.OpenDoors();
+            StartCoroutine(ControlHint());
             LastLift.Audio.AudioDirector.Instance?.PlayAmbient("amb_rain", 0.55f);
             LastLift.Audio.AudioDirector.Instance?.PlayMusic("mus_dread", 1.5f);
+        }
+
+        System.Collections.IEnumerator ControlHint()
+        {
+            yield return new WaitForSeconds(5f);
+            LastLift.UI.HUD.Instance?.Toast(Loc.Get("hint.controls"), 9f);
         }
 
         public bool ContinueGame()
@@ -74,6 +84,7 @@ namespace LastLift.Core
             }
             LastLift.UI.HUD.Instance?.HideMainMenu();
             LastLift.UI.HUD.Instance?.Toast(Loc.Get("menu.continue"));
+            LastLift.World.ElevatorController.Instance?.OpenDoors();
             return true;
         }
 
