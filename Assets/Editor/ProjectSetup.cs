@@ -108,18 +108,67 @@ namespace LastLift.EditorTools
                 "UI/Default",
                 "Sprites/Default"
             };
-            var list = new System.Collections.Generic.List<Shader>(
-                GraphicsSettings.alwaysIncludedShaders ?? new Shader[0]);
-            var seen = new System.Collections.Generic.HashSet<Shader>();
-            foreach (var s in list) if (s != null) seen.Add(s);
-            int added = 0;
-            foreach (var n in want)
+            // Unity6 removed the GraphicsSettings.alwaysIncludedShaders C# API
+            // (CS0117) — edit the serialized ProjectSettings asset instead.
+            try
             {
-                var sh = Shader.Find(n);
-                if (sh != null && seen.Add(sh)) { list.Add(sh); added++; }
+                var gsAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
+                if (gsAssets != null && gsAssets.Length > 0)
+                {
+                    var so = new SerializedObject(gsAssets[0]);
+                    var prop = so.FindProperty("m_AlwaysIncludedShaders");
+                    if (prop != null && prop.isArray)
+                    {
+                        var have = new System.Collections.Generic.HashSet<Shader>();
+                        for (int i = 0; i < prop.arraySize; i++)
+                        {
+                            var s = prop.GetArrayElementAtIndex(i).objectReferenceValue as Shader;
+                            if (s != null) have.Add(s);
+                        }
+                        int added = 0;
+                        foreach (var n in want)
+                        {
+                            var sh = Shader.Find(n);
+                            if (sh != null && have.Add(sh))
+                            {
+                                prop.InsertArrayElementAtIndex(prop.arraySize);
+                                prop.GetArrayElementAtIndex(prop.arraySize - 1).objectReferenceValue = sh;
+                                added++;
+                            }
+                        }
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                        Debug.Log("[Setup] alwaysIncludedShaders +" + added + " total=" + prop.arraySize);
+                    }
+                    else Debug.LogWarning("[Setup] m_AlwaysIncludedShaders not found in GraphicsSettings.asset");
+                }
             }
-            GraphicsSettings.alwaysIncludedShaders = list.ToArray();
-            Debug.Log("[Setup] alwaysIncludedShaders +" + added + " total=" + list.Count);
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[Setup] alwaysIncludedShaders edit failed: " + e.Message);
+            }
+
+            // Belt-and-braces: a saved material in Resources referencing URP/Lit
+            // guarantees the shader file itself is packed into every player build.
+            try
+            {
+                const string refDir = "Assets/Resources/ShaderRefs";
+                const string refPath = refDir + "/urp_lit.mat";
+                if (AssetDatabase.LoadAssetAtPath<Material>(refPath) == null)
+                {
+                    var lit = Shader.Find("Universal Render Pipeline/Lit");
+                    if (lit != null)
+                    {
+                        if (!AssetDatabase.IsValidFolder(refDir))
+                            AssetDatabase.CreateFolder("Assets/Resources", "ShaderRefs");
+                        AssetDatabase.CreateAsset(new Material(lit) { name = "urp_lit" }, refPath);
+                        Debug.Log("[Setup] created " + refPath);
+                    }
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[Setup] shader ref material failed: " + e.Message);
+            }
 
             return urp;
         }
