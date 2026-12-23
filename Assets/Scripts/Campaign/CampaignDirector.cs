@@ -337,7 +337,7 @@ namespace LastLift.Campaign
                 WarpDoor.Spawn(P, new Vector3(1.60f, 1.05f, 6.0f),
                                new Vector3(0.20f, 2.10f, 1.05f),
                                new Vector3(0f, 0.05f, 61.5f), 0f, "hood");
-                var wood = PhotoKit.Surface("wood_door", new Color(0.80f, 0.76f, 0.70f), 0.30f);
+                var wood = PhotoKit.Surface("wood_door", new Color(0.80f, 0.76f, 0.70f), 0.30f, 0f);
                 var frame = MaterialKit.Flat("hood_frame", new Color(0.26f, 0.18f, 0.11f), 0.25f);
                 MeshKit.Spawn("hood_frame", MeshKit.Box(new Vector3(0.12f, 2.30f, 1.30f)),
                               frame, P, new Vector3(1.65f, 1.15f, 6.0f));

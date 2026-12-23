@@ -164,7 +164,7 @@ namespace LastLift.World
 
         static void BuildGround()
         {
-            var grass = PhotoKit.Surface("valleygrass", new Color(0.62f, 0.78f, 0.50f), 0.12f);
+            var grass = PhotoKit.Surface("valleygrass", new Color(0.62f, 0.78f, 0.50f), 0.12f, 0f);
             // four strips around the lake hole (x ±26, z 96..144)
             Quad(new Vector3(0f, 0f, 75.5f), 60f, 41f, grass, "nb_grass_s");
             Quad(new Vector3(0f, 0f, 149.5f), 60f, 11f, grass, "nb_grass_n");
@@ -174,10 +174,10 @@ namespace LastLift.World
 
         static void BuildStreet()
         {
-            var road = PhotoKit.Surface("asphalt", new Color(0.80f, 0.80f, 0.82f), 0.30f);
+            var road = PhotoKit.Surface("asphalt", new Color(0.80f, 0.80f, 0.82f), 0.30f, 0f);
             Quad(new Vector3(0f, 0.012f, 67f), 52f, 7f, road, "nb_road");
 
-            var walk = PhotoKit.Surface("basement_concrete", new Color(0.78f, 0.77f, 0.74f), 0.20f);
+            var walk = PhotoKit.Surface("basement_concrete", new Color(0.78f, 0.77f, 0.74f), 0.20f, 0f);
             Quad(new Vector3(0f, 0.02f, 62.2f), 52f, 2.2f, walk, "nb_walk_s");
             Quad(new Vector3(0f, 0.02f, 71.9f), 52f, 2.8f, walk, "nb_walk_n");
 
@@ -189,7 +189,7 @@ namespace LastLift.World
 
         static void BuildBoundaryWalls()
         {
-            var wall = PhotoKit.Surface("basement_concrete", new Color(0.70f, 0.69f, 0.65f), 0.22f);
+            var wall = PhotoKit.Surface("basement_concrete", new Color(0.70f, 0.69f, 0.65f), 0.22f, 0f);
             // wall along the north sidewalk: gate gap x −11.4..−8.6 (house),
             // opening x −4.5..2.5 (vacant lot)
             Box(new Vector3(-18.7f, 0.75f, 73.45f), new Vector3(14.6f, 1.5f, 0.30f), wall, "nb_bw1");
@@ -201,12 +201,12 @@ namespace LastLift.World
 
         static void BuildHouse()
         {
-            var plaster = PhotoKit.Surface("plaster_wall", new Color(0.95f, 0.92f, 0.84f), 0.18f);
+            var plaster = PhotoKit.Surface("plaster_wall", new Color(0.95f, 0.92f, 0.84f), 0.18f, 0f);
             var roofMat = MaterialKit.Flat("nb_roof", new Color(0.24f, 0.27f, 0.33f), 0.35f);
             var frame = MaterialKit.Flat("nb_frame", new Color(0.26f, 0.17f, 0.10f), 0.25f);
             var glass = MaterialKit.Glass();
-            var doorMat = PhotoKit.Surface("wood_door", new Color(0.85f, 0.80f, 0.72f), 0.30f);
-            var yardWall = PhotoKit.Surface("basement_concrete", new Color(0.76f, 0.74f, 0.70f), 0.20f);
+            var doorMat = PhotoKit.Surface("wood_door", new Color(0.85f, 0.80f, 0.72f), 0.30f, 0f);
+            var yardWall = PhotoKit.Surface("basement_concrete", new Color(0.76f, 0.74f, 0.70f), 0.20f, 0f);
 
             // yard side walls (the block-wall gate is the front entrance)
             Box(new Vector3(-13.1f, 0.45f, 74.8f), new Vector3(0.25f, 0.9f, 2.4f), yardWall, "nb_yw1");
@@ -251,7 +251,7 @@ namespace LastLift.World
                 MaterialKit.Flat("nb_plate", new Color(0.94f, 0.93f, 0.88f), 0.3f), "nb_plate");
             Label("NOBI", new Vector3(-9.15f, 1.62f, 75.89f), new Vector3(0f, 180f, 0f),
                   0.055f, new Color(0.15f, 0.15f, 0.18f));
-            var path = PhotoKit.Surface("basement_concrete", new Color(0.84f, 0.82f, 0.76f), 0.18f);
+            var path = PhotoKit.Surface("basement_concrete", new Color(0.84f, 0.82f, 0.76f), 0.18f, 0f);
             Quad(new Vector3(-8.5f, 0.022f, 74.85f), 1.3f, 2.3f, path, "nb_path");
         }
 
@@ -267,10 +267,10 @@ namespace LastLift.World
 
         static void BuildVacantLot()
         {
-            var dirt = PhotoKit.Surface("asphalt", new Color(0.55f, 0.44f, 0.33f), 0.10f);
+            var dirt = PhotoKit.Surface("asphalt", new Color(0.55f, 0.44f, 0.33f), 0.10f, 0f);
             Quad(new Vector3(-1f, 0.015f, 79f), 6.8f, 10f, dirt, "nb_lot");
 
-            var pipe = PhotoKit.Surface("basement_concrete", new Color(0.80f, 0.79f, 0.75f), 0.28f);
+            var pipe = PhotoKit.Surface("basement_concrete", new Color(0.80f, 0.79f, 0.75f), 0.28f, 0f);
             Pipe(new Vector3(-2.6f, 0.72f, 77.4f), pipe);
             Pipe(new Vector3(-2.6f, 0.72f, 79.0f), pipe);
             Pipe(new Vector3(-2.6f, 1.99f, 78.2f), pipe);
@@ -300,10 +300,10 @@ namespace LastLift.World
 
         static void BuildStore()
         {
-            var wall = PhotoKit.Surface("plaster_wall", new Color(0.90f, 0.86f, 0.76f), 0.18f);
+            var wall = PhotoKit.Surface("plaster_wall", new Color(0.90f, 0.86f, 0.76f), 0.18f, 0f);
             var frame = MaterialKit.Flat("nb_sframe", new Color(0.24f, 0.16f, 0.09f), 0.25f);
             var glass = MaterialKit.Glass();
-            var doorMat = PhotoKit.Surface("wood_door", new Color(0.80f, 0.75f, 0.68f), 0.30f);
+            var doorMat = PhotoKit.Surface("wood_door", new Color(0.80f, 0.75f, 0.68f), 0.30f, 0f);
 
             Box(new Vector3(10f, 1.7f, 79f), new Vector3(7f, 3.4f, 6f), wall, "nb_store");
 
@@ -391,7 +391,7 @@ namespace LastLift.World
 
         static void BuildLake()
         {
-            var soil = PhotoKit.Surface("asphalt", new Color(0.45f, 0.35f, 0.26f), 0.08f);
+            var soil = PhotoKit.Surface("asphalt", new Color(0.45f, 0.35f, 0.26f), 0.08f, 0f);
             // banks around the basin (hole x ±26, z 96..144, water y −0.34)
             Box(new Vector3(0f, -0.22f, 96.0f), new Vector3(52.5f, 0.5f, 0.55f), soil, "nb_bankN");
             Box(new Vector3(0f, -0.22f, 144.0f), new Vector3(52.5f, 0.5f, 0.55f), soil, "nb_bankS");
@@ -563,7 +563,7 @@ namespace LastLift.World
         static void BuildReturnDoor()
         {
             // visible door on the south edge warps back into the landing
-            var wood = PhotoKit.Surface("wood_door", new Color(0.80f, 0.76f, 0.70f), 0.30f);
+            var wood = PhotoKit.Surface("wood_door", new Color(0.80f, 0.76f, 0.70f), 0.30f, 0f);
             var frame = MaterialKit.Flat("nb_rframe", new Color(0.26f, 0.18f, 0.11f), 0.25f);
             Box(new Vector3(-0.68f, 1.15f, 60.6f), new Vector3(0.16f, 2.30f, 0.34f), frame, "nb_rpost1");
             Box(new Vector3(0.68f, 1.15f, 60.6f), new Vector3(0.16f, 2.30f, 0.34f), frame, "nb_rpost2");
