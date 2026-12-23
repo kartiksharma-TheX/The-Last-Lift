@@ -329,6 +329,14 @@ namespace LastLift.Campaign
             _glbProps = new GameObject("glb_props_f" + f);
             var P = _glbProps.transform;
 
+            if (f == 47 || f == 52)
+            {
+                // Birthday-shrine statue pair: real Doraemon GLB (CC-BY, see
+                // CREDITS.md) + code-built Nobita. Floor 52 = the Chapter-1
+                // birthday; floor 47 = the first thing seen after New Game.
+                CharacterStatues.SpawnPair(P, new Vector3(0f, 0f, 9.55f));
+            }
+
             if (f == 33) // security HQ: desk, camera, radio, alarm
             {
                 GLBLoader.Spawn("desk", P, new Vector3(0.85f, 0f, 6.6f), 0f);

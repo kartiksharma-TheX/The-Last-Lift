@@ -52,3 +52,13 @@ streams a curated subset through `GLBLoader`.
 ## Engine
 
 - Unity 6 LTS (6000.0.58f2) + Universal Render Pipeline — Unity Editor terms apply to the built game.
+
+## Character statue — Doraemon (`Assets/Resources/Models/doraemon.bytes`)
+
+| Asset | Source | License |
+|---|---|---|
+| Doraemon3D model | [Sketchfab — Doraemon by satriek](https://sketchfab.com/3d-models/doraemon-b11372b0c29a4ef4b9691180d05870ec) (via [unbroken10/Doraemon](https://github.com/unbroken10/Doraemon)) | CC-BY-4.0 |
+
+This work is based on "Doraemon" (https://sketchfab.com/3d-models/doraemon-b11372b0c29a4ef4b9691180d05870ec) by satriek (https://sketchfab.com/satriek) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+
+The Nobita statue is built procedurally from code (no third-party asset).

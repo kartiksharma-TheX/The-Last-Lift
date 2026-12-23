@@ -156,6 +156,7 @@ namespace LastLift.World
             GLBLoader.Spawn("vase", root, C + new Vector3(-0.45f, 0.51f, -1.98f), 0f, 0.85f);
             GLBLoader.Spawn("cake", root, C + new Vector3(0.78f, 0.755f, 0.34f), 0f, 0.9f);
             GLBLoader.Spawn("radio", root, C + new Vector3(1.9f, 0.9f, 1.55f), -90f, 0.8f);
+            GLBLoader.Spawn("Television_01", root, C + new Vector3(2.05f, 0f, 0.15f), -90f, 0.8f);
             down.transform.position = C + new Vector3(1.55f, 0.24f, -0.55f);
 
             // balloons in the corner

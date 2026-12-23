@@ -96,6 +96,43 @@ namespace LastLift.Core
             return Finish(name);
         }
 
+        /// <summary>UV sphere, double-wound so a face always renders regardless
+        /// of winding convention (statues, heads, bells).</summary>
+        public static Mesh Sphere(float radius, int segments = 20, string name = "Sphere")
+        {
+            Clear();
+            int ring = segments + 1;
+            for (int y = 0; y <= segments; y++)
+            {
+                float v = y / (float)segments;
+                float phi = v * Mathf.PI;
+                for (int x = 0; x <= segments; x++)
+                {
+                    float u = x / (float)segments;
+                    float theta = u * 2f * Mathf.PI;
+                    var n = new Vector3(Mathf.Sin(phi) * Mathf.Cos(theta),
+                                        Mathf.Cos(phi),
+                                        Mathf.Sin(phi) * Mathf.Sin(theta));
+                    V.Add(n * radius);
+                    N.Add(n);
+                    U.Add(new Vector2(u, 1f - v));
+                }
+            }
+            for (int y = 0; y < segments; y++)
+            {
+                for (int x = 0; x < segments; x++)
+                {
+                    int i = y * ring + x;
+                    T.Add(i); T.Add(i + 1); T.Add(i + ring + 1);
+                    T.Add(i); T.Add(i + ring + 1); T.Add(i + ring);
+                    // opposite winding (double-sided)
+                    T.Add(i); T.Add(i + ring + 1); T.Add(i + 1);
+                    T.Add(i); T.Add(i + ring); T.Add(i + ring + 1);
+                }
+            }
+            return Finish(name);
+        }
+
         /// <summary>Single vertical quad facing +z.</summary>
         public static Mesh Panel(float width, float height, Vector2 uvScale = default, string name = "Panel")
         {
