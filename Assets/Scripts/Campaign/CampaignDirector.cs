@@ -329,12 +329,37 @@ namespace LastLift.Campaign
             _glbProps = new GameObject("glb_props_f" + f);
             var P = _glbProps.transform;
 
-            if (f == 47 || f == 52)
+            if (f == 47)
             {
-                // Birthday-shrine statue pair: real Doraemon GLB (CC-BY, see
-                // CREDITS.md) + code-built Nobita. Floor 52 = the Chapter-1
-                // birthday; floor 47 = the first thing seen after New Game.
-                CharacterStatues.SpawnPair(P, new Vector3(0f, 0f, 9.55f));
+                // Side door in the landing wall — the way out to the Doraemon
+                // neighborhood (house, gully, store, lake; statues stand at
+                // the shore there — see NeighborhoodArea).
+                WarpDoor.Spawn(P, new Vector3(1.60f, 1.05f, 6.0f),
+                               new Vector3(0.20f, 2.10f, 1.05f),
+                               new Vector3(0f, 0.05f, 61.5f), 0f, "hood");
+                var wood = PhotoKit.Surface("wood_door", new Color(0.80f, 0.76f, 0.70f), 0.30f);
+                var frame = MaterialKit.Flat("hood_frame", new Color(0.26f, 0.18f, 0.11f), 0.25f);
+                MeshKit.Spawn("hood_frame", MeshKit.Box(new Vector3(0.12f, 2.30f, 1.30f)),
+                              frame, P, new Vector3(1.65f, 1.15f, 6.0f));
+                MeshKit.Spawn("hood_door", MeshKit.Box(new Vector3(0.08f, 2.10f, 1.05f)),
+                              wood, P, new Vector3(1.60f, 1.05f, 6.0f));
+                MeshKit.Spawn("hood_exit", MeshKit.Box(new Vector3(0.06f, 0.34f, 1.00f)),
+                              MaterialKit.Emissive("hood_exit", new Color(0.2f, 0.9f, 0.4f)),
+                              P, new Vector3(1.58f, 2.55f, 6.0f));
+                var tag = new GameObject("hood_exit_tag");
+                tag.transform.SetParent(P, false);
+                tag.transform.position = new Vector3(1.54f, 2.55f, 6.0f);
+                tag.transform.eulerAngles = new Vector3(0f, -90f, 0f);
+                var tm = tag.AddComponent<TextMesh>();
+                tm.text = "EXIT";
+                tm.font = LastLift.UI.FontKit.Get();
+                tm.fontSize = 90;
+                tm.characterSize = 0.07f;
+                tm.anchor = TextAnchor.MiddleCenter;
+                tm.alignment = TextAlignment.Center;
+                tm.color = new Color(0.05f, 0.20f, 0.08f);
+                var tmr = tag.GetComponent<MeshRenderer>();
+                if (tmr != null && tm.font != null) tmr.sharedMaterial = tm.font.material;
             }
 
             if (f == 33) // security HQ: desk, camera, radio, alarm

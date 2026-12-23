@@ -27,6 +27,10 @@ namespace LastLift.World
 
             AddStormWindow(RootTransform);
 
+            // The Doraemon neighborhood (house, gully, store, lake, statues)
+            // lives beyond the tower — built once at boot.
+            NeighborhoodArea.Build(RootTransform);
+
             player.Teleport(new Vector3(0f, 0.08f, -0.15f), 0f, 0f);
             Debug.Log("[World] built: cabin + landing, floor " + lift.CurrentFloor);
         }
@@ -35,8 +39,10 @@ namespace LastLift.World
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.028f;
-            RenderSettings.fogColor = new Color(0.035f, 0.040f, 0.048f);
+            // Invisible indoors (~10 m), a light daylight haze outdoors so the
+            // neighborhood lake and sky dome read with real atmosphere.
+            RenderSettings.fogDensity = 0.0035f;
+            RenderSettings.fogColor = new Color(0.55f, 0.62f, 0.70f);
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             // Was (0.055,0.062,0.075) — so dark the world read as an empty blue

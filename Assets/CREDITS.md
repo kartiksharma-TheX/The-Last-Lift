@@ -62,3 +62,18 @@ streams a curated subset through `GLBLoader`.
 This work is based on "Doraemon" (https://sketchfab.com/3d-models/doraemon-b11372b0c29a4ef4b9691180d05870ec) by satriek (https://sketchfab.com/satriek) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
 
 The Nobita statue is built procedurally from code (no third-party asset).
+
+## Doraemon Neighborhood (lake, house, street, store)
+
+- **Barramundi fish model** — `BarramundiFish.glb` from the Khronos glTF-Sample-Assets
+  repository (public domain / Khronos license; no attribution required, credited here
+  out of honesty). https://github.com/KhronosGroup/glTF-Sample-Assets
+- **Grass tufts** (`grass_medium_01`, `grass_bermuda_01`) and **bush**
+  (`wild_rooibos_bush`) — Poly Haven models, CC0. https://polyhaven.com
+- **Trees** (`tree1`–`tree3`) and **street/asphalt, valley grass, water foam** textures
+  — Babylon.js example assets, Apache License 2.0. https://github.com/BabylonJS/Babylon.js
+- **Sky panorama** (`kloppenheim_06_puresky_4k.hdr`) — Poly Haven HDRI, CC0.
+  https://polyhaven.com/a/kloppenheim_06_puresky
+- Layout researched from the Doraemon wiki neighborhood map (Nobita's house, the
+  vacant lot with concrete pipes, the general store, the riverbank fishing spot);
+  house, store, street and lake geometry built in code for this game.
