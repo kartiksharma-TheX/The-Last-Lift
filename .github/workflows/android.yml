@@ -83,7 +83,6 @@ jobs:
           # container machine id (D7nTUnjNAmtsUMcnoyrqkgIbYdM=, stable across runs),
           # so the file path is the only route that survives account entitlement
           # gaps. Sign-in alone currently returns 0 entitlement groups.
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
         run: bash tools/ci_build_android.sh
 
       - name: Upload APK
