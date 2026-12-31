@@ -64,6 +64,9 @@ jobs:
             Library-Android-
             Library-
 
+      - name: Prepare log directory
+        run: mkdir -p build
+
       - name: Build APK
         id: unity_build
         uses: game-ci/unity-builder@v6
@@ -79,6 +82,7 @@ jobs:
           versioning: None
           androidVersionCode: ${{ github.run_number }}
           androidTargetSdkVersion: AndroidApiLevel36
+          customParameters: -logFile /github/workspace/build/unity.log
 
       # If Unity never opened the project the licence was refused. Retrying
       # immediately risks a lockout, so report it instead.
@@ -129,10 +133,22 @@ jobs:
             echo "| Unity opened the project | \`${{ steps.opened.outputs.opened }}\` |"
             echo "| commit | \`${{ github.sha }}\` |"
             echo ""
+            echo "### Compile / build errors"
+            echo '```'
+            grep -hE "error CS[0-9]{4}|Scripts have compiler errors|Shader error|Scene .* could not be loaded|Build completed with a result|Aborting|Exception:" build/unity.log 2>/dev/null | head -60 || echo "(no log captured)"
+            echo '```'
+            echo ""
             echo "### Licence lines"
             echo '```'
-            grep -rhiE "licen|entitlement|activat|sign in" build 2>/dev/null | head -30 || echo "(no log lines captured)"
+            grep -hiE "licen|entitlement|sign in" build/unity.log 2>/dev/null | tail -10 || echo "(none)"
             echo '```'
+            echo ""
+            echo "<details><summary>Last 250 log lines</summary>"
+            echo ""
+            echo '```'
+            tail -250 build/unity.log 2>/dev/null || echo "(no unity.log)"
+            echo '```'
+            echo "</details>" 
             echo ""
             echo "### APK files"
             echo '```'
