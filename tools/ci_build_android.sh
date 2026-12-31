@@ -13,8 +13,8 @@ METHOD="${BUILD_METHOD:-PhoenixDynasty.EditorTools.CIBuild.BuildAndroidApk}"
 
 mkdir -p build
 
-if [ -z "${UNITY_EMAIL:-}" ] || [ -z "${UNITY_PASSWORD:-}" ]; then
-  echo "UNITY_EMAIL / UNITY_PASSWORD are not set" | tee build/unity.log
+if [ -z "${UNITY_LICENSE:-}" ] && { [ -z "${UNITY_EMAIL:-}" ] || [ -z "${UNITY_PASSWORD:-}" ]; }; then
+  echo "No Unity credentials: set UNITY_LICENSE, or UNITY_EMAIL + UNITY_PASSWORD" | tee build/unity.log
   exit 1
 fi
 
@@ -28,14 +28,12 @@ echo "Running Unity ($METHOD) ..."
 docker run --rm \
   -e UNITY_EMAIL \
   -e UNITY_PASSWORD \
+  -e UNITY_LICENSE \
+  -e BUILD_METHOD="$METHOD" \
   -v "$PWD":/project \
   -w /project \
   "$IMAGE" \
-  bash -c "unity-editor -batchmode -nographics -quit \
-    -username \"\$UNITY_EMAIL\" -password \"\$UNITY_PASSWORD\" \
-    -projectPath /project \
-    -executeMethod $METHOD \
-    -logFile /project/build/unity.log" 2>&1 | tee build/docker-stdout.log
+  bash /project/tools/unity_entrypoint.sh 2>&1 | tee build/docker-stdout.log
 
 CODE=${PIPESTATUS[0]}
 echo "unity container exit code: $CODE"
