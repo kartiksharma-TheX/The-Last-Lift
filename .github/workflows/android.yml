@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 # One Unity licence seat at a time: queue runs, never cancel a running activation.
 concurrency:
@@ -70,6 +71,9 @@ jobs:
             Library-Android-
             Library-
 
+      - name: Prepare log directory
+        run: mkdir -p build
+
       - name: Build APK
         id: unity_build
         uses: game-ci/unity-builder@v6
@@ -112,6 +116,46 @@ jobs:
           find build -name '*.apk' 2>/dev/null | while read f; do
             printf '| %s | %s | %.1f |\n' "$(basename $f)" "$(stat -c%s $f)" "$(echo "scale=2; $(stat -c%s $f)/1048576" | bc)" >> $GITHUB_STEP_SUMMARY
           done
+
+      # The Actions log host is unreachable from some environments, so the build
+      # publishes its own errors into a GitHub issue where they can always be read.
+      - name: Publish build errors to an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LOG=$(find build -name 'UnityEditor.log' 2>/dev/null | head -1)
+          OUT=/tmp/ci-error.md
+          {
+            echo "## Build ${{ github.run_number }} failed on \`${{ github.ref_name }}\`"
+            echo ""
+            echo "Commit: ${{ github.sha }}"
+            echo ""
+            if [ -n "$LOG" ]; then
+              echo "### Compiler / shader errors"
+              echo '```'
+              grep -nE "error CS[0-9]{4}|Shader error|Shader compilation|Compilation failed|Exception:|Aborting|Error building" "$LOG" | head -80 \
+                || echo "(no matching error lines in log)"
+              echo '```'
+              echo ""
+              echo "<details><summary>Last 250 log lines</summary>"
+              echo ""
+              echo '```'
+              tail -250 "$LOG"
+              echo '```'
+              echo "</details>"
+            else
+              echo "No UnityEditor.log was produced - Unity failed before it began building"
+              echo "(most likely licence activation or the editor image itself)."
+            fi
+          } > $OUT
+
+          NUM=$(gh issue list --state open --search 'in:title "CI Error Log"' --json number -q '.[].number' 2>/dev/null | grep -E '^[0-9]+$' | head -1 || true)
+          if [ -n "${NUM:-}" ]; then
+            gh issue comment "$NUM" --body-file $OUT
+          else
+            gh issue create --title "CI Error Log" --body-file $OUT
+          fi
 
       - name: Publish release with the APK
         if: success() && github.event_name == 'workflow_dispatch'
