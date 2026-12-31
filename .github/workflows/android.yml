@@ -76,17 +76,10 @@ jobs:
 
       - name: Build APK
         id: unity_build
-        uses: game-ci/unity-builder@v6
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: Android
-          customImage: unityci/editor:ubuntu-6000.3.30f1-android-4
-          buildMethod: PhoenixDynasty.EditorTools.CIBuild.BuildAndroidApk
-          androidExportType: androidPackage
-          versioning: None
-          customParameters: -logFile /github/workspace/build/UnityEditor.log
+        run: bash tools/ci_build_android.sh
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -103,7 +96,9 @@ jobs:
           name: phoenixdynasty-android-logs
           path: |
             build/build-report-*.json
-            build/UnityEditor.log
+            build/unity.log
+            build/ci-trace.txt
+            build/docker-stdout.log
           retention-days: 7
           if-no-files-found: warn
 
@@ -124,7 +119,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          LOG=$(find build -name 'UnityEditor.log' 2>/dev/null | head -1)
+          LOG=$(find build -name 'unity.log' -o -name 'UnityEditor.log' 2>/dev/null | head -1)
           OUT=/tmp/ci-error.md
           {
             echo "## Build ${{ github.run_number }} failed on \`${{ github.ref_name }}\`"
