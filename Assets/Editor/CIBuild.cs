@@ -33,15 +33,47 @@ namespace PhoenixDynasty.EditorTools
             Run(BuildTarget.StandaloneWindows64, WindowsDir, "PHOENIX-DYNASTY.exe", appBundle: false);
         }
 
+        /// <summary>
+        /// Progress breadcrumbs. Unity's editor log is not always retrievable from
+        /// the runner, so every stage of the build writes here and CI publishes the
+        /// file into a GitHub issue when something fails.
+        /// </summary>
+        static void Trace(string message)
+        {
+            try
+            {
+                Directory.CreateDirectory("build");
+                File.AppendAllText("build/ci-trace.txt",
+                    "[" + System.DateTime.UtcNow.ToString("HH:mm:ss") + "] " + message + "\n");
+            }
+            catch { }
+        }
+
+        static string DiskSpace()
+        {
+            try
+            {
+                var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(".")));
+                return "free=" + (drive.AvailableFreeSpace / (1024L * 1024L)) + "MB";
+            }
+            catch { return "free=unknown"; }
+        }
+
         static void Run(BuildTarget target, string outDir, string fileName, bool appBundle)
         {
             try
             {
+                Trace("=== build start: " + target + " appBundle=" + appBundle + " " + DiskSpace());
+
                 ProjectSetup.Ensure();
+                Trace("=== ProjectSetup.Ensure done " + DiskSpace());
+
                 ProjectSetup.EnsureSceneInBuildSettings();
+                Trace("=== build settings done");
 
                 Directory.CreateDirectory(outDir);
                 string output = Path.Combine(outDir, fileName);
+                Trace("=== output path " + output);
 
                 if (target == BuildTarget.Android)
                 {
@@ -63,9 +95,12 @@ namespace PhoenixDynasty.EditorTools
                     options = BuildOptions.None
                 };
 
+                Trace("=== BuildPlayer starting " + DiskSpace());
                 Debug.Log("[CI] building " + target + " -> " + output);
                 BuildReport report = BuildPipeline.BuildPlayer(options);
                 BuildSummary summary = report.summary;
+                Trace("=== BuildPlayer returned: " + summary.result +
+                      " errors=" + summary.totalErrors + " warnings=" + summary.totalWarnings);
 
                 WriteReport(target.ToString(), summary, output);
 
@@ -81,6 +116,8 @@ namespace PhoenixDynasty.EditorTools
             }
             catch (Exception e)
             {
+                Trace("!!! EXCEPTION: " + e.GetType().Name + ": " + e.Message);
+                Trace(e.ToString());
                 Debug.LogError("[CI] exception: " + e);
                 EditorApplication.Exit(1);
             }

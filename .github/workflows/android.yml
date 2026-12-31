@@ -142,6 +142,11 @@ jobs:
             find . -maxdepth 4 -name '*.log' 2>/dev/null | head -20 || echo "(none)"
             echo '```'
             echo ""
+            echo "### Build trace (written by CIBuild.cs)"
+            echo '```'
+            cat build/ci-trace.txt 2>/dev/null | tail -80 || echo "(no trace file - build never reached CIBuild)"
+            echo '```'
+            echo ""
             if [ -n "$LOG" ]; then
               echo "### Compiler / shader errors"
               echo '```'
