@@ -131,6 +131,17 @@ jobs:
             echo ""
             echo "Commit: ${{ github.sha }}"
             echo ""
+            echo "Unity build step outcome: \`${{ steps.unity_build.outcome }}\`"
+            echo ""
+            echo "Workspace \`build/\`:"
+            echo '```'
+            ls -la build 2>/dev/null || echo "(no build directory)"
+            echo '```'
+            echo "Log files found in workspace:"
+            echo '```'
+            find . -maxdepth 4 -name '*.log' 2>/dev/null | head -20 || echo "(none)"
+            echo '```'
+            echo ""
             if [ -n "$LOG" ]; then
               echo "### Compiler / shader errors"
               echo '```'
