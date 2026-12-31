@@ -10,9 +10,6 @@ name: Android Build (GameCI)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ arena/624ddd73-the-last-lift ]
-    paths-ignore: ['**.md']
 
 permissions:
   contents: write
