@@ -140,3 +140,38 @@ Assets/
 - Repo size stays tiny on purpose: assets are code, not files. Any CC0/CC-BY pack we
   add later goes in with attribution in `CREDITS.md`.
 - `Assets/Scenes/Boot.unity`, `Assets/Settings/*` are generated and gitignored.
+
+---
+
+## Installable APK (working)
+
+Latest build: **[PHOENIX-DYNASTY.apk](https://github.com/kartiksharma-TheX/The-Last-Lift/releases/latest/download/PHOENIX-DYNASTY.apk)** (24 MB, Unity 6000.3.30f1, URP, Android).
+
+On the phone: open the link, download, allow "install unknown apps" for the browser, then install.
+It ships as an installable APK, not a Play Store listing, so Android will show the usual sideload warning.
+
+### How the CI licence works (this is the part that took 35 builds)
+
+The editor asks Unity's licensing service for a `com.unity.editor.headless`
+entitlement. An account with no seat assigned answers:
+
+```
+[Licensing::Client] Error: Code 404
+  (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+No valid Unity Editor license found.
+```
+
+Signing in is not enough, and a stale `Unity_lic.ulf` makes it worse, because the
+client then never asks for a fresh entitlement at all. The fix is to mint the
+licence from the licensing client that ships inside the editor image, before
+Unity starts:
+
+```
+Unity.Licensing.Client --activate-all --include-personal --username <email> --password <password>
+Unity.Licensing.Client --activate-ulf             --username <email> --password <password>
+```
+
+`tools/unity_entrypoint.sh` runs both, then reads the resulting machine-bound
+`Unity_lic.ulf`. No web page, no activation file upload, no new account. Only
+`UNITY_EMAIL` and `UNITY_PASSWORD` secrets are needed, and no `UNITY_LICENSE`
+secret should exist, because a stale one skips the activation step.
