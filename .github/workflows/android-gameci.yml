@@ -1,0 +1,138 @@
+name: Android Build (GameCI)
+
+# This workflow is a copy of the pipeline that already produced working Unity
+# APKs on this account (see the CHHALAWA Phase 1 workflow, 12 Dec 2026): the
+# official GameCI actions with cliVersion v0.1.69 and editor image version 4.
+# It exists alongside the direct-docker build so the two licensing paths can be
+# compared like for like.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ arena/624ddd73-the-last-lift ]
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: phoenixdynasty-gameci
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Android APK (GameCI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk \
+                      /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h /
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-gc-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-gc-Android-
+            Library-Android-
+
+      - name: Build APK
+        id: unity_build
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          cliVersion: v0.1.69
+          containerRegistryImageVersion: '4'
+          targetPlatform: Android
+          androidTargetSdkVersion: 34
+          versioning: None
+          customParameters: -logFile /github/workspace/build/unity.log
+
+      - name: Collect build
+        if: always()
+        run: |
+          mkdir -p build
+          ls -la build || true
+          find . -name '*.apk' -not -path './.git/*' 2>/dev/null | head -10
+
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PHOENIX-DYNASTY-android-apk
+          path: build/Android/*.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phoenixdynasty-gameci-logs
+          path: |
+            build/unity.log
+            build/**/*.log
+          retention-days: 7
+          if-no-files-found: warn
+
+      # Actions logs are unreachable from this environment, so publish the reason
+      # a build failed into an issue that can always be read from a phone.
+      - name: Publish build errors to an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LOG=$(find build -name 'unity.log' -o -name 'UnityEditor.log' 2>/dev/null | head -1)
+          OUT=/tmp/ci-error.md
+          {
+            echo "## GameCI build ${{ github.run_number }} failed"
+            echo ""
+            echo "Unity build step outcome: \`${{ steps.unity_build.outcome }}\`"
+            echo ""
+            echo "### Licence evidence"
+            echo '```'
+            if [ -n "$LOG" ]; then
+              grep -inE "licen|entitlement|activat|sign in|Serial|401|403|404" "$LOG" | head -40 || echo "(no licence lines)"
+            else
+              echo "(no unity.log captured)"
+            fi
+            echo '```'
+            echo ""
+            if [ -n "$LOG" ]; then
+              echo "<details><summary>Last 200 log lines</summary>"
+              echo ""
+              echo '```'
+              tail -200 "$LOG"
+              echo '```'
+              echo "</details>"
+            fi
+          } > $OUT
+
+          NUM=$(gh issue list --state open --search 'in:title "CI Error Log"' --json number -q '.[].number' 2>/dev/null | grep -E '^[0-9]+$' | head -1 || true)
+          if [ -n "${NUM:-}" ]; then
+            gh issue comment "$NUM" --body-file $OUT
+          else
+            gh issue create --title "CI Error Log" --body-file $OUT
+          fi
+
+      - name: Publish release with the APK
+        if: success() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="build-$(date -u +%Y%m%d-%H%M%S)"
+          gh release create "$tag" build/Android/*.apk \
+            --title "Phoenix Dynasty $tag" \
+            --notes "CI build of ${{ github.sha }} - installable APK." \
+            --latest
