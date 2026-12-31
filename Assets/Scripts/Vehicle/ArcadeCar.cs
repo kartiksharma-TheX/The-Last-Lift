@@ -20,6 +20,10 @@ namespace PhoenixDynasty.Vehicle
         public bool Locked { get; set; }
         public float LastImpact { get; private set; }
 
+        /// <summary>Set by the bootstrap so the car can put itself back on the road.</summary>
+        public PhoenixDynasty.World.RaceSpline Spline;
+        public int Recovered { get; private set; }
+
         public float Throttle { get; set; }
         public float Steer { get; set; }
         public bool Brake { get; set; }
@@ -51,7 +55,7 @@ namespace PhoenixDynasty.Vehicle
         {
             for (int i = 0; i < collision.contactCount; i++)
             {
-                if (collision.GetContact(i).normal.y > 0.4f)
+                if (collision.GetContact(i).normal.y > 0.35f)
                 {
                     _lastGroundTime = Time.time;
                     return;
@@ -71,8 +75,33 @@ namespace PhoenixDynasty.Vehicle
             LastImpact = 0f;
         }
 
+        /// <summary>
+        /// If the car has ended up under the world (a spawn inside the terrain mesh,
+        /// or a launch through a gap), drop it back onto the nearest piece of road.
+        /// </summary>
+        void RecoverIfBelowRoad()
+        {
+            Vector3 p = transform.position;
+            float d, roadY, side;
+            Spline.NearestInfo(p, out d, out roadY, out side);
+            if (p.y > roadY - 20f) return;
+
+            Vector3 onRoad = Spline.PointAtDistance(d);
+            Vector3 tangent = Spline.TangentAtDistance(d);
+
+            Body.linearVelocity = tangent * 12f;
+            Body.angularVelocity = Vector3.zero;
+            transform.position = onRoad + Vector3.up * 1.5f;
+            transform.rotation = Quaternion.LookRotation(tangent, Vector3.up);
+            _lastGroundTime = Time.time;
+            Recovered++;
+            RuntimeDiagnostics.Log("car recovered onto the road (" + Recovered + ")");
+        }
+
         void FixedUpdate()
         {
+            if (Spline != null) RecoverIfBelowRoad();
+
             float dt = Time.fixedDeltaTime;
             bool grounded = (Time.time - _lastGroundTime) < 0.18f;
 

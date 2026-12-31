@@ -46,6 +46,7 @@ namespace PhoenixDynasty.Core
             worldGo.transform.SetParent(transform, false);
             _world = worldGo.AddComponent<WorldBuilder>();
             _world.Build();
+            RuntimeDiagnostics.Log("world built");
 
             // --- camera
             var camGo = new GameObject("MainCamera");
@@ -69,19 +70,38 @@ namespace PhoenixDynasty.Core
 
             // --- water needs the camera for planar reflections
             _world.BuildWater(camera);
+            RuntimeDiagnostics.Log("water built");
 
             // --- player
             Vector3 startPos = _world.Spline.StartPoint;
             Vector3 startTan = _world.Spline.StartTangent;
             Quaternion startRot = Quaternion.LookRotation(startTan, Vector3.up);
 
-            var playerGo = CarBuilder.Build(
-                startPos - startTan * 7f + Vector3.up * 1.15f, startRot,
+            // Drop the car exactly onto whatever surface is under the start line.
+            // Spawning at a guessed height used to put the car inside the terrain
+            // mesh, which has no inside, so it fell straight through the world.
+            Vector3 spawn = startPos - startTan * 7f + Vector3.up * 12f;
+            RaycastHit groundHit;
+            if (Physics.Raycast(spawn, Vector3.down, out groundHit, 120f))
+            {
+                spawn = groundHit.point + Vector3.up * 1.15f;
+                RuntimeDiagnostics.Log("spawn on " + groundHit.collider.name + " at y" +
+                                       groundHit.point.y.ToString("0.0"));
+            }
+            else
+            {
+                spawn = startPos + Vector3.up * 1.15f;
+                RuntimeDiagnostics.Log("nothing under the start line, using spline height", true);
+            }
+
+            var playerGo = CarBuilder.Build(spawn, startRot,
                 new Color(0.92f, 0.31f, 0.09f), true, out _wheels);
 
             playerGo.transform.SetParent(transform, true);
             _car = playerGo.AddComponent<ArcadeCar>();
             _car.Setup(_wheels, 0.55f);
+            _car.Spline = _world.Spline;
+            RuntimeDiagnostics.Log("player car ready");
 
             _chase.Target = playerGo.transform;
             _chase.Snap();
@@ -122,6 +142,7 @@ namespace PhoenixDynasty.Core
 
             var hud = uiGo.AddComponent<Hud>();
             hud.Build();
+            RuntimeDiagnostics.Log("hud + controls ready");
 
             var controls = uiGo.AddComponent<TouchControls>();
             controls.Build();

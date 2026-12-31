@@ -20,6 +20,7 @@ namespace PhoenixDynasty.Core
             public string Text;
             public float Time;
             public bool Error;
+            public bool Important;
         }
 
         const int MaxEntries = 8;
@@ -44,6 +45,19 @@ namespace PhoenixDynasty.Core
             if (!_hooked) return;
             _hooked = false;
             Application.logMessageReceived -= OnLog;
+        }
+
+        /// <summary>Called by setup code so the screen shows which stage it reached.</summary>
+        public static void Log(string text, bool error = false)
+        {
+            Entries.Add(new Entry
+            {
+                Text = (error ? "x " : "> ") + text,
+                Time = Time.unscaledTime,
+                Error = error,
+                Important = true
+            });
+            while (Entries.Count > MaxEntries) Entries.RemoveAt(0);
         }
 
         static void OnLog(string condition, string stackTrace, LogType type)
@@ -89,10 +103,12 @@ namespace PhoenixDynasty.Core
                 _style.normal.textColor = Color.white;
             }
 
-            // Only the last few live entries, so a clean run leaves a clean screen.
+            // Errors and setup lines stay until the app is restarted; warnings and
+            // Unity's own log spam fade out, so a clean run leaves a clean screen.
             var live = new List<Entry>();
             for (int i = 0; i < Entries.Count; i++)
-                if (Time.unscaledTime - Entries[i].Time < ShowForSeconds)
+                if (Entries[i].Error || Entries[i].Important ||
+                    Time.unscaledTime - Entries[i].Time < ShowForSeconds)
                     live.Add(Entries[i]);
 
             if (live.Count == 0) return;

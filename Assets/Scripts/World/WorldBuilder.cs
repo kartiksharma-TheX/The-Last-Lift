@@ -113,9 +113,12 @@ namespace PhoenixDynasty.World
             float broad = MathNoise.Fbm(wx * 0.012f, wz * 0.012f, 4, seed) - 0.5f;
             float detail = MathNoise.Fbm(wx * 0.05f, wz * 0.05f, 3, seed + 17) - 0.5f;
 
-            if (d < 8.6f) return roadY - 0.12f;             // under the tarmac
+            // The terrain grid is coarser than the road, so the flattened corridor has
+            // to be wider than the tarmac itself or interpolation lifts the ground above
+            // the road and the car spawns inside the mesh.
+            if (d < 13f) return roadY - 0.12f;             // under the tarmac + shoulders
 
-            float verge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(8.6f, 21f, d));
+            float verge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(13f, 30f, d));
             float h = roadY - 0.12f - verge * 2.0f + detail * 1.4f * verge;
 
             if (side < 0f)
@@ -140,7 +143,7 @@ namespace PhoenixDynasty.World
 
         void BuildTerrain()
         {
-            var mesh = MeshKit.Ground(116, new Vector2(620f, 620f), HeightAt, 12f, 2.4f);
+            var mesh = MeshKit.Ground(196, new Vector2(620f, 620f), HeightAt, 12f, 2.4f);
             var go = MeshKit.MeshObject("Terrain", mesh, _terrainMat, Root);
             var mr = go.GetComponent<MeshRenderer>();
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
@@ -156,6 +159,10 @@ namespace PhoenixDynasty.World
             var roadMesh = MeshKit.Ribbon(pts, GameSettings.RoadWidth * 0.5f, 0.02f, true, 26f);
             var road = MeshKit.MeshObject("Road", roadMesh, _roadMat, Root);
             road.GetComponent<MeshRenderer>().receiveShadows = true;
+
+            // The tarmac needs its own collider: the player should drive on the road
+            // surface, not on the terrain that sits 12 cm under it.
+            road.AddComponent<MeshCollider>().sharedMesh = roadMesh;
 
             // shoulders: darker gravel ribbons either side of the tarmac
             var shoulderMat = MaterialKit.Surface(new Color(0.34f, 0.31f, 0.26f), 0.12f);
