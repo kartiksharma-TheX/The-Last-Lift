@@ -162,11 +162,11 @@ namespace PhoenixDynasty.Vehicle
             box.size = new Vector3(1.96f, 0.95f, 4.30f);
             box.center = new Vector3(0f, 0.62f, 0f);
             // low, grippy contact: keeps the wedge from tipping onto its nose
-            var physMat = new PhysicMaterial("CarGrip")
+            var physMat = new PhysicsMaterial("CarGrip")
             {
                 dynamicFriction = 0.55f,
                 staticFriction = 0.6f,
-                frictionCombine = PhysicMaterialCombine.Maximum,
+                frictionCombine = PhysicsMaterialCombine.Maximum,
                 bounciness = 0f
             };
             box.material = physMat;
