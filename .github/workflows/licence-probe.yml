@@ -6,6 +6,8 @@ name: Licence Probe
 
 on:
   workflow_dispatch:
+  push:
+    paths: ['.github/workflows/licence-probe.yml']
 
 permissions:
   contents: read
