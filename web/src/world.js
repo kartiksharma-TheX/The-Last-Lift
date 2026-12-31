@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { fbm, lerp, smoothstep } from './noise.js';
+import { noiseBump } from './textures.js';
 
 export const WATER_LEVEL = 0;
 export const ROAD_HALF = 8.5;
@@ -80,10 +81,16 @@ export function buildTerrain(track, scene) {
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
 
+  // surface detail so the ground never reads as flat plastic
+  const bump = noiseBump(256, 9, 2.0);
+  bump.repeat.set(48, 48);
+
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.94,
-    metalness: 0.0
+    roughness: 0.93,
+    metalness: 0.02,
+    bumpMap: bump,
+    bumpScale: 1.6
   });
 
   const mesh = new THREE.Mesh(geo, mat);

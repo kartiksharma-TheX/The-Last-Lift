@@ -1,9 +1,20 @@
+// Surface any startup error on screen instead of a black canvas.
+window.addEventListener('error', (e) => {
+  const el = document.getElementById('loading');
+  if (!el) return;
+  el.classList.remove('hidden');
+  el.innerHTML = '<h1>ERROR</h1><p style="max-width:80vw;text-align:center">'
+    + (e.message || 'unknown') + '</p><p>'
+    + ((e.filename || '').split('/').pop()) + ':' + (e.lineno || '') + '</p>';
+});
+
 import * as THREE from 'three';
 import { Track } from './track.js';
 import { buildTerrain, buildRoad, heightAt } from './world.js';
 import { buildSky } from './sky.js';
 import { buildWater } from './water.js';
 import { buildVegetation, buildSunShafts } from './vegetation.js';
+import { buildKerbs, buildSigns, buildStartGate, buildRoadFurniture } from './props.js';
 import { Car } from './car.js';
 import { buildPostFX } from './postfx.js';
 import { createInput } from './input.js';
@@ -28,8 +39,15 @@ const track = new Track();
 buildTerrain(track, scene);
 buildRoad(track, scene);
 const water = buildWater(scene, 0);
-buildVegetation(track, scene, 1500);
+
+buildKerbs(track, scene);
+buildStartGate(track, scene);
+buildSigns(track, scene, 12);
+buildRoadFurniture(track, scene, 28);
+
+const veg = buildVegetation(track, scene);
 buildSunShafts(scene, sunDir, 24);
+console.log('[phoenix] vegetation', veg);
 
 const player = new Car(scene, { color: 0xff5a1f, player: true, startD: 0, lateral: 0, track });
 
