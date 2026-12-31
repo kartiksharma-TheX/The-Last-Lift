@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 # One Unity licence seat at a time: queue runs, never cancel a running activation.
 concurrency:
@@ -70,19 +71,16 @@ jobs:
             Library-Android-
             Library-
 
+      - name: Prepare log directory
+        run: mkdir -p build
+
       - name: Build APK
         id: unity_build
-        uses: game-ci/unity-builder@v6
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: Android
-          customImage: unityci/editor:ubuntu-6000.3.30f1-android-4
-          buildMethod: PhoenixDynasty.EditorTools.CIBuild.BuildAndroidApk
-          androidExportType: androidPackage
-          versioning: None
-          customParameters: -logFile /github/workspace/build/UnityEditor.log
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: bash tools/ci_build_android.sh
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -99,7 +97,9 @@ jobs:
           name: phoenixdynasty-android-logs
           path: |
             build/build-report-*.json
-            build/UnityEditor.log
+            build/unity.log
+            build/ci-trace.txt
+            build/docker-stdout.log
           retention-days: 7
           if-no-files-found: warn
 
@@ -112,6 +112,62 @@ jobs:
           find build -name '*.apk' 2>/dev/null | while read f; do
             printf '| %s | %s | %.1f |\n' "$(basename $f)" "$(stat -c%s $f)" "$(echo "scale=2; $(stat -c%s $f)/1048576" | bc)" >> $GITHUB_STEP_SUMMARY
           done
+
+      # The Actions log host is unreachable from some environments, so the build
+      # publishes its own errors into a GitHub issue where they can always be read.
+      - name: Publish build errors to an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LOG=$(find build -name 'unity.log' -o -name 'UnityEditor.log' 2>/dev/null | head -1)
+          OUT=/tmp/ci-error.md
+          {
+            echo "## Build ${{ github.run_number }} failed on \`${{ github.ref_name }}\`"
+            echo ""
+            echo "Commit: ${{ github.sha }}"
+            echo ""
+            echo "Unity build step outcome: \`${{ steps.unity_build.outcome }}\`"
+            echo ""
+            echo "Workspace \`build/\`:"
+            echo '```'
+            ls -la build 2>/dev/null || echo "(no build directory)"
+            echo '```'
+            echo "Log files found in workspace:"
+            echo '```'
+            find . -maxdepth 4 -name '*.log' 2>/dev/null | head -20 || echo "(none)"
+            echo '```'
+            echo ""
+            echo "### Build trace (written by CIBuild.cs)"
+            echo '```'
+            cat build/ci-trace.txt 2>/dev/null | tail -80 || echo "(no trace file - build never reached CIBuild)"
+            echo '```'
+            echo ""
+            if [ -n "$LOG" ]; then
+              echo "### Compiler / shader errors"
+              echo '```'
+              grep -nE "error CS[0-9]{4}|Shader error|Shader compilation|Compilation failed|Exception:|Aborting|Error building" "$LOG" | head -80 \
+                || echo "(no matching error lines in log)"
+              echo '```'
+              echo ""
+              echo "<details><summary>Last 250 log lines</summary>"
+              echo ""
+              echo '```'
+              tail -250 "$LOG"
+              echo '```'
+              echo "</details>"
+            else
+              echo "No UnityEditor.log was produced - Unity failed before it began building"
+              echo "(most likely licence activation or the editor image itself)."
+            fi
+          } > $OUT
+
+          NUM=$(gh issue list --state open --search 'in:title "CI Error Log"' --json number -q '.[].number' 2>/dev/null | grep -E '^[0-9]+$' | head -1 || true)
+          if [ -n "${NUM:-}" ]; then
+            gh issue comment "$NUM" --body-file $OUT
+          else
+            gh issue create --title "CI Error Log" --body-file $OUT
+          fi
 
       - name: Publish release with the APK
         if: success() && github.event_name == 'workflow_dispatch'
