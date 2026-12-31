@@ -79,7 +79,9 @@ jobs:
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          # UNITY_LICENSE is deliberately NOT passed: a stale .ulf in this repo
+          # made the licensing client report zero entitlements. Signing in with
+          # the account works (proven by the GameCI run that opened the project).
         run: bash tools/ci_build_android.sh
 
       - name: Upload APK
