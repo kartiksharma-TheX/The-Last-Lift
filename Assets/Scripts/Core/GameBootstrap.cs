@@ -23,6 +23,13 @@ namespace PhoenixDynasty.Core
         RaceDirector _race;
         Transform[] _wheels;
 
+        void Awake()
+        {
+            // Attached before anything is generated, so a failure while building the
+            // world still reports itself on screen instead of leaving a black frame.
+            gameObject.AddComponent<RuntimeDiagnostics>();
+        }
+
         void Start()
         {
             GameSettings.ApplyQuality();
