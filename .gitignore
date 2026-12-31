@@ -45,3 +45,8 @@ build-config.json
 /Assets/Scenes/Boot.unity
 /Assets/Scenes/Boot.unity.meta
 /Assets/Settings/
+
+# Web build
+web/node_modules/
+web/dist/
+web/.vite/

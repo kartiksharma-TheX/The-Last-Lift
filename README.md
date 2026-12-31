@@ -12,7 +12,44 @@ name, the cars, the world and the code here are original.
 
 ---
 
-## Status: P1 - the car drives
+## Status: playable web build (Unity build blocked)
+
+The Unity project in `Assets/` is complete for P1 but **cannot be compiled**:
+Unity's licensing server returns zero editor entitlements for the account, so the
+CI editor refuses to start (`No valid Unity Editor license found`). Getting past
+that needs a licence file or an active seat, which needs a machine running Unity Hub.
+
+So the game is being built on a stack with no licence gate:
+
+```
+cd web
+npm install
+npm run dev        # http://localhost:5173
+```
+
+Same game design, same 12 rendering features, running on Three.js:
+
+| Feature | Web implementation |
+|---|---|
+| Procedural noise terrain | `noise.js` + `world.js` heightfield with baked vertex AO |
+| Normal / roughness detail | procedural asphalt canvas texture, PBR materials |
+| Contact shadows | shadow-blob under every car, real shadow maps from the sun |
+| HDR sky | 2048x1024 procedural equirectangular golden-hour sky |
+| Soft shadows | directional light, PCFSoft, 2048 shadow map following the player |
+| Planar reflection | `Reflector` mirrored camera in a custom rippling water shader |
+| Subsurface scattering | warm backlit foliage tint on instanced canopies |
+| Particles / spray | additive spray and light-shaft cards |
+| Volumetric light | 24 additive sun shafts angled along the sun |
+| Motion blur | `AfterimagePass` damp driven by actual speed |
+| Colour grading | ACES tonemapping + contrast/saturation/warmth/vignette/grain pass |
+| Instancing | 1500 instanced trees + 260 rocks, a handful of draw calls |
+
+Controls: **A/D** or arrows to steer, **W/S** throttle and brake, **Space** nitro,
+**Shift** drift. On a phone: on-screen buttons, auto-accelerate.
+
+---
+
+## Unity status: P1 - the car drives
 
 | Working now | Next |
 |---|---|
