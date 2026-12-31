@@ -82,7 +82,7 @@ namespace PhoenixDynasty.EditorTools
                 urp.supportsCameraDepthTexture = true; // water depth fade + soft particles
                 urp.supportsCameraOpaqueTexture = false;
                 urp.msaaSampleCount = 2;
-                urp.supportsTerrainHoles = false;
+                TrySet(urp, "supportsTerrainHoles", false); // read-only in URP 17
                 EditorUtility.SetDirty(urp);
             }
             catch (System.Exception e)
@@ -96,9 +96,21 @@ namespace PhoenixDynasty.EditorTools
             TrySet(urp, "shadowNormalBias", 1.0f);
             TrySet(urp, "useSRPBatcher", true);
 
+            // UniversalRenderPipelineGlobalSettings is internal in URP 17, so call
+            // Ensure() through reflection and skip quietly if the type moved again.
             try
             {
-                UniversalRenderPipelineGlobalSettings.Ensure();
+                System.Type gs = null;
+                foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    gs = asm.GetType("UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings");
+                    if (gs != null) break;
+                }
+                var ensure = gs == null ? null : gs.GetMethod(
+                    "Ensure",
+                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                if (ensure != null) ensure.Invoke(null, null);
+                else Debug.Log("[Setup] URP global settings: Ensure() not found, continuing");
             }
             catch (System.Exception e)
             {
