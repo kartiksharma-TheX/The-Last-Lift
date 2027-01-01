@@ -83,6 +83,7 @@ jobs:
           # container machine id (D7nTUnjNAmtsUMcnoyrqkgIbYdM=, stable across runs),
           # so the file path is the only route that survives account entitlement
           # gaps. Sign-in alone currently returns 0 entitlement groups.
+          BUILD_VERSION_CODE: ${{ github.run_number }}
         run: bash tools/ci_build_android.sh
 
       - name: Verify APK
@@ -111,6 +112,12 @@ jobs:
               print("zip: UNREADABLE " + repr(e))
               sys.exit(1)
           PYEOF
+
+          APKSIGNER=$(find /usr/local/lib/android/sdk/build-tools -name apksigner 2>/dev/null | sort | tail -1)
+          if [ -n "$APKSIGNER" ]; then
+            echo "--- signature ---" | tee -a build/apk-info.txt
+            "$APKSIGNER" verify --print-certs "$APK" 2>&1 | head -6 | tee -a build/apk-info.txt
+          fi
 
           AAPT=$(find /usr/local/lib/android/sdk/build-tools -name aapt 2>/dev/null | sort | tail -1)
           if [ -n "$AAPT" ]; then
