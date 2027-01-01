@@ -108,10 +108,11 @@ namespace PhoenixDynasty.Core
             // Unity's own log spam fade out, so a clean run leaves a clean screen.
             var live = new List<Entry>();
             for (int i = 0; i < Entries.Count; i++)
+            {
                 bool recent = Time.unscaledTime - Entries[i].Time <
                               (Entries[i].Important ? ShowStageSeconds : ShowForSeconds);
-                if (Entries[i].Error || recent)
-                    live.Add(Entries[i]);
+                if (Entries[i].Error || recent) live.Add(Entries[i]);
+            }
 
             if (live.Count == 0) return;
 
