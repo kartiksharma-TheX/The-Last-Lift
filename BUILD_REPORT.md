@@ -72,6 +72,12 @@ via license.unity3d.com (needs a human web login).
 - FIRST GREEN ANDROID BUILD: run 13 (commit `5aa5e46`) — APK built in 638s
   and passed `verify-android`. Windows image flavor is `windows-mono`
   (NOT `windows`/`windows-il2cpp` — probe 404s).
+- FIRST FULLY GREEN PIPELINE + FIRST RELEASE: run 18 (commit `6040041`) —
+  validator, EditMode, PlayMode, Android (33 MB APK), Windows, verify, and
+  the `build-18` pre-release all green. (Build log "751 MB" is totalSize
+  incl. symbols/intermediates; the shipped APK is 33 MB.)
+- Windows releases ship as `APEX-World-Tour-Windows.zip` (exe + `_Data`);
+  a bare exe cannot run (lesson from `build-18`).
 - Unity writes nothing to stdout when `-logFile` is set, so CI appends
   post-run diagnostics (XML extracts, error greps) to the captured docker
   logs; the failure reporter additionally greps whole unity logs for error

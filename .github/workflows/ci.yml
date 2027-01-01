@@ -335,11 +335,18 @@ jobs:
             -executeMethod Apex.Editor.ApexBuildScript.BuildWindows \
             -runNumber "${{ github.run_number }}" \
             -logFile /project/unity-windows.log 2>&1 | tee docker-windows.log
+      - name: Zip Windows build for release
+        # The exe alone cannot run: the player needs its _Data folder beside
+        # it. Ship ONE zip (exe + _Data); build-18 proved a bare exe ships
+        # a broken artifact.
+        run: |
+          zip -r -q build/APEX-World-Tour-Windows.zip build/StandaloneWindows64
+          ls -la build/ build/StandaloneWindows64 | head -n 20
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: windows-build
-          path: build/StandaloneWindows64
+          path: build/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
@@ -378,14 +385,14 @@ jobs:
             echo "Commit: ${{ github.sha }}"
             echo
             echo "Contents:"
-            find dist -type f \( -name '*.apk' -o -name '*.exe' \) | while read -r f; do
+            find dist -type f \( -name '*.apk' -o -name '*.zip' \) | while read -r f; do
               echo "- $f ($(stat -c%s "$f") bytes, sha256: $(sha256sum "$f" | cut -d' ' -f1))"
             done
           } > "$NOTES"
           cat "$NOTES"
           # --target pins the tag to the BUILT commit (branch, not main).
           # mapfile (not $(...)): the exe path contains spaces.
-          mapfile -t ASSETS < <(find dist -type f \( -name '*.apk' -o -name '*.exe' \))
+          mapfile -t ASSETS < <(find dist -type f \( -name '*.apk' -o -name '*.zip' \))
           echo "Assets (${#ASSETS[@]}): ${ASSETS[*]:-(none)}"
           [ "${#ASSETS[@]}" -gt 0 ] || { echo "FATAL: no APK/EXE under dist/"; exit 1; }
           TAG="build-${{ github.run_number }}"

@@ -3,7 +3,7 @@
 ## QA process
 
 1. `Tools/validate.py` — repo hygiene without Unity (structure, JSON, C#
-   balance, docs cross-links). Runs in CI and locally.
+   balance, assemblies, CI guardrails). Runs in CI and locally.
 2. Unity EditMode tests (`Assets/Tests/EditMode`): save round-trip, rewards
    determinism, nitro math, position tracker, AI tuning ranges.
 3. Unity PlayMode tests (`Assets/Tests/PlayMode`): countdown→finish,
@@ -15,9 +15,11 @@
 
 | Date (UTC) | Suite | Result | Notes/log |
 |---|---|---|---|
-| 2027-01-01 | validate.py | PASS — 26/26 checks, 39 C# files, 27 systems | foundation commit, local run |
-| — | Unity EditMode | NOT RUN | no Unity Editor in sandbox; runs in CI |
-| — | Unity PlayMode | NOT RUN | no Unity Editor in sandbox; runs in CI |
+| 2027-01-01 | validate.py | PASS — 36/36 | commit `6040041`, local + CI |
+| 2027-01-01 | Unity EditMode | PASS | CI run 18 (`53165930867`), `-runTests` green, XML verified by summary step |
+| 2027-01-01 | Unity PlayMode | PASS | CI run 18 (`53165930867`), `-runTests` green, XML verified by summary step |
+| 2027-01-01 | Android build | PASS | CI run 18, APK 33 MB, `verify-android` green |
+| 2027-01-01 | Windows build | PASS | CI run 18, player + `_Data` green (ships as zip from run 19+) |
 | — | Device manual | NOT RUN | no devices attached |
 
 ## Coverage map (systems → tests)
@@ -34,13 +36,16 @@
 
 ## Known issues (honest list)
 
-1. Unity compilation unverified locally — sandbox has no Unity Editor or
-   .NET SDK. Mitigation: CI `game-ci/unity-test-runner` on every push.
-2. Scenes/prefabs are builder-generated; first in-editor build will be the
-   real verification. Mitigation: `ApexSceneBuilder` validation step.
+1. Sandbox has no Unity Editor or .NET SDK, so compilation is verified in
+   CI only (direct unityci/editor docker, `-runTests` + player builds).
+   Mitigation: repo validator runs locally; every push runs full CI.
+2. Scenes/prefabs are builder-generated; device runtime is the next real
+   verification. Mitigation: builder validation + PlayMode smoke tests.
 3. Vehicle models/textures/audio clips not yet sourced — procedural/placeholder
    stand-ins only, clearly labelled.
 4. FPS unmeasured — no performance claims made.
+5. Release `build-18` carries a bare Windows exe (no `_Data` folder) — fixed
+   from run 19+ by shipping the player as a zip.
 
 ## Manual checklist (first playable)
 

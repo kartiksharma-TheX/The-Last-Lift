@@ -242,7 +242,9 @@ def main():
         # Release must pass assets space-safely and pin the tag to the built
         # commit (run 16: word-splitting on "APEX World Tour.exe" failed it).
         check("ci:release-assets-safe",
-              '"${ASSETS[@]}"' in ci_code and "--target" in ci_code)
+              '"${ASSETS[@]}"' in ci_code and "--target" in ci_code
+              and "*.zip" in ci_code,
+              "space-safe assets, pinned target, windows ships as zip")
         # The failure reporter must cover the release job too (run 17: the
         # needs edit was lost, release failed silently with no issue filed).
         check("ci:report-covers-release",

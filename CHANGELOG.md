@@ -12,6 +12,9 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   code-built menu/career/settings/credits, garage shop UI, HUD + touch
   controls + pause + results, race/garage bootstraps, Resources databases,
   default + Chapter 1 race configs, labelled placeholder car factory.
+- 2027-01-01 — Phase 1 — FIRST FULLY GREEN RUN (run 18) + first release
+  (`build-18`, 33 MB APK); Windows now ships as exe+_Data zip (build-18's
+  bare exe couldn't run — noted in TEST_REPORT).
 - 2027-01-01 — Phase 1 — Release job fully instrumented (captured log,
   two-phase create+upload, `release-logs` artifact) after run-17 failed
   silently; reporter needs now verifiably cover release (validator-guarded).
