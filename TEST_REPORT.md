@@ -21,6 +21,9 @@
 | 2027-01-01 | Unity PlayMode | 3/4 — 1 FAIL (unhandled `TrackPath` validation log) | CI run 19 (`53169543422`); fixed via `LogAssert.Expect` |
 | 2027-01-01 | Unity PlayMode | PASS — 4/4 | CI run 20 (`53173337104`), blocking job green, XML verified |
 | 2027-01-01 | Unity EditMode | PASS — 17/17 | CI run 20 (`53173337104`), blocking job green, XML verified |
+| 2027-01-01 | Unity EditMode | PASS — all green incl. 3 new Tokyo builder tests | CI run 22 (`53179840217`), blocking job green, XML verified |
+| 2027-01-01 | Unity PlayMode | PASS — 4/4 | CI run 22 (`53179840217`), blocking job green, XML verified |
+| 2027-01-01 | Tokyo art (#7) | PASS | road/barriers/tunnel/gantry/skyline build in CI, meshes + colliders asserted by tests, release `build-22` complete |
 | 2027-01-01 | Android build | PASS | CI run 18, APK 33 MB, `verify-android` green |
 | 2027-01-01 | Windows build | PASS | CI run 18, player + `_Data` green (ships as zip from run 19+) |
 | — | Device manual | NOT RUN | no devices attached |
