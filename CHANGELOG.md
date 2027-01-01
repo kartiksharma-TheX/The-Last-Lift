@@ -12,6 +12,10 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   code-built menu/career/settings/credits, garage shop UI, HUD + touch
   controls + pause + results, race/garage bootstraps, Resources databases,
   default + Chapter 1 race configs, labelled placeholder car factory.
+- 2027-01-01 — Phase 1 — Fixed run-19 gaps: `LogAssert.Expect` for the
+  transient TrackPath validation error in PlayMode tests; `sudo chown`
+  before the Windows zip (docker-root-owned `build/`); tests are now
+  BLOCKING (job-level `continue-on-error` masked the PlayMode failure).
 - 2027-01-01 — Phase 1 — FIRST FULLY GREEN RUN (run 18) + first release
   (`build-18`, 33 MB APK); Windows now ships as exe+_Data zip (build-18's
   bare exe couldn't run — noted in TEST_REPORT).

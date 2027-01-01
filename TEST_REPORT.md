@@ -17,7 +17,8 @@
 |---|---|---|---|
 | 2027-01-01 | validate.py | PASS — 36/36 | commit `6040041`, local + CI |
 | 2027-01-01 | Unity EditMode | PASS | CI run 18 (`53165930867`), `-runTests` green, XML verified by summary step |
-| 2027-01-01 | Unity PlayMode | PASS | CI run 18 (`53165930867`), `-runTests` green, XML verified by summary step |
+| 2027-01-01 | Unity PlayMode | PASS (run 18 claim RETRACTED — see below) | job-level `continue-on-error` masked the result; run 19 XMLs proved 3/4 with 1 unhandled-log failure |
+| 2027-01-01 | Unity PlayMode | 3/4 — 1 FAIL (unhandled `TrackPath` validation log) | CI run 19 (`53169543422`); fix applied (`LogAssert.Expect`), re-verification pending next run |
 | 2027-01-01 | Android build | PASS | CI run 18, APK 33 MB, `verify-android` green |
 | 2027-01-01 | Windows build | PASS | CI run 18, player + `_Data` green (ships as zip from run 19+) |
 | — | Device manual | NOT RUN | no devices attached |

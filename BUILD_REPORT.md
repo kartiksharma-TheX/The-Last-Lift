@@ -78,6 +78,15 @@ via license.unity3d.com (needs a human web login).
   incl. symbols/intermediates; the shipped APK is 33 MB.)
 - Windows releases ship as `APEX-World-Tour-Windows.zip` (exe + `_Data`);
   a bare exe cannot run (lesson from `build-18`).
+- Docker runs as root, so everything Unity creates (`build/`, `Library/`,
+  `*.log`, test XMLs) is root-owned: runner-side steps that WRITE into
+  those paths must `sudo chown` first (run 19: zip died on EACCES). Reads
+  are fine (world-readable) — uploads, greps, and summaries need nothing.
+- PlayMode tests fail on ANY unhandled error log: validation `LogError`s
+  fired during setup must be wrapped in `LogAssert.Expect` (run 19:
+  `TrackPath.Awake` fires before test waypoints are assigned).
+- Test job is BLOCKING (no job-level `continue-on-error`): masking let a
+  real PlayMode failure ride into the `build-18` release unnoticed.
 - Unity writes nothing to stdout when `-logFile` is set, so CI appends
   post-run diagnostics (XML extracts, error greps) to the captured docker
   logs; the failure reporter additionally greps whole unity logs for error

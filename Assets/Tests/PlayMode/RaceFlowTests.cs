@@ -16,6 +16,12 @@ namespace Apex.Tests.PlayMode
         private TrackPath BuildOvalPath()
         {
             var root = new GameObject("TestPath");
+            // AddComponent fires Awake synchronously while the waypoint list
+            // is still empty, so TrackPath logs its <4-waypoint validation
+            // error once before EditorSetWaypoints below fixes it. Expect it
+            // or the runner fails the test on the unhandled error log.
+            LogAssert.Expect(LogType.Error,
+                "[APEX] TrackPath needs at least 4 waypoints.");
             var path = root.AddComponent<TrackPath>();
             var wps = new System.Collections.Generic.List<Transform>();
             Vector3[] oval =

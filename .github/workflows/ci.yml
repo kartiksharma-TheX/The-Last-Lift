@@ -87,7 +87,10 @@ jobs:
     name: Unity tests (EditMode then PlayMode)
     runs-on: ubuntu-latest
     needs: validate
-    # Non-blocking until the first green test run proves the path; then flip.
+    # BLOCKING: tests gate the release. (Non-blocking masked a real PlayMode
+    # failure in run 18; never re-add job-level continue-on-error here. The
+    # two docker steps keep THEIR continue-on-error so PlayMode still runs
+    # after an EditMode crash and diagnostics are always captured.)
     # EditMode + PlayMode run SEQUENTIALLY in one job: a Personal seat cannot
     # be held twice, so Unity work is never parallel anywhere in this pipeline.
     # NO -quit on -runTests invocations: Unity docs state -quit is not
@@ -96,7 +99,6 @@ jobs:
     # Direct docker + Tools/unity_entrypoint.sh (Phoenix-exact licence win);
     # every byte of output is captured to workspace logs (Actions log host is
     # unreachable from outside, so console-only logs are useless here).
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -338,10 +340,15 @@ jobs:
       - name: Zip Windows build for release
         # The exe alone cannot run: the player needs its _Data folder beside
         # it. Ship ONE zip (exe + _Data); build-18 proved a bare exe ships
-        # a broken artifact.
+        # a broken artifact. sudo chown first: docker runs as root, so build/
+        # is root-owned and the runner cannot write the zip into it (run 19).
+        # Output is captured: console logs are unreachable from outside.
         run: |
-          zip -r -q build/APEX-World-Tour-Windows.zip build/StandaloneWindows64
-          ls -la build/ build/StandaloneWindows64 | head -n 20
+          {
+            sudo chown -R "$(id -u):$(id -g)" build
+            zip -r build/APEX-World-Tour-Windows.zip build/StandaloneWindows64
+            ls -la build/
+          } 2>&1 | tee zip-windows.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -356,6 +363,7 @@ jobs:
             unity-windows.log
             docker-windows.log
             image-probe-windows.log
+            zip-windows.log
           if-no-files-found: warn
 
   release:

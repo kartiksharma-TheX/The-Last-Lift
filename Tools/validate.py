@@ -249,6 +249,12 @@ def main():
         # needs edit was lost, release failed silently with no issue filed).
         check("ci:report-covers-release",
               "needs: [test, build-android, build-windows, verify-android, release]" in ci_code)
+        # Tests must BLOCK releases: job-level continue-on-error masked a
+        # real PlayMode failure in run 18. Exactly 2 survive (the docker
+        # steps, so both modes always run and capture diagnostics).
+        check("ci:tests-blocking",
+              ci_code.count("continue-on-error: true") == 2,
+              f"{ci_code.count('continue-on-error: true')} (expect 2, docker steps only)")
         for script in ["Tools/unity_entrypoint.sh", "Tools/ci_probe_image.sh"]:
             fp = os.path.join(ROOT, script)
             check(f"ci:script-{os.path.basename(script)}",
