@@ -29,4 +29,14 @@ echo "APEX-ENTRYPOINT: entitlements after activation:"
 "$LIC_CLIENT" --showEntitlements || true
 
 echo "APEX-ENTRYPOINT: starting editor."
-exec /opt/unity/Editor/unity-editor "$@"
+EDITOR_BIN=""
+for candidate in /opt/unity/Editor/Unity /opt/unity/Editor/unity-editor; do
+  if [ -x "$candidate" ]; then EDITOR_BIN="$candidate"; break; fi
+done
+if [ -z "$EDITOR_BIN" ]; then
+  echo "APEX-ENTRYPOINT: FATAL: no editor binary found. Contents of /opt/unity/Editor:"
+  ls /opt/unity/Editor/ || true
+  exit 5
+fi
+echo "APEX-ENTRYPOINT: editor binary: $EDITOR_BIN"
+exec "$EDITOR_BIN" "$@"
