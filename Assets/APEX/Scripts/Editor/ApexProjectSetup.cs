@@ -209,6 +209,8 @@ namespace Apex.Editor
             race.AddComponent<RacePositionTracker>();
             race.AddComponent<CountdownController>();
             race.AddComponent<RaceManager>();
+            new GameObject("RaceBootstrap").AddComponent<RaceBootstrap>();
+            RaceUIBuilder.Build();
             new GameObject("PoolManager").AddComponent<PoolManager>();
             new GameObject("MobileInputManager").AddComponent<MobileInputManager>();
             var raceCam = new GameObject("RaceCamera");

@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine;
 using Apex.Racing;
 
 namespace Apex.Tests.EditMode

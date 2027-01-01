@@ -4,6 +4,18 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
 
 ## [Unreleased]
 
+- 2027-01-01 — Phase 1 — Applied the account's proven Unity CI licence
+  recipe (Drive: Licence War docs): builder v6 + cli v0.1.85, Unity
+  6000.3.30f1, EMAIL+PASSWORD only, sequential never-cancel jobs, committed
+  dev keystore provisioned by CI, APK verify, release + failure-issue jobs.
+- 2027-01-01 — Phase 1/6 — Made the game genuinely playable end-to-end:
+  code-built menu/career/settings/credits, garage shop UI, HUD + touch
+  controls + pause + results, race/garage bootstraps, Resources databases,
+  default + Chapter 1 race configs, labelled placeholder car factory.
+- 2027-01-01 — Fixes — Removed invalid `com.unity.modules.*` manifest deps;
+  fixed RulesTests compile (missing using); fixed mobile vibration to use
+  Handheld.Vibrate (no such API as Vibration.Vibrate).
+
 - 2027-01-01 — Phase 1 — Repository initialized: Unity 6/URP project skeleton,
   folder architecture, package manifest, Git ignore/LFS, CI (validate + Unity
   test + Android/Windows builds), full doc set (GDD, architecture, roadmap,

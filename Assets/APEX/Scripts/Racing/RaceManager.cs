@@ -46,6 +46,15 @@ namespace Apex.Racing
             if (_countdown == null) _countdown = GetComponent<CountdownController>();
         }
 
+        /// <summary>Scene wiring (called by builders/bootstrap, no manual refs).</summary>
+        public void WireScene(TrackPath path, Transform[] gridSlots)
+        {
+            _path = path;
+            _gridSlots = gridSlots;
+            if (_tracker == null) _tracker = GetComponent<RacePositionTracker>();
+            if (_countdown == null) _countdown = GetComponent<CountdownController>();
+        }
+
         /// <summary>Called by the scene bootstrap with the chosen event + cars.</summary>
         public void Setup(RaceConfig config, List<VehicleController> grid)
         {

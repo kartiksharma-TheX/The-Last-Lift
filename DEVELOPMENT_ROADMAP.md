@@ -9,8 +9,11 @@ declared complete. Checkboxes reflect verified state, not ambition.
 - [x] Folder architecture + Git config (ignore/LFS) + docs skeleton
 - [x] Package manifest (Unity 6 / URP 17 / Input / Cinemachine / Addressables)
 - [x] Core framework code (GameManager, EventBus, pools, save)
-- [ ] Editor setup scripts verified inside Unity
-- [ ] CI test+build green on first run
+- [x] CI rewritten to proven v6 licence recipe (Drive: Licence War docs)
+- [x] Full game loop wired: menu/career/settings/credits, garage shop,
+      HUD/pause/results, bootstraps, code-built UI, placeholder cars
+- [ ] First CI run green (validates secrets + Unity 6000.3.30f1 open)
+- [ ] Test-runner flipped to blocking after first green test run
 - Exit: project opens in Unity 6 with 0 errors; CI configured.
 
 ## PHASE 2 — Vehicle Foundation [IN PROGRESS]

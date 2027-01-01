@@ -35,6 +35,23 @@ namespace Apex.UI
             Bind(_quitButton, OnQuit);
         }
 
+        /// <summary>Builder wiring (called right after AddComponent).</summary>
+        public void Bind(Button career, Button quick, Button garage, Button daily,
+            Button settings, Button credits, Button quit,
+            Text profile, Text creditsLbl, Text version)
+        {
+            _careerButton = career;
+            _quickRaceButton = quick;
+            _garageButton = garage;
+            _dailyButton = daily;
+            _settingsButton = settings;
+            _creditsButton = credits;
+            _quitButton = quit;
+            _profileLabel = profile;
+            _creditsLabel = creditsLbl;
+            _versionLabel = version;
+        }
+
         private void Start() => RefreshProfile();
 
         private void OnEnable()
@@ -55,7 +72,14 @@ namespace Apex.UI
         }
 
         private void OnCareer() => UIManager.Instance?.Show("Career", true);
-        private void OnQuickRace() => UIManager.Instance?.Show("EventSelect", true);
+
+        private void OnQuickRace()
+        {
+            Gameplay.RaceSelection.Select(Gameplay.RaceSelection.DefaultConfig);
+            var cfg = Gameplay.RaceSelection.Load();
+            if (cfg != null) GameManager.Instance?.GoToRace(cfg.TrackScene);
+        }
+
         private void OnGarage() => GameManager.Instance?.GoToGarage();
 
         private void OnDaily()
@@ -67,8 +91,14 @@ namespace Apex.UI
                 UIManager.Instance?.Toast("Daily challenge completed — come back tomorrow.");
                 return;
             }
-            // Daily event is resolved by the event-select screen with today's seed.
-            UIManager.Instance?.Show("EventSelect", true);
+            // Seeded daily: cycle Chapter 1 events by date.
+            string[] dailyPool = { "CH1_E1", "CH1_E2", "CH1_E3", "CH1_E4", "CH1_E5", "CH1_E6" };
+            string pick = dailyPool[Mathf.Abs(prog.DailySeedUtc()) % dailyPool.Length];
+            var cfg = Resources.Load<Racing.RaceConfig>($"Races/{pick}");
+            if (cfg == null) return;
+            prog.ClaimDaily();
+            Gameplay.RaceSelection.Select($"Races/{pick}");
+            GameManager.Instance?.GoToRace(cfg.TrackScene);
         }
 
         private void OnQuit()

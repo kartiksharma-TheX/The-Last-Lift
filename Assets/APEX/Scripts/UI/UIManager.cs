@@ -41,6 +41,16 @@ namespace Apex.UI
             if (_modalBlocker != null) _modalBlocker.SetActive(false);
         }
 
+        /// <summary>Runtime/builder screen registration.</summary>
+        public void RegisterScreen(string id, GameObject root, bool isModal = false)
+        {
+            if (string.IsNullOrEmpty(id) || root == null) return;
+            var entry = new ScreenEntry { Id = id, Root = root, IsModal = isModal };
+            _byId[id] = entry;
+            if (!_screens.Exists(s => s.Id == id)) _screens.Add(entry);
+            root.SetActive(false);
+        }
+
         public void Show(string id, bool remember = true)
         {
             if (!_byId.TryGetValue(id, out var entry))

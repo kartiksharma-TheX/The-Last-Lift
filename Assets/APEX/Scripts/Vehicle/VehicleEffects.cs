@@ -39,6 +39,20 @@ namespace Apex.Vehicle
             SetSmoke(false);
         }
 
+        /// <summary>Runtime FX binding (used by factories, no prefab needed).</summary>
+        public void Bind(Renderer[] brakeLights, Renderer underglow)
+        {
+            _brakeLights = brakeLights;
+            _underglow = underglow;
+            if (_brakeLights != null && _brakeLights.Length > 0)
+            {
+                _brakeMats = new Material[_brakeLights.Length];
+                for (int i = 0; i < _brakeLights.Length; i++)
+                    if (_brakeLights[i] != null)
+                        _brakeMats[i] = _brakeLights[i].material;
+            }
+        }
+
         private void OnEnable()
         {
             EventBus.Subscribe<NitroEvent>(OnNitroEvent);

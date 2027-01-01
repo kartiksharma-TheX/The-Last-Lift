@@ -45,6 +45,27 @@ namespace Apex.UI
                 _pauseButton.onClick.AddListener(() => GameManager.Instance?.PauseRace());
         }
 
+        /// <summary>Builder wiring (called right after AddComponent).</summary>
+        public void Bind(Text speed, Text gear, Slider nitro, Text pos, Text lap,
+            Text time, Text objective, Text countdown, GameObject wrongWay,
+            Text score, MinimapView minimap, Button nitroBtn, Button camBtn, Button pauseBtn)
+        {
+            _speedText = speed;
+            _gearText = gear;
+            _nitroBar = nitro;
+            _positionText = pos;
+            _lapText = lap;
+            _timeText = time;
+            _objectiveText = objective;
+            _countdownText = countdown;
+            _wrongWayBanner = wrongWay;
+            _scoreText = score;
+            _minimap = minimap;
+            _nitroButton = nitroBtn;
+            _cameraButton = camBtn;
+            _pauseButton = pauseBtn;
+        }
+
         private void OnEnable()
         {
             EventBus.Subscribe<CountdownTickEvent>(OnCountdown);

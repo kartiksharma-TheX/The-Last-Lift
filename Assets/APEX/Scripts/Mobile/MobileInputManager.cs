@@ -110,12 +110,10 @@ namespace Apex.Mobile
 
         public void Vibrate(int ms)
         {
+            // NOTE: ms is reserved for a future native-duration plugin.
+            // Unity exposes only Handheld.Vibrate() (fixed short buzz).
             if (!SaveSystem.Data.Settings.Vibration) return;
-#if UNITY_ANDROID && !UNITY_EDITOR
-            try { Vibration.Vibrate(ms); } catch { /* no-op */ }
-#else
             if (SystemInfo.supportsVibration) Handheld.Vibrate();
-#endif
         }
     }
 

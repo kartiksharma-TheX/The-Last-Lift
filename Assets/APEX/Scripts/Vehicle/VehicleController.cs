@@ -291,5 +291,12 @@ namespace Apex.Vehicle
         }
 
         public void SetLocked(bool locked) => ControlsLocked = locked;
+
+        /// <summary>Runtime visual binding (used by factories, no prefab needed).</summary>
+        public void BindVisuals(Transform[] wheelPivots, Transform bodyTilt)
+        {
+            _wheelVisuals = wheelPivots;
+            _bodyTilt = bodyTilt;
+        }
     }
 }
