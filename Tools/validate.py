@@ -243,6 +243,10 @@ def main():
         # commit (run 16: word-splitting on "APEX World Tour.exe" failed it).
         check("ci:release-assets-safe",
               '"${ASSETS[@]}"' in ci_code and "--target" in ci_code)
+        # The failure reporter must cover the release job too (run 17: the
+        # needs edit was lost, release failed silently with no issue filed).
+        check("ci:report-covers-release",
+              "needs: [test, build-android, build-windows, verify-android, release]" in ci_code)
         for script in ["Tools/unity_entrypoint.sh", "Tools/ci_probe_image.sh"]:
             fp = os.path.join(ROOT, script)
             check(f"ci:script-{os.path.basename(script)}",
