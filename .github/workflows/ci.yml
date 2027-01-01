@@ -363,24 +363,46 @@ jobs:
           pattern: "*-logs"
           path: logs
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "test-results"
+          path: test-results
+          merge-multiple: true
       - name: File issue with log tail (readable from phone)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # NOTE: this job has no checkout, so every gh call uses -R explicitly.
-          ls -la logs/ || true
+          # Issue bodies cap at 65536 chars: keep every section tight, then
+          # hard-truncate. A short issue beats a failed issue step.
+          ls -la logs/ test-results/ || true
           BODY=$(mktemp)
           {
             echo "CI failed on run ${{ github.run_number }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo "Commit: ${{ github.sha }}"
             echo "Jobs: test=${{ needs.test.result }} build-android=${{ needs.build-android.result }} build-windows=${{ needs.build-windows.result }} verify-android=${{ needs.verify-android.result }}"
-            for f in logs/*.log; do
+            for f in test-results/*.xml; do
               [ -f "$f" ] || continue
               echo
-              echo "===== $f (last 120 lines) ====="
-              tail -n 120 "$f"
+              echo "===== $f (failures/errors only) ====="
+              grep -oE '<test-suite[^>]*>' "$f" | head -n 5 || true
+              grep -oE '(failures="[0-9]+"|errors="[0-9]+"|passed="[0-9]+"|failed="[0-9]+")[^>]*' "$f" | head -n 10 || true
+              grep -oE '<failure>.*</failure>|<message>.*</message>' "$f" | head -c 3000 || true
+            done
+            for f in logs/unity-*.log logs/docker-*.log logs/image-probe-*.log; do
+              [ -f "$f" ] || continue
+              echo
+              echo "===== $f (last 60 lines) ====="
+              tail -n 60 "$f" | cut -c1-500
             done
           } > "$BODY"
+          if [ "$(wc -c < "$BODY")" -gt 55000 ]; then
+            head -c 55000 "$BODY" > "$BODY.trunc"
+            echo "" >> "$BODY.trunc"
+            echo "[TRUNCATED to 55KB; full logs are in the run artifacts]" >> "$BODY.trunc"
+            BODY="$BODY.trunc"
+          fi
+          wc -c "$BODY"
           gh issue create -R "$GITHUB_REPOSITORY" \
             --title "CI failure: run ${{ github.run_number }}" \
             --body-file "$BODY" --milestone "Initial playable release" \
