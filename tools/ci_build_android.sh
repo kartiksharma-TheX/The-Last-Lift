@@ -30,6 +30,7 @@ docker run --rm \
   -e UNITY_PASSWORD \
   -e UNITY_LICENSE \
   -e BUILD_METHOD="$METHOD" \
+  -e BUILD_VERSION_CODE="${BUILD_VERSION_CODE:-1}" \
   -v "$PWD":/project \
   -w /project \
   "$IMAGE" \

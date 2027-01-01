@@ -149,12 +149,37 @@ namespace PhoenixDynasty.EditorTools
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, BundleId);
 
             // --- Android
-            PlayerSettings.Android.bundleVersionCode = 1;
+            // version code follows the CI run number so Android treats each build as
+            // an upgrade instead of a same-version reinstall
+            int versionCode = 1;
+            string envCode = System.Environment.GetEnvironmentVariable("BUILD_VERSION_CODE");
+            if (!string.IsNullOrEmpty(envCode) && int.TryParse(envCode, out int parsed) && parsed > 0)
+                versionCode = parsed;
+            PlayerSettings.Android.bundleVersionCode = versionCode;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
             // both ABIs: a 64-bit-only APK is rejected as invalid on older 32-bit phones
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
-            PlayerSettings.Android.useCustomKeystore = false;
+            // A fixed signing key. CI used to let Unity invent a fresh debug key on
+            // every run, so each APK had a different signature and installing it over
+            // the previous build failed with "invalid package".
+            const string ksName = "keystore/phoenix.keystore";
+            const string ksPass = "phoenix2027";
+            const string ksAlias = "phoenix";
+            if (File.Exists(ksName))
+            {
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = ksName;
+                PlayerSettings.Android.keystorePass = ksPass;
+                PlayerSettings.Android.keyaliasName = ksAlias;
+                PlayerSettings.Android.keyaliasPass = ksPass;
+                Debug.Log("[Setup] signed with the project keystore.");
+            }
+            else
+            {
+                PlayerSettings.Android.useCustomKeystore = false;
+                Debug.LogWarning("[Setup] keystore/phoenix.keystore missing, falling back to a debug key.");
+            }
             PlayerSettings.Android.blitType = AndroidBlitType.Never;
 
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
