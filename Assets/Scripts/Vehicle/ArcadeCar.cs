@@ -33,6 +33,8 @@ namespace PhoenixDynasty.Vehicle
         Transform[] _wheels;
         float _lastGroundTime;
         float _wheelSpin;
+        float _throttleSmooth;
+        float _steerSmooth;
 
         public void Setup(Transform[] wheels, float startNitro = 0.55f)
         {
@@ -45,7 +47,7 @@ namespace PhoenixDynasty.Vehicle
             Body = GetComponent<Rigidbody>();
             Body.mass = 1150f;
             Body.linearDamping = 0.06f;
-            Body.angularDamping = 4.5f;
+            Body.angularDamping = 1.6f;
             Body.interpolation = RigidbodyInterpolation.Interpolate;
             Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             Body.centerOfMass = new Vector3(0f, -0.25f, 0.1f);
@@ -110,8 +112,15 @@ namespace PhoenixDynasty.Vehicle
             float forwardSpeed = Vector3.Dot(velocity, transform.forward);
             SpeedKph = flat.magnitude * 3.6f;
 
-            float throttle = Locked ? 0f : Mathf.Clamp01(Throttle);
-            float steer = Locked ? 0f : Mathf.Clamp(Steer, -1f, 1f);
+            // A real pedal does not go 0 to 100% in one frame: smoothing the input
+            // removed the rocket launch feel.
+            float throttleTarget = Locked ? 0f : Mathf.Clamp01(Throttle);
+            _throttleSmooth = Mathf.MoveTowards(_throttleSmooth, throttleTarget, dt * 2.6f);
+            float throttle = _throttleSmooth;
+
+            float steerTarget = Locked ? 0f : Mathf.Clamp(Steer, -1f, 1f);
+            _steerSmooth = Mathf.MoveTowards(_steerSmooth, steerTarget, dt * 6f);
+            float steer = _steerSmooth;
 
             bool wantBoost = !Locked && BoostHeld && Nitro > 0.02f;
             NitroActive = wantBoost;
@@ -144,10 +153,22 @@ namespace PhoenixDynasty.Vehicle
             Drifting = wantDrift && lateral.magnitude > 3.2f;
 
             // --- yaw
-            float speedFactor = Mathf.Clamp01(flat.magnitude / 15f);
-            float turnRate = wantDrift ? 2.9f : 1.85f;
-            if (grounded)
-                Body.AddTorque(transform.up * (steer * turnRate * speedFactor), ForceMode.Acceleration);
+            // Torque was fighting the angular damping, so the car barely rotated.
+            // Drive the yaw rate directly: predictable, still speed dependent so it
+            // cannot spin on the spot.
+            float speedFactor = Mathf.Clamp01(flat.magnitude / 9f);
+            float maxYawRate = wantDrift ? 2.35f : 1.65f;
+            if (forwardSpeed < 0f) steer = -steer;            // reversing steers the other way
+            float targetYaw = grounded ? steer * maxYawRate * speedFactor : 0f;
+
+            Vector3 angVel = Body.angularVelocity;
+            angVel.y = Mathf.MoveTowards(angVel.y, targetYaw, 14f * dt);
+            angVel.x *= 0.9f;
+            angVel.z *= 0.9f;
+            Body.angularVelocity = angVel;
+
+            if (grounded && Mathf.Abs(steer) > 0.2f)
+                Body.linearVelocity *= 1f - Mathf.Clamp01(Mathf.Abs(steer) * 0.18f * dt);
 
             // --- downforce keeps it planted at speed
             if (grounded)
@@ -156,8 +177,11 @@ namespace PhoenixDynasty.Vehicle
             // --- nitro economy
             if (wantBoost)
                 Nitro = Mathf.Max(0f, Nitro - GameSettings.NitroDrain * dt);
-            else if (Drifting)
-                Nitro = Mathf.Min(1f, Nitro + GameSettings.NitroGainDrift * dt);
+            else
+            {
+                float gain = GameSettings.NitroGainIdle + (Drifting ? GameSettings.NitroGainDrift : 0f);
+                Nitro = Mathf.Min(1f, Nitro + gain * dt);
+            }
 
             AnimateWheels(steer, forwardSpeed, dt);
         }

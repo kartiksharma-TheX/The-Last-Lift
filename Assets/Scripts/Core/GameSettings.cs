@@ -30,10 +30,11 @@ namespace PhoenixDynasty.Core
 
         // --- Car
         public const float MaxSpeed        = 62f;   // m/s ~ 223 km/h
-        public const float EngineForce     = 26f;
+        public const float EngineForce     = 9.5f;   // m/s^2, supercar quick but not a rocket
         public const float NitroMultiplier = 1.75f;
         public const float NitroDrain      = 0.34f;  // per second
         public const float NitroGainDrift  = 0.40f;
+        public const float NitroGainIdle   = 0.055f; // automatic refill while not boosting
 
         public static void ApplyQuality()
         {

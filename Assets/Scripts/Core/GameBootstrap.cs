@@ -159,6 +159,11 @@ namespace PhoenixDynasty.Core
             _race = raceGo.AddComponent<RaceDirector>();
             _race.Setup(_world.Spline, _car, _chase, _post, hud, bots);
 
+            // --- title screen: the world is already alive behind it, the countdown waits
+            var menu = uiGo.AddComponent<MainMenu>();
+            menu.Build(_race, controls, _audio);
+            RuntimeDiagnostics.Log("menu ready");
+
             Debug.Log("[PhoenixDynasty] " + GameSettings.ProductName + " " + GameSettings.Version + " booted.");
         }
 

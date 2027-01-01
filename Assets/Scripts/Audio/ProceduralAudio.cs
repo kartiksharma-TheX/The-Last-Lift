@@ -98,12 +98,27 @@ namespace PhoenixDynasty.Audio
             return clip;
         }
 
+        float _rpm01;
+        int _gear = 1;
+
         public void Tick(float speed01, bool boosting, bool drifting)
         {
+            float s01 = Mathf.Clamp01(speed01);
+
+            // Six gears: revs climb through a gear and drop on the shift, which is what
+            // makes a synthesised engine read as a car instead of a siren.
+            const int gears = 6;
+            float span = 1f / gears;
+            int gear = Mathf.Clamp(Mathf.FloorToInt(s01 / span) + 1, 1, gears);
+            float within = Mathf.Clamp01((s01 - (gear - 1) * span) / span);
+            float targetRpm = 0.18f + within * 0.82f;
+            _rpm01 = Mathf.Lerp(_rpm01, targetRpm, Time.deltaTime * (gear != _gear ? 20f : 9f));
+            _gear = gear;
+
             if (_engine != null)
             {
-                _engine.pitch = Mathf.Lerp(0.62f, 2.35f, Mathf.Clamp01(speed01));
-                _engine.volume = Mathf.Lerp(0.22f, 0.42f, Mathf.Clamp01(speed01));
+                _engine.pitch = Mathf.Lerp(0.72f, 2.30f, _rpm01) * (boosting ? 1.07f : 1f);
+                _engine.volume = Mathf.Lerp(0.24f, 0.46f, _rpm01);
             }
 
             if (_wind != null)

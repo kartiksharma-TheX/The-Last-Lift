@@ -23,6 +23,9 @@ namespace PhoenixDynasty.World
         public bool Finished { get; private set; }
         public bool Started { get; private set; }
 
+        /// <summary>True while the title screen is open: the countdown does not run.</summary>
+        public bool Holding;
+
         RaceSpline _spline;
         ArcadeCar _car;
         ChaseCamera _camera;
@@ -56,6 +59,7 @@ namespace PhoenixDynasty.World
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            if (Holding) return;
 
             if (!Started)
             {
