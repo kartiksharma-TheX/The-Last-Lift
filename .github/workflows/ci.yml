@@ -375,12 +375,17 @@ jobs:
               echo "- $f ($(stat -c%s "$f") bytes, sha256: $(sha256sum "$f" | cut -d' ' -f1))"
             done
           } > "$NOTES"
-          # shellcheck disable=SC2046
           # NOTE: no checkout in this job, so -R is required.
+          # --target pins the tag to the BUILT commit (we build on a branch,
+          # not main). mapfile (not $(...)) because the exe path has spaces.
+          mapfile -t ASSETS < <(find dist -type f \( -name '*.apk' -o -name '*.exe' \))
+          echo "Assets: ${ASSETS[*]:-(none)}"
+          [ "${#ASSETS[@]}" -gt 0 ] || { echo "::error::no APK/EXE found under dist/"; find dist -type f | head; exit 1; }
           gh release create -R "$GITHUB_REPOSITORY" "build-${{ github.run_number }}" \
+            --target "${{ github.sha }}" --prerelease \
             --title "APEX build ${{ github.run_number }}" \
             --notes-file "$NOTES" \
-            $(find dist -type f \( -name '*.apk' -o -name '*.exe' \))
+            "${ASSETS[@]}"
 
   report-failure:
     name: Report failure to tracker
@@ -410,7 +415,7 @@ jobs:
           {
             echo "CI failed on run ${{ github.run_number }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo "Commit: ${{ github.sha }}"
-            echo "Jobs: test=${{ needs.test.result }} build-android=${{ needs.build-android.result }} build-windows=${{ needs.build-windows.result }} verify-android=${{ needs.verify-android.result }}"
+            echo "Jobs: test=${{ needs.test.result }} build-android=${{ needs.build-android.result }} build-windows=${{ needs.build-windows.result }} verify-android=${{ needs.verify-android.result }} release=${{ needs.release.result }}"
             echo
             echo "===== artifact files ====="
             find logs test-results -type f -exec ls -la {} \; 2>/dev/null | cut -c1-200 || echo "(no files)"

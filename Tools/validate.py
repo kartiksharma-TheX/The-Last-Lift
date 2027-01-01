@@ -239,6 +239,10 @@ def main():
         # it must appear ONLY on the two player-build invocations.
         check("ci:no-quit-on-runtests", ci_code.count("-quit") == 2,
               f"{ci_code.count('-quit')} -quit flags (expect 2, builds only)")
+        # Release must pass assets space-safely and pin the tag to the built
+        # commit (run 16: word-splitting on "APEX World Tour.exe" failed it).
+        check("ci:release-assets-safe",
+              '"${ASSETS[@]}"' in ci_code and "--target" in ci_code)
         for script in ["Tools/unity_entrypoint.sh", "Tools/ci_probe_image.sh"]:
             fp = os.path.join(ROOT, script)
             check(f"ci:script-{os.path.basename(script)}",

@@ -12,6 +12,9 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   code-built menu/career/settings/credits, garage shop UI, HUD + touch
   controls + pause + results, race/garage bootstraps, Resources databases,
   default + Chapter 1 race configs, labelled placeholder car factory.
+- 2027-01-01 — Phase 1 — Fixed run-16 release failure: space-safe asset
+  upload (`mapfile`, the exe path has spaces) + `--target` pins the tag to
+  the built commit; failure reporter now also covers the release job.
 - 2027-01-01 — Phase 1 — Fixed run-14 gaps: removed `-quit` from `-runTests`
   (documented-unsupported, was suppressing all test output) + platform-
   guarded `Handheld.Vibrate` for the Windows player compile.
