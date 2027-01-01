@@ -87,6 +87,10 @@ via license.unity3d.com (needs a human web login).
   `TrackPath.Awake` fires before test waypoints are assigned).
 - Test job is BLOCKING (no job-level `continue-on-error`): masking let a
   real PlayMode failure ride into the `build-18` release unnoticed.
+- FIRST VERIFIED-GREEN RUN: run 20 (commit `61d2622`) — validator 37/37,
+  EditMode 17/17, PlayMode 4/4, Android APK 33 MB, Windows zip 34 MB
+  (exe + `_Data`), `verify-android` green, release `build-20` published
+  with both assets. This is the baseline every future run must match.
 - Unity writes nothing to stdout when `-logFile` is set, so CI appends
   post-run diagnostics (XML extracts, error greps) to the captured docker
   logs; the failure reporter additionally greps whole unity logs for error
