@@ -183,6 +183,8 @@ def main():
         "Assets/APEX/Scripts/Editor/MenuUIBuilder.cs",
         "Assets/APEX/Scripts/Editor/RaceUIBuilder.cs",
         "Assets/APEX/Scripts/Editor/GarageUIBuilder.cs",
+        "Assets/Tests/EditMode/Apex.EditModeTests.asmdef",
+        "Assets/Tests/PlayMode/Apex.PlayModeTests.asmdef",
     ]
     missing_sys = [f for f in key_files if not os.path.isfile(os.path.join(ROOT, f))]
     check("systems:all-present", not missing_sys,
