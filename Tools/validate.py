@@ -192,8 +192,11 @@ def main():
         ci = rd(".github/workflows/ci.yml")
         ok = all(s in ci for s in ["unity-test-runner", "unity-builder", "validate.py", "Android"])
         check("ci:jobs", ok)
+        ci_code = "\n".join(
+            line for line in ci.splitlines()
+            if not line.strip().startswith("#"))
         check("ci:proven-licence-recipe",
-              "unity-builder@v6" in ci and "UNITY_LICENSE" not in ci
+              "unity-builder@v6" in ci and "UNITY_LICENSE" not in ci_code
               and "cancel-in-progress: false" in ci,
               "v6, no UNITY_LICENSE, never-cancel")
     except Exception as ex:
