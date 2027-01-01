@@ -134,6 +134,18 @@ jobs:
             -runTests -testPlatform EditMode \
             -testResults /project/TestResults/editmode.xml \
             -logFile /project/unity-tests-editmode.log 2>&1 | tee docker-tests-editmode.log
+          {
+            echo "=== POST-RUN DIAGNOSTICS (EditMode) ==="
+            ls -la TestResults/ || echo "NO TestResults DIR"
+            if [ -f TestResults/editmode.xml ]; then
+              grep -oE '<test-suite[^>]*name="[^"]*"[^>]*>' TestResults/editmode.xml | head -n 3 || true
+              grep -oE '(testcasecount|passed|failed|errors|failures)="[0-9]+"' TestResults/editmode.xml | head -n 12 || true
+            else
+              echo "NO editmode.xml"
+            fi
+            echo "=== error lines in unity-tests-editmode.log ==="
+            grep -iE "error CS[0-9]+|failed|exception|no tests|test.*not found" unity-tests-editmode.log | head -n 40 || echo "(no error lines)"
+          } 2>&1 | tee -a docker-tests-editmode.log
       - name: Run PlayMode tests
         continue-on-error: true
         env:
@@ -150,14 +162,28 @@ jobs:
             -runTests -testPlatform PlayMode \
             -testResults /project/TestResults/playmode.xml \
             -logFile /project/unity-tests-playmode.log 2>&1 | tee docker-tests-playmode.log
+          {
+            echo "=== POST-RUN DIAGNOSTICS (PlayMode) ==="
+            ls -la TestResults/ || echo "NO TestResults DIR"
+            if [ -f TestResults/playmode.xml ]; then
+              grep -oE '<test-suite[^>]*name="[^"]*"[^>]*>' TestResults/playmode.xml | head -n 3 || true
+              grep -oE '(testcasecount|passed|failed|errors|failures)="[0-9]+"' TestResults/playmode.xml | head -n 12 || true
+            else
+              echo "NO playmode.xml"
+            fi
+            echo "=== error lines in unity-tests-playmode.log ==="
+            grep -iE "error CS[0-9]+|failed|exception|no tests|test.*not found" unity-tests-playmode.log | head -n 40 || echo "(no error lines)"
+          } 2>&1 | tee -a docker-tests-playmode.log
       - name: Summarize test results
         if: always()
         run: |
           FAIL=0
-          for f in TestResults/editmode.xml TestResults/playmode.xml; do
-            if [ ! -f "$f" ]; then echo "MISSING $f"; FAIL=1; continue; fi
-            if grep -qE 'failures="[1-9]|errors="[1-9]' "$f"; then echo "FAILURES in $f"; FAIL=1; else echo "PASS $f"; fi
-          done
+          {
+            for f in TestResults/editmode.xml TestResults/playmode.xml; do
+              if [ ! -f "$f" ]; then echo "MISSING $f"; FAIL=1; continue; fi
+              if grep -qE 'failures="[1-9]|errors="[1-9]|failed="[1-9]' "$f"; then echo "FAILURES in $f"; FAIL=1; else echo "PASS $f"; fi
+            done
+          } | tee test-summary.txt
           exit $FAIL
       - uses: actions/upload-artifact@v4
         if: always()
@@ -175,6 +201,7 @@ jobs:
             docker-tests-editmode.log
             docker-tests-playmode.log
             image-probe-tests.log
+            test-summary.txt
           if-no-files-found: warn
 
   build-android:
@@ -285,7 +312,7 @@ jobs:
           echo "Unity CI secrets present (values never printed)."
       - name: Probe Unity docker image
         run: |
-          bash Tools/ci_probe_image.sh windows-il2cpp windows > probe.out 2> image-probe-windows.log
+          bash Tools/ci_probe_image.sh windows-mono windows-il2cpp windows > probe.out 2> image-probe-windows.log
           cat probe.out >> "$GITHUB_ENV"
           cat probe.out
       - name: Build Windows player in Unity container
@@ -381,6 +408,12 @@ jobs:
             echo "CI failed on run ${{ github.run_number }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo "Commit: ${{ github.sha }}"
             echo "Jobs: test=${{ needs.test.result }} build-android=${{ needs.build-android.result }} build-windows=${{ needs.build-windows.result }} verify-android=${{ needs.verify-android.result }}"
+            echo
+            echo "===== artifact files ====="
+            find logs test-results -type f -exec ls -la {} \; 2>/dev/null | cut -c1-200 || echo "(no files)"
+            echo
+            echo "===== test-summary.txt ====="
+            cat logs/test-summary.txt 2>/dev/null || echo "(absent)"
             for f in test-results/*.xml; do
               [ -f "$f" ] || continue
               echo
@@ -392,8 +425,14 @@ jobs:
             for f in logs/unity-*.log logs/docker-*.log logs/image-probe-*.log; do
               [ -f "$f" ] || continue
               echo
-              echo "===== $f (last 60 lines) ====="
-              tail -n 60 "$f" | cut -c1-500
+              echo "===== $f (last 40 lines) ====="
+              tail -n 40 "$f" | cut -c1-500
+            done
+            for f in logs/unity-*.log; do
+              [ -f "$f" ] || continue
+              echo
+              echo "===== $f (error lines, whole file, max 30) ====="
+              grep -iE "error CS[0-9]+|Build Finished|SUCCEEDED|FAILED|failed|Exception|No tests|not found" "$f" | cut -c1-300 | head -n 30 || echo "(none)"
             done
           } > "$BODY"
           if [ "$(wc -c < "$BODY")" -gt 55000 ]; then

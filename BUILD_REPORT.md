@@ -69,6 +69,13 @@ via license.unity3d.com (needs a human web login).
   suites MUST list `Apex` in references (else CS0234). The PlayMode suite
   must include player platforms (NOT Editor-only) and must not reference
   `UnityEditor.TestRunner`.
+- FIRST GREEN ANDROID BUILD: run 13 (commit `5aa5e46`) — APK built in 638s
+  and passed `verify-android`. Windows image flavor is `windows-mono`
+  (NOT `windows`/`windows-il2cpp` — probe 404s).
+- Unity writes nothing to stdout when `-logFile` is set, so CI appends
+  post-run diagnostics (XML extracts, error greps) to the captured docker
+  logs; the failure reporter additionally greps whole unity logs for error
+  lines. Never rely on console-only output.
 - If `UNITY_EMAIL`/`UNITY_PASSWORD` are missing, jobs fail fast with a clear
   message (no values printed). If activation fails 401/invalid-credential,
   it is an account problem (wrong password, social login, 2FA) — not code.

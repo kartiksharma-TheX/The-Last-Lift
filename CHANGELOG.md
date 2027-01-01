@@ -12,6 +12,9 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   code-built menu/career/settings/credits, garage shop UI, HUD + touch
   controls + pause + results, race/garage bootstraps, Resources databases,
   default + Chapter 1 race configs, labelled placeholder car factory.
+- 2027-01-01 — Phase 1 — FIRST GREEN ANDROID BUILD (run 13): APK built +
+  verified; fixed Windows probe flavor (`windows-mono`) + deep test
+  diagnostics (post-run XML/error capture, summary file, reporter greps).
 - 2027-01-01 — Phase 1 — Restored Unity 6 `com.unity.modules.*` builtin
   packages (run 12 proved removal = CS1069) + added Apex/Apex.Editor/test
   asmdefs with correct references and PlayMode platforms.
