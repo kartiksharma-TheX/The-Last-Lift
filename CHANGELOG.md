@@ -12,6 +12,9 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   code-built menu/career/settings/credits, garage shop UI, HUD + touch
   controls + pause + results, race/garage bootstraps, Resources databases,
   default + Chapter 1 race configs, labelled placeholder car factory.
+- 2027-01-01 — Phase 1 — Fixed run-14 gaps: removed `-quit` from `-runTests`
+  (documented-unsupported, was suppressing all test output) + platform-
+  guarded `Handheld.Vibrate` for the Windows player compile.
 - 2027-01-01 — Phase 1 — FIRST GREEN ANDROID BUILD (run 13): APK built +
   verified; fixed Windows probe flavor (`windows-mono`) + deep test
   diagnostics (post-run XML/error capture, summary file, reporter greps).

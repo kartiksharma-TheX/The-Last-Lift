@@ -90,6 +90,9 @@ jobs:
     # Non-blocking until the first green test run proves the path; then flip.
     # EditMode + PlayMode run SEQUENTIALLY in one job: a Personal seat cannot
     # be held twice, so Unity work is never parallel anywhere in this pipeline.
+    # NO -quit on -runTests invocations: Unity docs state -quit is not
+    # supported while tests run; with -quit Unity exits after refresh with no
+    # Test Runner output and no XML (runs 5-14 proved it).
     # Direct docker + Tools/unity_entrypoint.sh (Phoenix-exact licence win);
     # every byte of output is captured to workspace logs (Actions log host is
     # unreachable from outside, so console-only logs are useless here).
@@ -158,7 +161,7 @@ jobs:
             -e UNITY_EMAIL -e UNITY_PASSWORD \
             --entrypoint /project/Tools/unity_entrypoint.sh \
             "$IMAGE" \
-            -batchmode -nographics -quit -projectPath /project \
+            -batchmode -nographics -projectPath /project \
             -runTests -testPlatform PlayMode \
             -testResults /project/TestResults/playmode.xml \
             -logFile /project/unity-tests-playmode.log 2>&1 | tee docker-tests-playmode.log

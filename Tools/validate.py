@@ -142,6 +142,13 @@ def main():
         if "UnityEditor" in src and "/Editor/" not in rel.replace(os.sep, "/"):
             if "#if UNITY_EDITOR" not in src:
                 editor_leak.append(rel)
+    try:
+        vib = rd("Assets/APEX/Scripts/Mobile/MobileInputManager.cs")
+        check("csharp:handheld-guarded",
+              "Handheld" not in vib or "#if UNITY_ANDROID" in vib,
+              "mobile-only API must be platform-guarded (Windows CS0103)")
+    except Exception as ex:
+        check("csharp:handheld-guarded", False, str(ex))
     check("csharp:brace-balance", not bad_balance, "; ".join(bad_balance) if bad_balance else "ok")
     check("csharp:namespace", not bad_ns, "; ".join(bad_ns) if bad_ns else "ok")
     check("csharp:no-editor-leak", not editor_leak, "; ".join(editor_leak) if editor_leak else "ok")
@@ -228,6 +235,10 @@ def main():
               and "UNITY_LICENSE" not in ci_code
               and "cancel-in-progress: false" in ci,
               "direct docker, no game-ci actions, no UNITY_LICENSE, never-cancel")
+        # -quit is documented-unsupported with -runTests (runs 5-14: no XML);
+        # it must appear ONLY on the two player-build invocations.
+        check("ci:no-quit-on-runtests", ci_code.count("-quit") == 2,
+              f"{ci_code.count('-quit')} -quit flags (expect 2, builds only)")
         for script in ["Tools/unity_entrypoint.sh", "Tools/ci_probe_image.sh"]:
             fp = os.path.join(ROOT, script)
             check(f"ci:script-{os.path.basename(script)}",

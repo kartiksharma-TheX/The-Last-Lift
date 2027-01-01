@@ -76,6 +76,12 @@ via license.unity3d.com (needs a human web login).
   post-run diagnostics (XML extracts, error greps) to the captured docker
   logs; the failure reporter additionally greps whole unity logs for error
   lines. Never rely on console-only output.
+- NEVER pass `-quit` with `-runTests` (Unity docs: unsupported; runs 5-14
+  proved it exits after refresh with no tests and no XML). Unity exits on
+  its own when the run finishes.
+- `Handheld` (and other mobile-only APIs) MUST be wrapped in
+  `#if UNITY_ANDROID || UNITY_IOS` — unguarded use compiles on Android but
+  breaks the Windows player with CS0103 (run 14).
 - If `UNITY_EMAIL`/`UNITY_PASSWORD` are missing, jobs fail fast with a clear
   message (no values printed). If activation fails 401/invalid-credential,
   it is an account problem (wrong password, social login, 2FA) — not code.
