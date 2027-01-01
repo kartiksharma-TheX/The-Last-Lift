@@ -50,3 +50,7 @@ build-config.json
 web/node_modules/
 web/dist/
 web/.vite/
+
+# the app signing key: excluded by the *.keystore rule above, but this one is
+# the fixed key every build must use, so it is tracked on purpose
+!keystore/phoenix.keystore
