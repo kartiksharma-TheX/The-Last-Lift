@@ -169,11 +169,13 @@ jobs:
         with:
           name: android-build
           path: build/Android
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-logs
           path: unity-android.log
+          if-no-files-found: warn
 
   verify-android:
     name: Verify APK
@@ -237,11 +239,13 @@ jobs:
         with:
           name: windows-build
           path: build/StandaloneWindows64
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: windows-logs
           path: unity-windows.log
+          if-no-files-found: warn
 
   release:
     name: Publish GitHub release
@@ -268,7 +272,8 @@ jobs:
             done
           } > "$NOTES"
           # shellcheck disable=SC2046
-          gh release create "build-${{ github.run_number }}" \
+          # NOTE: no checkout in this job, so -R is required.
+          gh release create -R "$GITHUB_REPOSITORY" "build-${{ github.run_number }}" \
             --title "APEX build ${{ github.run_number }}" \
             --notes-file "$NOTES" \
             $(find dist -type f \( -name '*.apk' -o -name '*.exe' \))
@@ -288,10 +293,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # NOTE: this job has no checkout, so every gh call uses -R explicitly.
+          ls -la logs/ || true
           BODY=$(mktemp)
           {
             echo "CI failed on run ${{ github.run_number }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo "Commit: ${{ github.sha }}"
+            echo "Jobs: test=${{ needs.test.result }} build-android=${{ needs.build-android.result }} build-windows=${{ needs.build-windows.result }} verify-android=${{ needs.verify-android.result }}"
             for f in logs/*.log; do
               [ -f "$f" ] || continue
               echo
@@ -299,6 +307,8 @@ jobs:
               tail -n 120 "$f"
             done
           } > "$BODY"
-          gh issue create --title "CI failure: run ${{ github.run_number }}" \
+          gh issue create -R "$GITHUB_REPOSITORY" \
+            --title "CI failure: run ${{ github.run_number }}" \
             --body-file "$BODY" --milestone "Initial playable release" \
-            || gh issue create --title "CI failure: run ${{ github.run_number }}" --body-file "$BODY"
+            || gh issue create -R "$GITHUB_REPOSITORY" \
+              --title "CI failure: run ${{ github.run_number }}" --body-file "$BODY"
