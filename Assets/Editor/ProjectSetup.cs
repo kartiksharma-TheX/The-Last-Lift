@@ -150,9 +150,10 @@ namespace PhoenixDynasty.EditorTools
 
             // --- Android
             PlayerSettings.Android.bundleVersionCode = 1;
-            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            // both ABIs: a 64-bit-only APK is rejected as invalid on older 32-bit phones
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
             PlayerSettings.Android.useCustomKeystore = false;
             PlayerSettings.Android.blitType = AndroidBlitType.Never;
 
