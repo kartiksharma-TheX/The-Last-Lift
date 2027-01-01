@@ -33,6 +33,9 @@ namespace Apex.Garage
             _rig = rigGo != null ? rigGo.transform : transform;
             RespawnShowcase();
             garage.SelectionChanged += OnSelectionChanged;
+            // The UI may have started before the roster existed; refresh now.
+            var ui = FindObjectOfType<UI.GarageUIController>();
+            if (ui != null) ui.Refresh();
         }
 
         private void OnDestroy()

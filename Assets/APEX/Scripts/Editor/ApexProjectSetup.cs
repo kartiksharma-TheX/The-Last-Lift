@@ -105,6 +105,7 @@ namespace Apex.Editor
         private static UnityEngine.SceneManagement.Scene NewScene(string dir, string name)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            RemoveDefaultSceneObjects();
             Directory.CreateDirectory(dir);
             EditorSceneManager.SaveScene(scene, $"{dir}/{name}.unity");
             return scene;
@@ -231,6 +232,20 @@ namespace Apex.Editor
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c);
             else if (mat.HasProperty("_Color")) mat.SetColor("_Color", c);
             return mat;
+        }
+
+        /// <summary>
+        /// New scenes ship with a Main Camera + Directional Light; every APEX
+        /// scene builds its own cameras/lighting, so the defaults are removed
+        /// to avoid duplicate-camera renders and double AudioListeners.
+        /// </summary>
+        private static void RemoveDefaultSceneObjects()
+        {
+            foreach (var name in new[] { "Main Camera", "Directional Light" })
+            {
+                var go = GameObject.Find(name);
+                if (go != null) Object.DestroyImmediate(go);
+            }
         }
 
         private static void AddToBuildSettings(string scenePath)

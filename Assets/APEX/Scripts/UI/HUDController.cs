@@ -86,19 +86,31 @@ namespace Apex.UI
             EventBus.Unsubscribe<NitroEvent>(OnNitro);
         }
 
-        private void Start()
+        private bool _acquired;
+
+        private void Start() => TryAcquire();
+
+        /// <summary>
+        /// Lazy acquisition: Start-order vs RaceBootstrap is undefined, so
+        /// retry until the race exists instead of dying with null refs.
+        /// </summary>
+        private void TryAcquire()
         {
-            _race = RaceManager.Instance;
-            if (_race != null && _race.Racers.Count > 0)
+            if (_acquired) return;
+            if (_race == null) _race = RaceManager.Instance;
+            if (_race != null && _player == null && _race.Racers.Count > 0)
                 _player = _race.Racers[0];
-            if (_objectiveText != null && _race != null && _race.Config != null)
+            if (_race == null || _player == null || _race.Config == null) return;
+            if (_objectiveText != null)
                 _objectiveText.text = RaceRules.ModeObjective(_race.Config);
             if (_wrongWayBanner != null) _wrongWayBanner.SetActive(false);
             _minimap?.Rebuild();
+            _acquired = true;
         }
 
         private void Update()
         {
+            TryAcquire();
             if (_race == null || _player == null) return;
 
             if (_speedText != null)

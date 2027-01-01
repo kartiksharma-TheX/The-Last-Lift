@@ -79,8 +79,8 @@ namespace Apex.Editor
             var credBack = UiFactory.MkButton(credScr.transform, "Back", "BACK", null, 40);
             UiFactory.Place(credBack.GetComponent<RectTransform>(), new Vector2(0, 0), new Vector2(1, 0),
                 new Vector2(300, 50), new Vector2(-300, 160));
-            var uiRef = ui;
-            credBack.onClick.AddListener(() => uiRef.Back());
+            var credCtl = credScr.gameObject.AddComponent<CreditsUIController>();
+            credCtl.Wire(credBack);
             ui.RegisterScreen("Credits", credScr.gameObject);
 
             ui.Show("Main", false);

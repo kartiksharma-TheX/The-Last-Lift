@@ -13,6 +13,9 @@ namespace Apex.UI
         private GameObject _root;
         private Text _title;
         private Text _lines;
+        private Button _retry;
+        private Button _menu;
+        private Button _garage;
         private int _lastCredits;
         private int _lastXp;
 
@@ -22,18 +25,26 @@ namespace Apex.UI
             _root = root;
             _title = title;
             _lines = lines;
-            if (retry != null) retry.onClick.AddListener(() =>
+            _retry = retry;
+            _menu = menu;
+            _garage = garage;
+            if (_root != null) _root.SetActive(false);
+        }
+
+        private void Start()
+        {
+            // Bind at runtime: listeners added in edit mode do not serialize.
+            if (_retry != null) _retry.onClick.AddListener(() =>
             {
                 Time.timeScale = 1f;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             });
-            if (menu != null) menu.onClick.AddListener(() => GameManager.Instance?.QuitToMenu());
-            if (garage != null) garage.onClick.AddListener(() =>
+            if (_menu != null) _menu.onClick.AddListener(() => GameManager.Instance?.QuitToMenu());
+            if (_garage != null) _garage.onClick.AddListener(() =>
             {
                 Time.timeScale = 1f;
                 GameManager.Instance?.GoToGarage();
             });
-            if (_root != null) _root.SetActive(false);
         }
 
         private void OnEnable()

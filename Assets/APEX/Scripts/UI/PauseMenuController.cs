@@ -9,14 +9,25 @@ namespace Apex.UI
     public class PauseMenuController : MonoBehaviour
     {
         private GameObject _root;
+        private Button _resume;
+        private Button _restart;
+        private Button _quit;
 
         public void Wire(GameObject root, Button resume, Button restart, Button quit)
         {
             _root = root;
-            if (resume != null) resume.onClick.AddListener(() => GameManager.Instance?.ResumeRace());
-            if (restart != null) restart.onClick.AddListener(Restart);
-            if (quit != null) quit.onClick.AddListener(() => GameManager.Instance?.QuitToMenu());
+            _resume = resume;
+            _restart = restart;
+            _quit = quit;
             if (_root != null) _root.SetActive(false);
+        }
+
+        private void Start()
+        {
+            // Bind at runtime: listeners added in edit mode do not serialize.
+            if (_resume != null) _resume.onClick.AddListener(() => GameManager.Instance?.ResumeRace());
+            if (_restart != null) _restart.onClick.AddListener(Restart);
+            if (_quit != null) _quit.onClick.AddListener(() => GameManager.Instance?.QuitToMenu());
         }
 
         private void OnEnable() => EventBus.Subscribe<PauseEvent>(OnPause);

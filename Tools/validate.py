@@ -172,6 +172,7 @@ def main():
         "Assets/APEX/Scripts/AI/RivalDatabase.cs",
         "Assets/APEX/Scripts/UI/UiFactory.cs",
         "Assets/APEX/Scripts/UI/CareerUIController.cs",
+        "Assets/APEX/Scripts/UI/CreditsUIController.cs",
         "Assets/APEX/Scripts/UI/SettingsUIController.cs",
         "Assets/APEX/Scripts/UI/PauseMenuController.cs",
         "Assets/APEX/Scripts/UI/ResultsUIController.cs",
