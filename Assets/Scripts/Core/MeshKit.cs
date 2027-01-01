@@ -84,8 +84,8 @@ namespace PhoenixDynasty.Core
             {
                 int a = i * 2, b = a + 1;
                 int c = ((i + 1) % n) * 2, d = c + 1;
-                tris.Add(a); tris.Add(b); tris.Add(c);
-                tris.Add(c); tris.Add(b); tris.Add(d);
+                tris.Add(a); tris.Add(c); tris.Add(b);
+                tris.Add(c); tris.Add(d); tris.Add(b);
             }
 
             var mesh = new Mesh();
@@ -126,7 +126,8 @@ namespace PhoenixDynasty.Core
                     float v = z / (float)res;
                     float wx = (u - 0.5f) * size.x;
                     float wz = (v - 0.5f) * size.y;
-                    float h = heightAt(u, v);
+                    // height functions work in world space, so pass world XZ
+                    float h = heightAt(wx, wz);
 
                     int i = z * side + x;
                     verts[i] = new Vector3(wx, h, wz);

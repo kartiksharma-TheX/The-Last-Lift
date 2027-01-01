@@ -25,6 +25,7 @@ namespace PhoenixDynasty.Core
 
         const int MaxEntries = 8;
         const float ShowForSeconds = 12f;
+        const float ShowStageSeconds = 8f;
 
         static readonly List<Entry> Entries = new List<Entry>();
         static bool _hooked;
@@ -96,7 +97,7 @@ namespace PhoenixDynasty.Core
             {
                 _style = new GUIStyle(GUI.skin.label)
                 {
-                    fontSize = Mathf.Max(11, Screen.height / 34),
+                    fontSize = Mathf.Max(9, Screen.height / 46),
                     wordWrap = true,
                     richText = false
                 };
@@ -107,8 +108,9 @@ namespace PhoenixDynasty.Core
             // Unity's own log spam fade out, so a clean run leaves a clean screen.
             var live = new List<Entry>();
             for (int i = 0; i < Entries.Count; i++)
-                if (Entries[i].Error || Entries[i].Important ||
-                    Time.unscaledTime - Entries[i].Time < ShowForSeconds)
+                bool recent = Time.unscaledTime - Entries[i].Time <
+                              (Entries[i].Important ? ShowStageSeconds : ShowForSeconds);
+                if (Entries[i].Error || recent)
                     live.Add(Entries[i]);
 
             if (live.Count == 0) return;

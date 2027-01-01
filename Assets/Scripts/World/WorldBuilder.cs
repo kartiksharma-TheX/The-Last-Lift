@@ -144,6 +144,8 @@ namespace PhoenixDynasty.World
         void BuildTerrain()
         {
             var mesh = MeshKit.Ground(196, new Vector2(620f, 620f), HeightAt, 12f, 2.4f);
+            Core.RuntimeDiagnostics.Log("terrain " + mesh.vertexCount + " verts, y " +
+                mesh.bounds.min.y.ToString("0.0") + ".." + mesh.bounds.max.y.ToString("0.0"));
             var go = MeshKit.MeshObject("Terrain", mesh, _terrainMat, Root);
             var mr = go.GetComponent<MeshRenderer>();
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
@@ -163,6 +165,7 @@ namespace PhoenixDynasty.World
             // The tarmac needs its own collider: the player should drive on the road
             // surface, not on the terrain that sits 12 cm under it.
             road.AddComponent<MeshCollider>().sharedMesh = roadMesh;
+            Core.RuntimeDiagnostics.Log("road " + roadMesh.vertexCount + " verts, collider on");
 
             // shoulders: darker gravel ribbons either side of the tarmac
             var shoulderMat = MaterialKit.Surface(new Color(0.34f, 0.31f, 0.26f), 0.12f);
