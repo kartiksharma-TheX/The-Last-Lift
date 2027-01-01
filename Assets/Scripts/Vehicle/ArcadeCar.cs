@@ -156,7 +156,7 @@ namespace PhoenixDynasty.Vehicle
             // Torque was fighting the angular damping, so the car barely rotated.
             // Drive the yaw rate directly: predictable, still speed dependent so it
             // cannot spin on the spot.
-            float speedFactor = Mathf.Clamp01(flat.magnitude / 9f);
+            float speedFactor = Mathf.Clamp01(flat.magnitude / 5f);
             float maxYawRate = wantDrift ? 2.35f : 1.65f;
             if (forwardSpeed < 0f) steer = -steer;            // reversing steers the other way
             float targetYaw = grounded ? steer * maxYawRate * speedFactor : 0f;
@@ -167,8 +167,10 @@ namespace PhoenixDynasty.Vehicle
             angVel.z *= 0.9f;
             Body.angularVelocity = angVel;
 
-            if (grounded && Mathf.Abs(steer) > 0.2f)
-                Body.linearVelocity *= 1f - Mathf.Clamp01(Mathf.Abs(steer) * 0.18f * dt);
+            // only scrub speed when actually cornering at speed: this used to be strong
+            // enough, combined with a stuck steer button, to stop the car accelerating
+            if (grounded && Mathf.Abs(steer) > 0.25f && flat.magnitude > 8f)
+                Body.linearVelocity *= 1f - Mathf.Clamp01(Mathf.Abs(steer) * 0.05f * dt);
 
             // --- downforce keeps it planted at speed
             if (grounded)

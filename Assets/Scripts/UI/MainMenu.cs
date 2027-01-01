@@ -22,6 +22,9 @@ namespace PhoenixDynasty.UI
 
         GameObject _root;
         GameObject _settings;
+        float _shownAt;
+        bool _played;
+
         Text _autoLabel;
         Text _soundLabel;
         Text _qualityLabel;
@@ -50,7 +53,18 @@ namespace PhoenixDynasty.UI
 
             _root = canvasGo;
 
-            Dim(canvasGo.transform, new Color(0.02f, 0.02f, 0.03f, 0.55f));
+            // Tapping anywhere starts the race too: a menu that cannot be dismissed
+            // must never be the reason the car will not move.
+            var dim = Dim(canvasGo.transform, new Color(0.02f, 0.02f, 0.03f, 0.55f));
+            var dimButton = dim.AddComponent<Button>();
+            dimButton.targetGraphic = dim.GetComponent<Image>();
+            dimButton.onClick.AddListener(() =>
+            {
+                if (_settings != null && _settings.activeSelf) return;
+                Play();
+            });
+
+            _shownAt = Time.unscaledTime;
 
             Label(canvasGo.transform, "PHOENIX DYNASTY", 104, new Color(1f, 0.62f, 0.24f),
                   new Vector2(0.5f, 1f), new Vector2(0f, -170f), TextAnchor.MiddleCenter, 1400f);
@@ -102,8 +116,16 @@ namespace PhoenixDynasty.UI
                    new Color(0.95f, 0.42f, 0.12f, 0.9f), () => _settings.SetActive(false));
         }
 
+        void Update()
+        {
+            // Safety net: if nothing on this screen responds for 12 s, start anyway.
+            if (!_played && Time.unscaledTime - _shownAt > 12f) Play();
+        }
+
         void Play()
         {
+            if (_played) return;
+            _played = true;
             if (_root != null) _root.SetActive(false);
             if (_race != null) _race.Holding = false;
         }
@@ -165,7 +187,7 @@ namespace PhoenixDynasty.UI
 
         // ------------------------------------------------------------------ widgets
 
-        static void Dim(Transform parent, Color color)
+        static GameObject Dim(Transform parent, Color color)
         {
             var go = new GameObject("Dim", typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -176,7 +198,8 @@ namespace PhoenixDynasty.UI
             rect.offsetMax = Vector2.zero;
             var image = go.AddComponent<Image>();
             image.color = color;
-            image.raycastTarget = false;
+            image.raycastTarget = true;
+            return go;
         }
 
         static Text Label(Transform parent, string text, int size, Color color, Vector2 anchor,

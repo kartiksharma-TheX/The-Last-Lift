@@ -17,6 +17,7 @@ namespace PhoenixDynasty.UI
         Text _countdownText;
         Text _statusText;
         Image _nitroFill;
+        Text _nitroText;
         Image _nitroBack;
 
         static Font _font;
@@ -103,6 +104,11 @@ namespace PhoenixDynasty.UI
                                       new Vector2(4f, 34f), new Vector2(200f, 26f), 18, TextAnchor.LowerLeft,
                                       new Color(0.75f, 0.95f, 1f));
             if (nitroLabel != null) nitroLabel.transform.SetParent(root, false);
+
+            // numeric readout: how much is left, and whether it is filling or burning
+            _nitroText = MakeText(root, "NitroValue", "NITRO  55%", new Vector2(0f, 0f),
+                                  new Vector2(30f, 66f), new Vector2(360f, 30f), 24,
+                                  TextAnchor.LowerLeft, new Color(0.7f, 0.95f, 1f));
         }
 
         Text MakeText(Transform parent, string name, string content, Vector2 anchor, Vector2 position,
@@ -146,6 +152,23 @@ namespace PhoenixDynasty.UI
                     ? Color.Lerp(Color.white, new Color(0.4f, 0.9f, 1f), 0.7f)
                     : Color.white;
             }
+
+            if (_nitroText != null)
+            {
+                int pct = Mathf.RoundToInt(Mathf.Clamp01(nitro) * 100f);
+                if (boosting) _nitroText.text = "NITRO  " + pct + "%   BOOSTING";
+                else if (pct < 8) _nitroText.text = "NITRO  " + pct + "%   EMPTY";
+                else _nitroText.text = "NITRO  " + pct + "%";
+
+                _nitroText.color = boosting ? new Color(1f, 0.75f, 0.35f)
+                                 : pct < 8 ? new Color(1f, 0.5f, 0.45f)
+                                 : new Color(0.7f, 0.95f, 1f);
+            }
+
+            if (_nitroFill != null && _nitroFill.fillAmount < Mathf.Clamp01(nitro))
+                _nitroFill.color = new Color(0.45f, 1f, 0.6f, 0.95f);   // refilling
+            else if (_nitroFill != null)
+                _nitroFill.color = new Color(0.25f, 0.85f, 1f, 0.95f);
 
             if (_unitText != null)
                 _unitText.color = drifting ? new Color(1f, 0.55f, 0.2f) : new Color(1f, 0.72f, 0.42f);

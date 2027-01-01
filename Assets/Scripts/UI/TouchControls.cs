@@ -35,6 +35,13 @@ namespace PhoenixDynasty.UI
         public void OnPointerUp(PointerEventData eventData) { SetPressed(false); }
         public void OnPointerExit(PointerEventData eventData) { SetPressed(false); }
 
+        /// <summary>
+        /// If the finger slides off a button the pointer-up can be missed, and a stuck
+        /// button looks exactly like "the car will not move". TouchControls clears them
+        /// whenever the screen has no touches at all.
+        /// </summary>
+        public void ForceRelease() { SetPressed(false); }
+
         void SetPressed(bool pressed)
         {
             Pressed = pressed;
@@ -50,7 +57,7 @@ namespace PhoenixDynasty.UI
     {
         public bool AutoAccelerate = true;
 
-        HoldButton _left, _right, _brake, _nitro, _drift;
+        HoldButton _left, _right, _brake, _nitro, _drift, _gas;
 
         public void Build()
         {
@@ -84,6 +91,9 @@ namespace PhoenixDynasty.UI
             _drift = MakeButton(root, "DRIFT", "DRIFT", new Vector2(1f, 0f), new Vector2(-360f, 110f), 130f);
             _brake = MakeButton(root, "BRAKE", "BRAKE", new Vector2(1f, 0f), new Vector2(-215f, 110f), 130f);
             _nitro = MakeButton(root, "NITRO", "NITRO", new Vector2(1f, 0f), new Vector2(-70f, 110f), 150f);
+
+            // explicit throttle, so the game is drivable even with auto-accelerate off
+            _gas = MakeButton(root, "GAS", "GAS", new Vector2(1f, 0f), new Vector2(-70f, 290f), 150f);
         }
 
         HoldButton MakeButton(Transform parent, string name, string label, Vector2 anchor,
@@ -128,6 +138,18 @@ namespace PhoenixDynasty.UI
 
         void Update()
         {
+            // nothing touching the screen means nothing should still be held down
+            bool touching = Input.touchCount > 0 || Input.GetMouseButton(0);
+            if (!touching)
+            {
+                _left?.ForceRelease();
+                _right?.ForceRelease();
+                _brake?.ForceRelease();
+                _drift?.ForceRelease();
+                _nitro?.ForceRelease();
+                _gas?.ForceRelease();
+            }
+
             InputRouter.Clear();
 
             float steer = 0f;
@@ -142,7 +164,8 @@ namespace PhoenixDynasty.UI
             bool keyboardThrottle = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
             bool keyboardBrake = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
 
-            InputRouter.Throttle = (AutoAccelerate || keyboardThrottle) ? 1f : 0f;
+            bool gasHeld = _gas != null && _gas.Pressed;
+            InputRouter.Throttle = (AutoAccelerate || keyboardThrottle || gasHeld) ? 1f : 0f;
 
             InputRouter.Brake = keyboardBrake || (_brake != null && _brake.Pressed);
             InputRouter.Drift = Input.GetKey(KeyCode.LeftShift) || (_drift != null && _drift.Pressed);
