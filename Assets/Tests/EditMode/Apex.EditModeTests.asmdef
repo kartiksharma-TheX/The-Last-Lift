@@ -3,6 +3,7 @@
     "rootNamespace": "Apex.Tests.EditMode",
     "references": [
         "Apex",
+        "Apex.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

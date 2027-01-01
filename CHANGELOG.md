@@ -12,6 +12,11 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   code-built menu/career/settings/credits, garage shop UI, HUD + touch
   controls + pause + results, race/garage bootstraps, Resources databases,
   default + Chapter 1 race configs, labelled placeholder car factory.
+- 2027-01-01 — Phase 3 (#7) — Tokyo Neon District art pass: procedural
+  road ribbon, markings, barrier walls with cyan/magenta neon crowns,
+  start gantry + banner, checkpoint gates, drive-through tunnel, street
+  lights, glowing skyline (~17k tris, ~11 draw calls); grid slots now
+  placed on the road facing travel direction; moonlight added.
 - 2027-01-01 — Phase 1 — FIRST VERIFIED-GREEN RUN (run 20): blocking
   EditMode 17/17 + PlayMode 4/4, Android APK 33 MB, Windows zip 34 MB,
   release `build-20` complete (exe+_Data) and verified.

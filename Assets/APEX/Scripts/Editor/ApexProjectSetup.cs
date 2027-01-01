@@ -169,11 +169,11 @@ namespace Apex.Editor
             RenderSettings.fogColor = new Color(0.03f, 0.04f, 0.09f);
             RenderSettings.fogDensity = 0.004f;
 
-            // Ground plane placeholder (clearly labelled; replaced by track art in Phase 3).
+            // District ground: near-black blue base under the road ribbon.
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "PLACEHOLDER_Ground_TokyoNeon";
+            ground.name = "Ground_TokyoNeon";
             ground.transform.localScale = new Vector3(60f, 1f, 60f);
-            ground.GetComponent<Renderer>().sharedMaterial = PlaceholderMaterial("TokyoAsphalt", new Color(0.09f, 0.09f, 0.11f));
+            ground.GetComponent<Renderer>().sharedMaterial = PlaceholderMaterial("TokyoGround", new Color(0.03f, 0.035f, 0.06f));
 
             // TrackPath with a simple oval so AI/positions work before art lands.
             var pathGo = new GameObject("TrackPath");
@@ -194,15 +194,27 @@ namespace Apex.Editor
             }
             path.EditorSetWaypoints(wps);
 
-            // Grid slots along the start straight.
+            // Tokyo art pass: road, barriers, tunnel, gantry, skyline.
+            var art = TokyoTrackBuilder.Build(path);
+            Debug.Log($"[APEX] Tokyo art: {art.SampleCount} samples, " +
+                $"{art.TriangleTotal} tris in {art.MeshCount} meshes, " +
+                $"{art.ColliderCount} colliders over {art.LengthM:F0}m.");
+
+            // Grid slots ON the road behind the start line, facing travel
+            // direction (loop wrap handles the negative distances).
             var grid = new GameObject("GridSlots");
             for (int i = 0; i < 8; i++)
             {
                 var slot = new GameObject($"Slot_{i}").transform;
                 slot.SetParent(grid.transform);
-                int row = i / 2, side = i % 2 == 0 ? -1 : 1;
-                slot.position = new Vector3(side * 3f, 0.5f, -160f - row * 9f);
-                slot.rotation = Quaternion.identity;
+                int row = i / 2;
+                float lateral = i % 2 == 0 ? -3f : 3f;
+                float d = -(6f + row * 8f);
+                Vector3 c = path.GetPointAtDistance(d);
+                Vector3 t = path.GetTangentAtDistance(d);
+                Vector3 s = Vector3.Cross(Vector3.up, t).normalized;
+                slot.position = c + s * lateral + Vector3.up * 0.5f;
+                slot.rotation = Quaternion.LookRotation(t);
             }
 
             // Race director objects.
@@ -218,6 +230,15 @@ namespace Apex.Editor
             raceCam.AddComponent<UnityEngine.Camera>();
             raceCam.AddComponent<Apex.Camera.RaceCamera>();
             new GameObject("EventSystem").AddComponent<EventSystem>();
+
+            // Single moonlight directional (no shadows: mobile perf).
+            var moon = new GameObject("MoonLight");
+            var moonLight = moon.AddComponent<Light>();
+            moonLight.type = LightType.Directional;
+            moonLight.color = new Color(0.55f, 0.65f, 0.95f);
+            moonLight.intensity = 0.4f;
+            moonLight.shadows = LightShadows.None;
+            moon.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
             EditorSceneManager.SaveOpenScenes();
             AddToBuildSettings($"{Root}/Scenes/Races/Race_TokyoNeon.unity");
