@@ -187,13 +187,18 @@ def main():
     check("systems:all-present", not missing_sys,
           f"missing={missing_sys}" if missing_sys else f"{len(key_files)} systems")
 
-    # 6. CI mentions required pieces
+    # 6. CI mentions required pieces + proven-licence guardrails
     try:
         ci = rd(".github/workflows/ci.yml")
         ok = all(s in ci for s in ["unity-test-runner", "unity-builder", "validate.py", "Android"])
         check("ci:jobs", ok)
+        check("ci:proven-licence-recipe",
+              "unity-builder@v6" in ci and "UNITY_LICENSE" not in ci
+              and "cancel-in-progress: false" in ci,
+              "v6, no UNITY_LICENSE, never-cancel")
     except Exception as ex:
         check("ci:jobs", False, str(ex))
+        check("ci:proven-licence-recipe", False, str(ex))
 
     # Report
     print("=" * 64)
