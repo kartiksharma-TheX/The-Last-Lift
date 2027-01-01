@@ -119,6 +119,9 @@ jobs:
             "$APKSIGNER" verify --print-certs "$APK" 2>&1 | head -6 | tee -a build/apk-info.txt
           fi
 
+          echo "--- setup log ---" | tee -a build/apk-info.txt
+          grep -a "\[Setup\]" build/unity.log 2>/dev/null | head -12 | tee -a build/apk-info.txt
+
           AAPT=$(find /usr/local/lib/android/sdk/build-tools -name aapt 2>/dev/null | sort | tail -1)
           if [ -n "$AAPT" ]; then
             "$AAPT" dump badging "$APK" 2>/dev/null | head -12 | tee -a build/apk-info.txt

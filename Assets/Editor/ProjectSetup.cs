@@ -179,6 +179,30 @@ namespace PhoenixDynasty.EditorTools
                 PlayerSettings.Android.keystorePass = ksPass;
                 PlayerSettings.Android.keyaliasName = ksAlias;
                 PlayerSettings.Android.keyaliasPass = ksPass;
+
+                // Unity keeps a second set of properties for a user supplied keystore
+                // and the Android build reads those. Set them by name so a rename in a
+                // future Unity version cannot break the compile.
+                var android = typeof(PlayerSettings.Android);
+                var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
+                string[,] extra =
+                {
+                    { "UserKeystorePath", ksName },
+                    { "UserKeystorePass", ksPass },
+                    { "UserKeyaliasName", ksAlias },
+                    { "UserKeyaliasPass", ksPass }
+                };
+                for (int i = 0; i < extra.GetLength(0); i++)
+                {
+                    var prop = android.GetProperty(extra[i, 0], flags);
+                    if (prop != null && prop.CanWrite)
+                    {
+                        prop.SetValue(null, extra[i, 1]);
+                        Debug.Log("[Setup] set " + extra[i, 0]);
+                    }
+                    else Debug.Log("[Setup] missing property " + extra[i, 0]);
+                }
+
                 Debug.Log("[Setup] signed with the project keystore.");
             }
             else
