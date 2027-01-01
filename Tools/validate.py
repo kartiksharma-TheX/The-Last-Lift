@@ -190,15 +190,22 @@ def main():
     # 6. CI mentions required pieces + proven-licence guardrails
     try:
         ci = rd(".github/workflows/ci.yml")
-        ok = all(s in ci for s in ["unity-test-runner", "unity-builder", "validate.py", "Android"])
+        ok = all(s in ci for s in ["ci_probe_image.sh", "unity_entrypoint.sh",
+                                   "validate.py", "Android", "runTests"])
         check("ci:jobs", ok)
         ci_code = "\n".join(
             line for line in ci.splitlines()
             if not line.strip().startswith("#"))
         check("ci:proven-licence-recipe",
-              "unity-builder@v6" in ci and "UNITY_LICENSE" not in ci_code
+              "unity-builder" not in ci_code and "unity-test-runner" not in ci_code
+              and "UNITY_LICENSE" not in ci_code
               and "cancel-in-progress: false" in ci,
-              "v6, no UNITY_LICENSE, never-cancel")
+              "direct docker, no game-ci actions, no UNITY_LICENSE, never-cancel")
+        for script in ["Tools/unity_entrypoint.sh", "Tools/ci_probe_image.sh"]:
+            fp = os.path.join(ROOT, script)
+            check(f"ci:script-{os.path.basename(script)}",
+                  os.path.isfile(fp) and os.access(fp, os.X_OK),
+                  "exists + executable")
     except Exception as ex:
         check("ci:jobs", False, str(ex))
         check("ci:proven-licence-recipe", False, str(ex))

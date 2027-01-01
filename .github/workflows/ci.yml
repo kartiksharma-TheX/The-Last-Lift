@@ -3,10 +3,15 @@
 # LICENSING (proven on this account/repo, see BUILD_REPORT.md):
 # - Secrets: UNITY_EMAIL + UNITY_PASSWORD ONLY. Never add UNITY_LICENSE —
 #   a stale .ulf makes activation skip entirely and fail with 0 entitlements.
-# - unity-builder@v6 + cliVersion v0.1.85 activates a Personal seat headlessly.
+# - Direct unityci/editor docker + Tools/unity_entrypoint.sh activates a
+#   Personal seat headlessly (Unity.Licensing.Client --activate-all
+#   --include-personal) before unity-editor starts. The Phoenix-exact win.
 # - ONE Unity job at a time (needs-chain); NEVER cancel a running Unity job —
 #   cancelling burns the licence seat (cancel-in-progress: false).
 # - Password must not start with '@'; no 2FA on the CI Unity account.
+# - All Unity output is captured to workspace *.log files: the Actions log
+#   host and artifact blobs are unreachable from outside, so console-only
+#   logs are useless. Failures are tailed into GitHub issues (always readable).
 name: APEX CI
 
 on:
@@ -25,7 +30,6 @@ permissions:
 
 env:
   UNITY_VERSION: 6000.3.30f1
-  GAMECI_CLI: v0.1.85
 
 jobs:
   validate:
@@ -83,11 +87,12 @@ jobs:
     name: Unity tests (EditMode then PlayMode)
     runs-on: ubuntu-latest
     needs: validate
-    # Test-runner licensing path is UNPROVEN on this account (builder v6 is the
-    # proven one), so tests are non-blocking until the first green run. Flip to
-    # blocking once verified — see BUILD_REPORT.md + issue tracker.
+    # Non-blocking until the first green test run proves the path; then flip.
     # EditMode + PlayMode run SEQUENTIALLY in one job: a Personal seat cannot
     # be held twice, so Unity work is never parallel anywhere in this pipeline.
+    # Direct docker + Tools/unity_entrypoint.sh (Phoenix-exact licence win);
+    # every byte of output is captured to workspace logs (Actions log host is
+    # unreachable from outside, so console-only logs are useless here).
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -105,33 +110,72 @@ jobs:
             exit 1
           fi
           echo "Unity CI secrets present (values never printed)."
-      - uses: game-ci/unity-test-runner@v4
-        id: tests-editmode
+      - name: Probe Unity docker image
+        run: |
+          bash Tools/ci_probe_image.sh base android > probe.out 2> image-probe-tests.log
+          cat probe.out >> "$GITHUB_ENV"
+          cat probe.out
+      - name: Run EditMode tests
+        continue-on-error: true
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          unityVersion: ${{ env.UNITY_VERSION }}
-          testMode: EditMode
-          artifactsPath: test-results-editmode
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-          checkName: EditMode results
-      - uses: game-ci/unity-test-runner@v4
-        id: tests-playmode
+        run: |
+          set -o pipefail
+          docker pull "$IMAGE"
+          chmod +x Tools/unity_entrypoint.sh
+          mkdir -p TestResults
+          docker run --rm \
+            -v "$PWD:/project" -w /project \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            --entrypoint /project/Tools/unity_entrypoint.sh \
+            "$IMAGE" \
+            -batchmode -nographics -quit -projectPath /project \
+            -runTests -testPlatform EditMode \
+            -testResults /project/TestResults/editmode.xml \
+            -logFile /project/unity-tests-editmode.log 2>&1 | tee docker-tests-editmode.log
+      - name: Run PlayMode tests
+        continue-on-error: true
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          unityVersion: ${{ env.UNITY_VERSION }}
-          testMode: PlayMode
-          artifactsPath: test-results-playmode
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-          checkName: PlayMode results
+        run: |
+          set -o pipefail
+          docker run --rm \
+            -v "$PWD:/project" -w /project \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            --entrypoint /project/Tools/unity_entrypoint.sh \
+            "$IMAGE" \
+            -batchmode -nographics -quit -projectPath /project \
+            -runTests -testPlatform PlayMode \
+            -testResults /project/TestResults/playmode.xml \
+            -logFile /project/unity-tests-playmode.log 2>&1 | tee docker-tests-playmode.log
+      - name: Summarize test results
+        if: always()
+        run: |
+          FAIL=0
+          for f in TestResults/editmode.xml TestResults/playmode.xml; do
+            if [ ! -f "$f" ]; then echo "MISSING $f"; FAIL=1; continue; fi
+            if grep -qE 'failures="[1-9]|errors="[1-9]' "$f"; then echo "FAILURES in $f"; FAIL=1; else echo "PASS $f"; fi
+          done
+          exit $FAIL
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-results
-          path: test-results-*
+          path: TestResults/**
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-logs
+          path: |
+            unity-tests-editmode.log
+            unity-tests-playmode.log
+            docker-tests-editmode.log
+            docker-tests-playmode.log
+            image-probe-tests.log
+          if-no-files-found: warn
 
   build-android:
     name: Build Android APK
@@ -154,16 +198,28 @@ jobs:
             exit 1
           fi
           echo "Unity CI secrets present (values never printed)."
-      - uses: game-ci/unity-builder@v6
+      - name: Probe Unity docker image
+        run: |
+          bash Tools/ci_probe_image.sh android > probe.out 2> image-probe-android.log
+          cat probe.out >> "$GITHUB_ENV"
+          cat probe.out
+      - name: Build APK in Unity container (Phoenix-exact licence flow)
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          unityVersion: ${{ env.UNITY_VERSION }}
-          cliVersion: ${{ env.GAMECI_CLI }}
-          targetPlatform: Android
-          buildMethod: Apex.Editor.ApexBuildScript.BuildAndroid
-          customParameters: -runNumber ${{ github.run_number }} -logFile ./unity-android.log
+        run: |
+          set -o pipefail
+          docker pull "$IMAGE"
+          chmod +x Tools/unity_entrypoint.sh
+          docker run --rm \
+            -v "$PWD:/project" -w /project \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            --entrypoint /project/Tools/unity_entrypoint.sh \
+            "$IMAGE" \
+            -batchmode -nographics -quit -projectPath /project \
+            -executeMethod Apex.Editor.ApexBuildScript.BuildAndroid \
+            -runNumber "${{ github.run_number }}" \
+            -logFile /project/unity-android.log 2>&1 | tee docker-android.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -174,7 +230,10 @@ jobs:
         if: always()
         with:
           name: android-logs
-          path: unity-android.log
+          path: |
+            unity-android.log
+            docker-android.log
+            image-probe-android.log
           if-no-files-found: warn
 
   verify-android:
@@ -224,16 +283,28 @@ jobs:
             exit 1
           fi
           echo "Unity CI secrets present (values never printed)."
-      - uses: game-ci/unity-builder@v6
+      - name: Probe Unity docker image
+        run: |
+          bash Tools/ci_probe_image.sh windows-il2cpp windows > probe.out 2> image-probe-windows.log
+          cat probe.out >> "$GITHUB_ENV"
+          cat probe.out
+      - name: Build Windows player in Unity container
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          unityVersion: ${{ env.UNITY_VERSION }}
-          cliVersion: ${{ env.GAMECI_CLI }}
-          targetPlatform: StandaloneWindows64
-          buildMethod: Apex.Editor.ApexBuildScript.BuildWindows
-          customParameters: -runNumber ${{ github.run_number }} -logFile ./unity-windows.log
+        run: |
+          set -o pipefail
+          docker pull "$IMAGE"
+          chmod +x Tools/unity_entrypoint.sh
+          docker run --rm \
+            -v "$PWD:/project" -w /project \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            --entrypoint /project/Tools/unity_entrypoint.sh \
+            "$IMAGE" \
+            -batchmode -nographics -quit -projectPath /project \
+            -executeMethod Apex.Editor.ApexBuildScript.BuildWindows \
+            -runNumber "${{ github.run_number }}" \
+            -logFile /project/unity-windows.log 2>&1 | tee docker-windows.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -244,7 +315,10 @@ jobs:
         if: always()
         with:
           name: windows-logs
-          path: unity-windows.log
+          path: |
+            unity-windows.log
+            docker-windows.log
+            image-probe-windows.log
           if-no-files-found: warn
 
   release:

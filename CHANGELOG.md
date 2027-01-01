@@ -12,6 +12,10 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   code-built menu/career/settings/credits, garage shop UI, HUD + touch
   controls + pause + results, race/garage bootstraps, Resources databases,
   default + Chapter 1 race configs, labelled placeholder car factory.
+- 2027-01-01 — Phase 1 — CI pivoted to direct unityci/editor docker with
+  image probing + entrypoint licensing (Phoenix-exact) after builder v6
+  failed pre-Unity twice with no diagnostics; all Unity output is now
+  captured to workspace logs + tailed into failure issues.
 - 2027-01-01 — Fixes — Removed invalid `com.unity.modules.*` manifest deps;
   fixed RulesTests compile (missing using); fixed mobile vibration to use
   Handheld.Vibrate (no such API as Vibration.Vibrate).

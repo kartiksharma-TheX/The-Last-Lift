@@ -10,10 +10,14 @@ APEX CI follows the winning recipe exactly:
 1. **Secrets: `UNITY_EMAIL` + `UNITY_PASSWORD` ONLY.** Never add
    `UNITY_LICENSE` — a stale `.ulf` makes activation skip entirely and fail
    with `Found 0 entitlement groups and 0 free entitlements`.
-2. **`game-ci/unity-builder@v6` + `cliVersion: v0.1.85`** (proven green on
-   this account, Doraemon run 51344987686: Android 44.5 MB, PC 139.1 MB).
-   v6 activates a Personal seat headlessly via `Unity.Licensing.Client
-   --activate-all --include-personal`.
+2. **Direct `unityci/editor` docker + `Tools/unity_entrypoint.sh`** which runs
+   `Unity.Licensing.Client --show-seats / --activate-all --include-personal /
+   --activate-ulf / --showEntitlements` before `unity-editor` — the exact
+   Phoenix win. (`game-ci/unity-builder@v6` + `cliVersion: v0.1.85` was
+   tried first for APEX and failed in ~3.5 min before Unity ever ran, twice
+   — runs 53140141178, 53140327516 — with no usable diagnostics, so it is
+   banned from this pipeline. Same for `unity-test-runner@v4`: tests run
+   via `-runTests` in the same direct-docker shape.)
 3. **Unity `6000.3.30f1`** (proven green on THIS repo, Phoenix run
    52999855904 → 24 MB APK + release).
 4. **One Unity job at a time** (`needs` chain); **never cancel a running
@@ -50,9 +54,12 @@ via license.unity3d.com (needs a human web login).
 `build-android` → `verify-android` → `build-windows` → `release`;
 `report-failure` files an issue with log tails on any failure.
 
-- `test` uses `unity-test-runner@v4` (latest stable; v5 is beta-only) with
-  `continue-on-error: true` because the test-runner licensing path is
-  unproven on this account. Flip to blocking after the first green run.
+- `test` runs `-runTests` (EditMode then PlayMode, sequential) in the same
+  direct-docker shape with `continue-on-error: true`. Flip to blocking
+  after the first green run.
+- No game-ci actions are used anywhere: both failed opaquely (Actions log
+  host + artifact blobs are unreachable from outside, so console-only
+  failures cannot be diagnosed). Direct docker captures everything.
 - If `UNITY_EMAIL`/`UNITY_PASSWORD` are missing, jobs fail fast with a clear
   message (no values printed). If activation fails 401/invalid-credential,
   it is an account problem (wrong password, social login, 2FA) — not code.
