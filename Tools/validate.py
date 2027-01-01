@@ -60,8 +60,16 @@ def main():
         missing_dep = [d for d in need if d not in deps]
         check("packages:required-deps", not missing_dep,
               f"missing={missing_dep}" if missing_dep else f"{len(deps)} deps")
+        # Unity 6 ships engine types as builtin module packages: without them
+        # the compile fails with CS1069 (AudioModule etc). Never remove these.
+        need_mods = ["com.unity.modules.audio", "com.unity.modules.jsonserialize",
+                     "com.unity.modules.particlesystem", "com.unity.modules.physics"]
+        missing_mod = [d for d in need_mods if d not in deps]
+        check("packages:engine-modules", not missing_mod,
+              f"missing={missing_mod}" if missing_mod else "audio/json/particles/physics")
     except Exception as ex:
         check("packages:required-deps", False, str(ex))
+        check("packages:engine-modules", False, str(ex))
 
     # 3. JSON data schemas
     try:
@@ -185,10 +193,26 @@ def main():
         "Assets/APEX/Scripts/Editor/GarageUIBuilder.cs",
         "Assets/Tests/EditMode/Apex.EditModeTests.asmdef",
         "Assets/Tests/PlayMode/Apex.PlayModeTests.asmdef",
+        "Assets/APEX/Scripts/Apex.asmdef",
+        "Assets/APEX/Scripts/Editor/Apex.Editor.asmdef",
     ]
     missing_sys = [f for f in key_files if not os.path.isfile(os.path.join(ROOT, f))]
     check("systems:all-present", not missing_sys,
           f"missing={missing_sys}" if missing_sys else f"{len(key_files)} systems")
+
+    # 5b. Test assemblies must reference the game assembly (else CS0234) and
+    # the PlayMode suite must NOT be Editor-only (else it runs as EditMode).
+    try:
+        edit = json.loads(rd("Assets/Tests/EditMode/Apex.EditModeTests.asmdef"))
+        play = json.loads(rd("Assets/Tests/PlayMode/Apex.PlayModeTests.asmdef"))
+        check("tests:asmdef-refs",
+              "Apex" in edit.get("references", []) and "Apex" in play.get("references", []))
+        check("tests:playmode-platforms",
+              "Editor" not in play.get("includePlatforms", []),
+              f"include={play.get('includePlatforms', [])}")
+    except Exception as ex:
+        check("tests:asmdef-refs", False, str(ex))
+        check("tests:playmode-platforms", False, str(ex))
 
     # 6. CI mentions required pieces + proven-licence guardrails
     try:

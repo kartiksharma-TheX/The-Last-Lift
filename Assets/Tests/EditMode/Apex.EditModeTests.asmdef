@@ -2,6 +2,7 @@
     "name": "Apex.EditModeTests",
     "rootNamespace": "Apex.Tests.EditMode",
     "references": [
+        "Apex",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

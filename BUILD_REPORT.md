@@ -60,6 +60,15 @@ via license.unity3d.com (needs a human web login).
 - No game-ci actions are used anywhere: both failed opaquely (Actions log
   host + artifact blobs are unreachable from outside, so console-only
   failures cannot be diagnosed). Direct docker captures everything.
+- Unity 6 REQUIRES `com.unity.modules.*@1.0.0` in the manifest (run 12:
+  without them the compile dies with CS1069 type-forward errors for
+  Audio/Physics/Particles/JsonUtility). They are builtin (resolve locally,
+  no network) — never remove; the validator enforces the set.
+- Assemblies: `Apex` (runtime) + `Apex.Editor` (Editor-only) + test suites
+  referencing `Apex`. asmdefs cannot see the default assembly, so the test
+  suites MUST list `Apex` in references (else CS0234). The PlayMode suite
+  must include player platforms (NOT Editor-only) and must not reference
+  `UnityEditor.TestRunner`.
 - If `UNITY_EMAIL`/`UNITY_PASSWORD` are missing, jobs fail fast with a clear
   message (no values printed). If activation fails 401/invalid-credential,
   it is an account problem (wrong password, social login, 2FA) — not code.
