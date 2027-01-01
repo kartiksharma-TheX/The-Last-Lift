@@ -133,7 +133,7 @@ jobs:
             -e UNITY_EMAIL -e UNITY_PASSWORD \
             --entrypoint /project/Tools/unity_entrypoint.sh \
             "$IMAGE" \
-            -batchmode -nographics -quit -projectPath /project \
+            -batchmode -nographics -projectPath /project \
             -runTests -testPlatform EditMode \
             -testResults /project/TestResults/editmode.xml \
             -logFile /project/unity-tests-editmode.log 2>&1 | tee docker-tests-editmode.log
