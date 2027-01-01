@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""APEX repo validator — runs without Unity.
+
+Checks: folder structure, docs, JSON data schemas, package manifest,
+C# hygiene (brace balance, namespace, UnityEditor leakage), CI presence.
+Exit 0 = PASS, 1 = FAIL. Prints a human-readable report.
+"""
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PASS, FAIL = "PASS", "FAIL"
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append((name, PASS if ok else FAIL, detail))
+    return ok
+
+
+def rd(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        return f.read()
+
+
+def main():
+    # 1. Structure
+    required_dirs = [
+        "Assets/APEX/Scripts/Core", "Assets/APEX/Scripts/Vehicle",
+        "Assets/APEX/Scripts/Physics", "Assets/APEX/Scripts/Racing",
+        "Assets/APEX/Scripts/AI", "Assets/APEX/Scripts/Gameplay",
+        "Assets/APEX/Scripts/Garage", "Assets/APEX/Scripts/Customization",
+        "Assets/APEX/Scripts/Progression", "Assets/APEX/Scripts/UI",
+        "Assets/APEX/Scripts/Audio", "Assets/APEX/Scripts/Camera",
+        "Assets/APEX/Scripts/Mobile", "Assets/APEX/Scripts/Editor",
+        "Assets/APEX/Data/Cars", "Assets/APEX/Data/Tracks",
+        "Assets/APEX/Data/Events", "Assets/APEX/Data/AI",
+        "Assets/APEX/Data/Upgrades", "Assets/Tests/EditMode",
+        "Assets/Tests/PlayMode", "Packages", "ProjectSettings",
+        ".github/workflows", "Tools",
+    ]
+    missing = [d for d in required_dirs if not os.path.isdir(os.path.join(ROOT, d))]
+    check("folder-structure", not missing, f"missing={missing}" if missing else f"{len(required_dirs)} dirs ok")
+
+    for doc in ["README.md", "GAME_DESIGN_DOCUMENT.md", "TECHNICAL_ARCHITECTURE.md",
+                "ASSET_MANIFEST.md", "DEVELOPMENT_ROADMAP.md", "TEST_REPORT.md",
+                "BUILD_REPORT.md", "CHANGELOG.md", ".gitignore", ".gitattributes",
+                "Packages/manifest.json", "ProjectSettings/ProjectVersion.txt",
+                ".github/workflows/ci.yml"]:
+        check(f"doc:{doc}", os.path.isfile(os.path.join(ROOT, doc)))
+
+    # 2. Manifest
+    try:
+        manifest = json.loads(rd("Packages/manifest.json"))
+        deps = manifest.get("dependencies", {})
+        need = ["com.unity.render-pipelines.universal", "com.unity.inputsystem",
+                "com.unity.addressables", "com.unity.cinemachine",
+                "com.unity.test-framework"]
+        missing_dep = [d for d in need if d not in deps]
+        check("packages:required-deps", not missing_dep,
+              f"missing={missing_dep}" if missing_dep else f"{len(deps)} deps")
+    except Exception as ex:
+        check("packages:required-deps", False, str(ex))
+
+    # 3. JSON data schemas
+    try:
+        roster = json.loads(rd("Assets/APEX/Data/Cars/roster.json"))["vehicles"]
+        ids = [c["id"] for c in roster]
+        ok = len(roster) == 8 and len(set(ids)) == 8 and "ST-01" in ids and "HY-01" in ids
+        ok = ok and all(150 <= c["topSpeedKmh"] <= 420 for c in roster)
+        ok = ok and any(c["price"] == 0 for c in roster)
+        check("data:roster", ok, f"{len(roster)} cars")
+    except Exception as ex:
+        check("data:roster", False, str(ex))
+
+    try:
+        rivals = json.loads(rd("Assets/APEX/Data/AI/rivals.json"))["rivals"]
+        ids = [r["id"] for r in rivals]
+        ok = len(rivals) == 9 and len(set(ids)) == 9
+        keys = ["skill", "aggression", "overtake", "defensive", "drift", "nitro", "mistakes", "shortcut"]
+        ok = ok and all(0.0 <= r[k] <= 1.0 for r in rivals for k in keys)
+        ok = ok and all(-1.0 <= r["line"] <= 1.0 and r["rubberband"] <= 0.05 for r in rivals)
+        boss = [r for r in rivals if r["personality"] == "EliteBoss"]
+        ok = ok and len(boss) == 1 and boss[0]["rubberband"] == 0
+        check("data:rivals", ok, f"{len(rivals)} rivals")
+    except Exception as ex:
+        check("data:rivals", False, str(ex))
+
+    try:
+        tracks = json.loads(rd("Assets/APEX/Data/Tracks/tracks.json"))["tracks"]
+        ok = len(tracks) == 8 and sum(1 for t in tracks if t["status"] == "playable_first") == 1
+        ok = ok and tracks[0]["id"] == "MAP01" and all(t["lengthM"] > 1000 for t in tracks)
+        check("data:tracks", ok, f"{len(tracks)} tracks")
+    except Exception as ex:
+        check("data:tracks", False, str(ex))
+
+    try:
+        up = json.loads(rd("Assets/APEX/Data/Upgrades/upgrades.json"))
+        cats = up["categories"]
+        ok = len(cats) == 7 and all(len(c["costs"]) == 5 for c in cats)
+        ok = ok and all(all(b > a for a, b in zip(c["costs"], c["costs"][1:])) for c in cats)
+        check("data:upgrades", ok, f"{len(cats)} categories x5")
+    except Exception as ex:
+        check("data:upgrades", False, str(ex))
+
+    try:
+        ch1 = json.loads(rd("Assets/APEX/Data/Events/career_chapter1.json"))
+        ok = ch1["chapter"] == 1 and len(ch1["events"]) >= 4
+        modes = {e["mode"] for e in ch1["events"]}
+        ok = ok and len(modes) >= 3
+        check("data:career-ch1", ok, f"{len(ch1['events'])} events, {len(modes)} modes")
+    except Exception as ex:
+        check("data:career-ch1", False, str(ex))
+
+    # 4. C# hygiene
+    cs_files = []
+    for dirpath, _, filenames in os.walk(os.path.join(ROOT, "Assets")):
+        for fn in filenames:
+            if fn.endswith(".cs"):
+                cs_files.append(os.path.join(dirpath, fn))
+    check("csharp:count", len(cs_files) >= 25, f"{len(cs_files)} files")
+
+    bad_balance, bad_ns, editor_leak = [], [], []
+    for fp in cs_files:
+        src = open(fp, encoding="utf-8").read()
+        if src.count("{") != src.count("}"):
+            bad_balance.append(os.path.relpath(fp, ROOT))
+        if src.count("(") != src.count(")"):
+            bad_balance.append(os.path.relpath(fp, ROOT) + " (parens)")
+        if "namespace Apex" not in src:
+            bad_ns.append(os.path.relpath(fp, ROOT))
+        rel = os.path.relpath(fp, ROOT)
+        if "UnityEditor" in src and "/Editor/" not in rel.replace(os.sep, "/"):
+            if "#if UNITY_EDITOR" not in src:
+                editor_leak.append(rel)
+    check("csharp:brace-balance", not bad_balance, "; ".join(bad_balance) if bad_balance else "ok")
+    check("csharp:namespace", not bad_ns, "; ".join(bad_ns) if bad_ns else "ok")
+    check("csharp:no-editor-leak", not editor_leak, "; ".join(editor_leak) if editor_leak else "ok")
+
+    # 5. Key systems present
+    key_files = [
+        "Assets/APEX/Scripts/Core/GameManager.cs",
+        "Assets/APEX/Scripts/Core/EventBus.cs",
+        "Assets/APEX/Scripts/Core/ObjectPool.cs",
+        "Assets/APEX/Scripts/Core/SaveSystem/SaveSystem.cs",
+        "Assets/APEX/Scripts/Vehicle/VehicleData.cs",
+        "Assets/APEX/Scripts/Vehicle/VehicleController.cs",
+        "Assets/APEX/Scripts/Vehicle/NitroSystem.cs",
+        "Assets/APEX/Scripts/Vehicle/EngineAudio.cs",
+        "Assets/APEX/Scripts/Racing/TrackPath.cs",
+        "Assets/APEX/Scripts/Racing/RacePositionTracker.cs",
+        "Assets/APEX/Scripts/Racing/RaceConfig.cs",
+        "Assets/APEX/Scripts/Racing/RaceRules.cs",
+        "Assets/APEX/Scripts/Racing/RaceManager.cs",
+        "Assets/APEX/Scripts/AI/AIRivalData.cs",
+        "Assets/APEX/Scripts/AI/AIDriver.cs",
+        "Assets/APEX/Scripts/Garage/GarageManager.cs",
+        "Assets/APEX/Scripts/Customization/CustomizationManager.cs",
+        "Assets/APEX/Scripts/Progression/ProgressionManager.cs",
+        "Assets/APEX/Scripts/UI/UIManager.cs",
+        "Assets/APEX/Scripts/UI/HUDController.cs",
+        "Assets/APEX/Scripts/Audio/AudioManager.cs",
+        "Assets/APEX/Scripts/Camera/RaceCamera.cs",
+        "Assets/APEX/Scripts/Mobile/MobileInputManager.cs",
+        "Assets/APEX/Scripts/Gameplay/PlayerDriver.cs",
+        "Assets/APEX/Scripts/Editor/ApexProjectSetup.cs",
+        "Assets/APEX/Scripts/Editor/ApexBuildScript.cs",
+        "Assets/APEX/Scripts/Editor/DataImporter.cs",
+    ]
+    missing_sys = [f for f in key_files if not os.path.isfile(os.path.join(ROOT, f))]
+    check("systems:all-present", not missing_sys,
+          f"missing={missing_sys}" if missing_sys else f"{len(key_files)} systems")
+
+    # 6. CI mentions required pieces
+    try:
+        ci = rd(".github/workflows/ci.yml")
+        ok = all(s in ci for s in ["unity-test-runner", "unity-builder", "validate.py", "Android"])
+        check("ci:jobs", ok)
+    except Exception as ex:
+        check("ci:jobs", False, str(ex))
+
+    # Report
+    print("=" * 64)
+    print("APEX repo validator")
+    print("=" * 64)
+    failed = 0
+    for name, status, detail in results:
+        mark = "ok " if status == PASS else "FAIL"
+        print(f"[{mark}] {name}" + (f" — {detail}" if detail else ""))
+        if status == FAIL:
+            failed += 1
+    print("=" * 64)
+    print(f"{len(results) - failed}/{len(results)} checks passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

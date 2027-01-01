@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Apex.Core;
+
+namespace Apex.UI
+{
+    /// <summary>
+    /// Screen stack + modal layer + toasts. Screens register by id; navigation
+    /// is explicit Show/Hide/Back — every button in the game routes through
+    /// here or a screen controller, never to a dead end.
+    /// </summary>
+    public class UIManager : Singleton<UIManager>
+    {
+        [SerializeField] private List<ScreenEntry> _screens = new List<ScreenEntry>();
+        [SerializeField] private GameObject _modalBlocker;
+
+        [System.Serializable]
+        public class ScreenEntry
+        {
+            public string Id;
+            public GameObject Root;
+            public bool IsModal;
+        }
+
+        private readonly Dictionary<string, ScreenEntry> _byId = new Dictionary<string, ScreenEntry>();
+        private readonly Stack<string> _history = new Stack<string>();
+        private string _current;
+
+        public string Current => _current;
+        public event System.Action<string> ToastRequested;
+
+        protected override void OnSingletonAwake()
+        {
+            _byId.Clear();
+            foreach (var s in _screens)
+            {
+                if (s == null || string.IsNullOrEmpty(s.Id) || s.Root == null) continue;
+                _byId[s.Id] = s;
+                s.Root.SetActive(false);
+            }
+            if (_modalBlocker != null) _modalBlocker.SetActive(false);
+        }
+
+        public void Show(string id, bool remember = true)
+        {
+            if (!_byId.TryGetValue(id, out var entry))
+            {
+                Debug.LogError($"[APEX] Unknown screen '{id}'.");
+                return;
+            }
+            if (!entry.IsModal)
+            {
+                if (!string.IsNullOrEmpty(_current) && _byId.TryGetValue(_current, out var cur))
+                    cur.Root.SetActive(false);
+                if (remember && !string.IsNullOrEmpty(_current)) _history.Push(_current);
+                _current = id;
+            }
+            entry.Root.SetActive(true);
+            if (_modalBlocker != null && entry.IsModal) _modalBlocker.SetActive(true);
+            EventBus.Publish(new ScreenEvent { ScreenId = id, Shown = true });
+        }
+
+        public void Hide(string id)
+        {
+            if (_byId.TryGetValue(id, out var entry))
+            {
+                entry.Root.SetActive(false);
+                if (_modalBlocker != null && entry.IsModal) _modalBlocker.SetActive(false);
+                EventBus.Publish(new ScreenEvent { ScreenId = id, Shown = false });
+            }
+        }
+
+        public void Back()
+        {
+            if (_history.Count == 0) return;
+            string prev = _history.Pop();
+            if (!string.IsNullOrEmpty(_current) && _byId.TryGetValue(_current, out var cur))
+                cur.Root.SetActive(false);
+            _current = prev;
+            _byId[prev].Root.SetActive(true);
+            EventBus.Publish(new ScreenEvent { ScreenId = prev, Shown = true });
+        }
+
+        public void Toast(string message) => ToastRequested?.Invoke(message);
+
+        public bool IsShown(string id)
+            => _byId.TryGetValue(id, out var e) && e.Root.activeSelf;
+    }
+}

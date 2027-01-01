@@ -1,0 +1,77 @@
+{
+  "_comment": "9 AI rival personalities. Source for AIRivalData SO creation. Original identities.",
+  "rivals": [
+    {
+      "id": "RV_ONYX", "name": "Onyx Reyes", "personality": "AggressiveOvertaker",
+      "bio": "Divebombs everything. Fast, fearless, occasionally in the wall.",
+      "vehicleId": "ST-02", "livery": "#C81E1E",
+      "skill": 0.72, "aggression": 0.95, "overtake": 0.95, "defensive": 0.1,
+      "drift": 0.5, "nitro": 0.5, "mistakes": 0.28, "shortcut": 0.3, "line": 0.2,
+      "braking": 0.85, "corner": 0.88, "launch": 0.3, "rubberband": 0.03
+    },
+    {
+      "id": "RV_SABLE", "name": "Sable Kade", "personality": "DefensiveRacer",
+      "bio": "Pass me if you can. Owns the racing line and rents it to no one.",
+      "vehicleId": "SP-01", "livery": "#1E3AC8",
+      "skill": 0.76, "aggression": 0.4, "overtake": 0.35, "defensive": 0.95,
+      "drift": 0.2, "nitro": 0.4, "mistakes": 0.12, "shortcut": 0.1, "line": 0.0,
+      "braking": 1.0, "corner": 0.92, "launch": 0.35, "rubberband": 0.03
+    },
+    {
+      "id": "RV_IVY", "name": "Ivy Tanaka", "personality": "PrecisionDriver",
+      "bio": "Surgical. Hits every apex within a centimeter, every lap.",
+      "vehicleId": "TR-01", "livery": "#1EC8A0",
+      "skill": 0.84, "aggression": 0.35, "overtake": 0.45, "defensive": 0.5,
+      "drift": 0.05, "nitro": 0.35, "mistakes": 0.06, "shortcut": 0.05, "line": -0.1,
+      "braking": 1.1, "corner": 0.97, "launch": 0.3, "rubberband": 0.02
+    },
+    {
+      "id": "RV_RYU", "name": "Ryu Mori", "personality": "DriftSpecialist",
+      "bio": "Sideways is a lifestyle. Loses time, wins hearts, sometimes wins.",
+      "vehicleId": "ST-02", "livery": "#C86A1E",
+      "skill": 0.74, "aggression": 0.6, "overtake": 0.55, "defensive": 0.3,
+      "drift": 0.95, "nitro": 0.55, "mistakes": 0.2, "shortcut": 0.25, "line": 0.4,
+      "braking": 0.9, "corner": 0.85, "launch": 0.4, "rubberband": 0.03
+    },
+    {
+      "id": "RV_VOLT", "name": "Volt Marchetti", "personality": "NitroSpecialist",
+      "bio": "Lives at full boost. If the meter is full, something is wrong.",
+      "vehicleId": "CX-01", "livery": "#B41EC8",
+      "skill": 0.78, "aggression": 0.55, "overtake": 0.6, "defensive": 0.3,
+      "drift": 0.3, "nitro": 0.95, "mistakes": 0.16, "shortcut": 0.4, "line": 0.0,
+      "braking": 1.0, "corner": 0.9, "launch": 0.25, "rubberband": 0.03
+    },
+    {
+      "id": "RV_JINX", "name": "Jinx Calloway", "personality": "ShortcutHunter",
+      "bio": "Knows every gap, ramp and service road. Usually on purpose.",
+      "vehicleId": "SP-02", "livery": "#7AC81E",
+      "skill": 0.75, "aggression": 0.65, "overtake": 0.7, "defensive": 0.2,
+      "drift": 0.4, "nitro": 0.6, "mistakes": 0.22, "shortcut": 0.95, "line": 0.5,
+      "braking": 0.95, "corner": 0.87, "launch": 0.35, "rubberband": 0.03
+    },
+    {
+      "id": "RV_STONE", "name": "Marcus Stone", "personality": "ConsistentPro",
+      "bio": "Twenty years, zero drama. The metronome you can't shake.",
+      "vehicleId": "SP-01", "livery": "#C8C8C8",
+      "skill": 0.82, "aggression": 0.45, "overtake": 0.5, "defensive": 0.6,
+      "drift": 0.15, "nitro": 0.5, "mistakes": 0.08, "shortcut": 0.2, "line": 0.0,
+      "braking": 1.05, "corner": 0.94, "launch": 0.3, "rubberband": 0.03
+    },
+    {
+      "id": "RV_ADAPT", "name": "Echo Vance", "personality": "AdaptiveRival",
+      "bio": "Studies you mid-race. The longer the battle, the stronger she gets.",
+      "vehicleId": "HY-01", "livery": "#1EC8D8",
+      "skill": 0.88, "aggression": 0.7, "overtake": 0.75, "defensive": 0.6,
+      "drift": 0.35, "nitro": 0.7, "mistakes": 0.1, "shortcut": 0.5, "line": 0.1,
+      "braking": 1.0, "corner": 0.95, "launch": 0.28, "rubberband": 0.04
+    },
+    {
+      "id": "RV_APEX", "name": "APEX PRIME", "personality": "EliteBoss",
+      "bio": "The final boss of the World Tour. Undefeated. Unimpressed. Unbeatable? Prove it.",
+      "vehicleId": "HY-01", "livery": "#111111",
+      "skill": 0.96, "aggression": 0.8, "overtake": 0.85, "defensive": 0.7,
+      "drift": 0.3, "nitro": 0.85, "mistakes": 0.04, "shortcut": 0.6, "line": 0.0,
+      "braking": 1.0, "corner": 0.98, "launch": 0.22, "rubberband": 0.0
+    }
+  ]
+}

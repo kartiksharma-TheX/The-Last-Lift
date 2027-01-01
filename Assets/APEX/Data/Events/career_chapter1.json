@@ -1,0 +1,51 @@
+{
+  "_comment": "Career Chapter 1: Tokyo Rising. Source for RaceConfig SO creation.",
+  "chapter": 1,
+  "title": "Tokyo Rising",
+  "unlockLevel": 1,
+  "events": [
+    {
+      "eventId": "CH1_E1", "name": "Neon Awakening", "trackId": "MAP01",
+      "layout": "Neon Loop", "mode": "ClassicCircuit",
+      "laps": 2, "aiCount": 3, "difficulty": 1,
+      "rivals": ["RV_ONYX", "RV_JINX", "RV_SABLE"],
+      "winCredits": 2200, "baseCredits": 550, "winXp": 350, "baseXp": 110
+    },
+    {
+      "eventId": "CH1_E2", "name": "Expressway Lesson", "trackId": "MAP01",
+      "layout": "Expressway Sprint", "mode": "Sprint",
+      "laps": 1, "aiCount": 3, "difficulty": 1,
+      "rivals": ["RV_RYU", "RV_ONYX", "RV_STONE"],
+      "winCredits": 2400, "baseCredits": 600, "winXp": 380, "baseXp": 120
+    },
+    {
+      "eventId": "CH1_E3", "name": "Tunnel Time Attack", "trackId": "MAP01",
+      "layout": "Tunnel Run", "mode": "TimeTrial",
+      "laps": 3, "aiCount": 0, "difficulty": 1, "rivals": [],
+      "winCredits": 2000, "baseCredits": 500, "winXp": 320, "baseXp": 100
+    },
+    {
+      "eventId": "CH1_E4", "name": "Drift After Dark", "trackId": "MAP01",
+      "layout": "Neon Loop", "mode": "DriftChallenge",
+      "laps": 2, "aiCount": 1, "difficulty": 2, "targetScore": 25000,
+      "rivals": ["RV_RYU"],
+      "winCredits": 2600, "baseCredits": 650, "winXp": 400, "baseXp": 130
+    },
+    {
+      "eventId": "CH1_E5", "name": "Showdown: Onyx", "trackId": "MAP01",
+      "layout": "Expressway Sprint", "mode": "RivalShowdown",
+      "laps": 1, "aiCount": 1, "difficulty": 2,
+      "rivals": ["RV_ONYX"],
+      "winCredits": 3500, "baseCredits": 700, "winXp": 500, "baseXp": 150,
+      "unlockCar": ""
+    },
+    {
+      "eventId": "CH1_E6", "name": "Neon Elimination", "trackId": "MAP01",
+      "layout": "Neon Loop", "mode": "Elimination",
+      "laps": 4, "aiCount": 5, "difficulty": 2, "eliminationInterval": 22,
+      "rivals": ["RV_ONYX", "RV_SABLE", "RV_JINX", "RV_RYU", "RV_STONE"],
+      "winCredits": 4200, "baseCredits": 800, "winXp": 600, "baseXp": 180,
+      "unlockTrack": "MAP02"
+    }
+  ]
+}

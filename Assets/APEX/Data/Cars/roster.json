@@ -1,0 +1,85 @@
+{
+  "_comment": "APEX launch roster. Source of truth for VehicleData SO creation (APEX menu imports this). IDs are stable; never rename.",
+  "vehicles": [
+    {
+      "id": "ST-01", "name": "Apex Swift S", "class": "Street", "drive": "FWD",
+      "desc": "Forgiving starter coupe. Teaches braking points and clean lines.",
+      "price": 0, "unlockLevel": 1,
+      "topSpeedKmh": 210, "zeroToHundred": 7.2, "gearCount": 6,
+      "maxSteer": 34, "frontGrip": 8.5, "rearGrip": 8.0, "downforce": 0.8,
+      "brakePower": 18000, "stability": 0.8,
+      "nitroCapacity": 100, "nitroPower": 1.5,
+      "engineHz": [65, 260], "rasp": 0.25, "turbo": 0.0
+    },
+    {
+      "id": "ST-02", "name": "Kaze R-Tune", "class": "Tuned", "drive": "RWD",
+      "desc": "Workshop-tuned drift sweetheart. Lively rear end, big steering angle.",
+      "price": 22000, "unlockLevel": 2,
+      "topSpeedKmh": 235, "zeroToHundred": 5.8, "gearCount": 6,
+      "maxSteer": 38, "frontGrip": 8.8, "rearGrip": 7.2, "downforce": 1.0,
+      "brakePower": 19000, "stability": 0.55,
+      "nitroCapacity": 100, "nitroPower": 1.52,
+      "engineHz": [75, 300], "rasp": 0.5, "turbo": 0.5
+    },
+    {
+      "id": "SP-01", "name": "Veltro GTS", "class": "Super", "drive": "RWD",
+      "desc": "Balanced mid-engine hero car. The tour's benchmark.",
+      "price": 85000, "unlockLevel": 4,
+      "topSpeedKmh": 285, "zeroToHundred": 4.1, "gearCount": 7,
+      "maxSteer": 32, "frontGrip": 9.5, "rearGrip": 9.0, "downforce": 1.6,
+      "brakePower": 23000, "stability": 0.65,
+      "nitroCapacity": 105, "nitroPower": 1.55,
+      "engineHz": [80, 340], "rasp": 0.45, "turbo": 0.3
+    },
+    {
+      "id": "SP-02", "name": "Magnate S Volt", "class": "Electric", "drive": "AWD",
+      "desc": "Electric performance sedan. Instant torque, silent menace.",
+      "price": 95000, "unlockLevel": 5,
+      "topSpeedKmh": 290, "zeroToHundred": 3.4, "gearCount": 4,
+      "maxSteer": 31, "frontGrip": 9.6, "rearGrip": 9.4, "downforce": 1.7,
+      "brakePower": 24000, "stability": 0.75,
+      "nitroCapacity": 115, "nitroPower": 1.5,
+      "engineHz": [120, 480], "rasp": 0.1, "turbo": 0.0
+    },
+    {
+      "id": "HY-01", "name": "NOIR ECLIPSE", "class": "Hyper", "drive": "AWD",
+      "desc": "Cover car. Deep black aero hypercar: carbon wing, diffuser, red LED signature. Original design.",
+      "price": 320000, "unlockLevel": 9,
+      "topSpeedKmh": 340, "zeroToHundred": 2.9, "gearCount": 8,
+      "maxSteer": 30, "frontGrip": 10.2, "rearGrip": 10.0, "downforce": 2.4,
+      "brakePower": 28000, "stability": 0.7,
+      "nitroCapacity": 120, "nitroPower": 1.6,
+      "engineHz": [70, 360], "rasp": 0.55, "turbo": 0.6
+    },
+    {
+      "id": "TR-01", "name": "Circuit Falke R", "class": "Track", "drive": "RWD",
+      "desc": "Downforce monster. Slow in a straight line, unbeatable in corners.",
+      "price": 210000, "unlockLevel": 8,
+      "topSpeedKmh": 300, "zeroToHundred": 3.6, "gearCount": 7,
+      "maxSteer": 30, "frontGrip": 11.0, "rearGrip": 10.8, "downforce": 3.2,
+      "brakePower": 27000, "stability": 0.85,
+      "nitroCapacity": 95, "nitroPower": 1.5,
+      "engineHz": [85, 380], "rasp": 0.6, "turbo": 0.2
+    },
+    {
+      "id": "CX-01", "name": "Mirage X Concept", "class": "Concept", "drive": "AWD",
+      "desc": "Showpiece concept. Nitro-efficient, dramatic, demanding.",
+      "price": 275000, "unlockLevel": 10,
+      "topSpeedKmh": 330, "zeroToHundred": 3.1, "gearCount": 8,
+      "maxSteer": 31, "frontGrip": 9.8, "rearGrip": 9.6, "downforce": 2.0,
+      "brakePower": 25000, "stability": 0.6,
+      "nitroCapacity": 140, "nitroPower": 1.62,
+      "engineHz": [90, 400], "rasp": 0.4, "turbo": 0.7
+    },
+    {
+      "id": "CL-01", "name": "Heritage GT 72", "class": "Classic", "drive": "RWD",
+      "desc": "Classic grand tourer. Slidey, soulful, high skill reward.",
+      "price": 45000, "unlockLevel": 3,
+      "topSpeedKmh": 245, "zeroToHundred": 6.0, "gearCount": 5,
+      "maxSteer": 33, "frontGrip": 8.2, "rearGrip": 7.6, "downforce": 0.6,
+      "brakePower": 17000, "stability": 0.45,
+      "nitroCapacity": 100, "nitroPower": 1.5,
+      "engineHz": [60, 240], "rasp": 0.7, "turbo": 0.0
+    }
+  ]
+}

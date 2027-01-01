@@ -1,0 +1,15 @@
+{
+  "_comment": "Upgrade economy: 7 categories x 5 levels. Costs scale per level; effects per VehicleData multipliers. Deterministic, no randomness.",
+  "categories": [
+    { "id": "engine", "name": "Engine", "desc": "+Top speed, +acceleration", "maxLevel": 5, "costs": [1200, 2800, 5200, 9000, 15000] },
+    { "id": "turbo", "name": "Turbo", "desc": "+Nitro power", "maxLevel": 5, "costs": [1000, 2400, 4600, 8000, 13500] },
+    { "id": "transmission", "name": "Transmission", "desc": "+Shift speed, +response", "maxLevel": 5, "costs": [900, 2100, 4000, 7000, 12000] },
+    { "id": "tyres", "name": "Tyres", "desc": "+Grip front/rear", "maxLevel": 5, "costs": [1100, 2600, 4800, 8500, 14000] },
+    { "id": "suspension", "name": "Suspension", "desc": "+Stability, +grip support", "maxLevel": 5, "costs": [900, 2100, 4000, 7000, 12000] },
+    { "id": "brakes", "name": "Brakes", "desc": "+Braking power", "maxLevel": 5, "costs": [800, 1900, 3600, 6300, 10500] },
+    { "id": "nitro", "name": "Nitro", "desc": "+Nitro capacity", "maxLevel": 5, "costs": [1000, 2300, 4400, 7700, 13000] }
+  ],
+  "xpCurve": { "base": 500, "growth": 1.35, "maxLevel": 50 },
+  "levelCreditBonus": 2000,
+  "sellBackRate": 0.0
+}
