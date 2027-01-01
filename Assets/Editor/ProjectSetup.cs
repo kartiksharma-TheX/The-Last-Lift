@@ -163,9 +163,15 @@ namespace PhoenixDynasty.EditorTools
             // A fixed signing key. CI used to let Unity invent a fresh debug key on
             // every run, so each APK had a different signature and installing it over
             // the previous build failed with "invalid package".
-            const string ksName = "keystore/phoenix.keystore";
             const string ksPass = "phoenix2027";
             const string ksAlias = "phoenix";
+
+            // The editor's working directory is not the project root inside CI, so
+            // resolve the keystore from dataPath instead of a relative path.
+            string ksName = System.IO.Path.GetFullPath(
+                System.IO.Path.Combine(Application.dataPath, "..", "keystore", "phoenix.keystore"));
+
+            Debug.Log("[Setup] keystore lookup: " + ksName + " exists=" + File.Exists(ksName));
             if (File.Exists(ksName))
             {
                 PlayerSettings.Android.useCustomKeystore = true;
