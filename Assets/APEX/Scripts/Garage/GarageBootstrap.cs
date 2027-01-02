@@ -36,6 +36,8 @@ namespace Apex.Garage
             // The UI may have started before the roster existed; refresh now.
             var ui = FindObjectOfType<UI.GarageUIController>();
             if (ui != null) ui.Refresh();
+            // Garage keeps the menu groove playing (#18; synth fallback, never silent).
+            if (Audio.AudioManager.Instance != null) Audio.AudioManager.Instance.PlayMenuMusic();
         }
 
         private void OnDestroy()

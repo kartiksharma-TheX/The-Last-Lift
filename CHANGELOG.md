@@ -4,6 +4,12 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
 
 ## [Unreleased]
 
+- 2027-01-02 — Phase Audio (#18) — First-final procedural audio: original
+  SynthEngine bank (per-car engines incl. EV whine, skid/wind/nitro loops,
+  impact thuds, UI/countdown/win/lose/chime stings, composed 90BPM menu +
+  140BPM race loops), AudioManager event wiring (elimination/lap/countdown
+  /finish) with licensed-clip override slots, Start-built per-car loops in
+  the bridge, garage menu-music entry, SynthTests (9) + AudioTests (5).
 - 2027-01-01 — Phase 1 — Applied the account's proven Unity CI licence
   recipe (Drive: Licence War docs): builder v6 + cli v0.1.85, Unity
   6000.3.30f1, EMAIL+PASSWORD only, sequential never-cancel jobs, committed

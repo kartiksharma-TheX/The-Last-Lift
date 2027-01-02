@@ -222,6 +222,9 @@ def main():
         "Assets/Tests/EditMode/AIRangeTests.cs",
         "Assets/Tests/PlayMode/GridRaceTests.cs",
         "Assets/Tests/PlayMode/ModeMatrixTests.cs",
+        "Assets/APEX/Scripts/Audio/SynthEngine.cs",
+        "Assets/Tests/EditMode/SynthTests.cs",
+        "Assets/Tests/PlayMode/AudioTests.cs",
         "Assets/APEX/Scripts/Apex.asmdef",
         "Assets/APEX/Scripts/Editor/Apex.Editor.asmdef",
         "Assets/APEX/Scripts/Editor/TokyoTrackBuilder.cs",
@@ -230,7 +233,26 @@ def main():
     check("systems:all-present", not missing_sys,
           f"missing={missing_sys}" if missing_sys else f"{len(key_files)} systems")
 
-    # 5b. Test assemblies must reference the game assembly (else CS0234) and
+    # 5b. Procedural audio bank (#18): every consumer-facing clip exists,
+    # the synth renders 22.05kHz mono, event stings subscribe, and the engine
+    # loop builds after car data loads (Start, not Awake).
+    try:
+        synth = rd("Assets/APEX/Scripts/Audio/SynthEngine.cs")
+        mgr = rd("Assets/APEX/Scripts/Audio/AudioManager.cs")
+        eng = rd("Assets/APEX/Scripts/Vehicle/EngineAudio.cs")
+        bank = ["EngineLoop", "SkidLoop", "WindLoop", "NitroLoop", "Thud(",
+                "WinSting", "LoseSting", "Chime", "DropSting", "MenuMusic", "RaceMusic"]
+        ok = all(b in synth for b in bank)
+        ok = ok and "Rate = 22050" in synth and "len, 1, Rate, false" in synth
+        ok = ok and "PROC_" not in mgr and "PROC_" not in eng
+        subs = ["CountdownTickEvent", "RaceFinishedEvent", "EliminationEvent", "LapEvent"]
+        ok = ok and all(s in mgr for s in subs)
+        ok = ok and "SynthEngine.EngineLoop" in eng.split("void Start")[1]
+        check("audio:synth-bank", ok, "11 voices, 22.05kHz mono, 4 event subs, per-car loops")
+    except Exception as ex:
+        check("audio:synth-bank", False, str(ex))
+
+    # 5c. Test assemblies must reference the game assembly (else CS0234) and
     # the PlayMode suite must NOT be Editor-only (else it runs as EditMode).
     try:
         edit = json.loads(rd("Assets/Tests/EditMode/Apex.EditModeTests.asmdef"))

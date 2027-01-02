@@ -1,12 +1,14 @@
 using UnityEngine;
+using Apex.Audio;
 
 namespace Apex.Vehicle
 {
     /// <summary>
-    /// Per-car procedural engine voice. Until licensed/original engine samples
-    /// land (see ASSET_MANIFEST), this synthesizes a clean, clearly-labelled
-    /// placeholder tone so the game is fully audible and testable.
-    /// RPM -> pitch/filter; gear shifts blip; nitro raises pitch; skid noise.
+    /// Per-car sound: original SynthEngine voices — per-character engine loop
+    /// (combustion recipe by rasp/turbo, electric whine for EVs), skid bed,
+    /// speed wind, nitro roar, shift blips and impact thuds (#18). Engine
+    /// loops build in Start once car data is known (building in Awake used
+    /// default rasp/turbo for every car).
     /// </summary>
     [RequireComponent(typeof(AudioSource))]
     public class VehicleAudioBridge : MonoBehaviour
@@ -15,45 +17,29 @@ namespace Apex.Vehicle
         [SerializeField] private VehicleController _car;
         [SerializeField] private AudioSource _engineSource;
         [SerializeField] private AudioSource _skidSource;
+        [SerializeField] private AudioSource _windSource;
+        [SerializeField] private AudioSource _nitroSource;
         [SerializeField] private AudioSource _oneShotSource;
 
         [Header("Sample Override (optional licensed clips)")]
         [SerializeField] private AudioClip _engineLoopClip;
         [SerializeField] private AudioClip _skidLoopClip;
 
-        private const int SynthRate = 22050;
-        private float _phase;
-        private float _noiseSeed;
-        private float _baseHz = 70f, _topHz = 320f, _rasp = 0.35f, _turbo = 0.4f;
+        private float _baseHz = 70f, _topHz = 320f;
         private int _lastGear = 1;
-        private float _shiftBlip;
+
+        /// <summary>Impact power of the last thud (tests + debugging).</summary>
+        public float LastThudPower { get; private set; } = -1f;
 
         private void Awake()
         {
             if (_car == null) _car = GetComponent<VehicleController>();
             if (_engineSource == null) _engineSource = GetComponent<AudioSource>();
-            _engineSource.loop = true;
-            _engineSource.playOnAwake = false;
-            _engineSource.spatialBlend = 0.6f;
-            _engineSource.minDistance = 8f;
-            _engineSource.maxDistance = 120f;
-
-            if (_engineLoopClip == null)
-                _engineSource.clip = BuildEngineLoop();
-            else
-                _engineSource.clip = _engineLoopClip;
-
-            if (_skidSource == null)
-            {
-                var go = new GameObject("SkidVoice");
-                go.transform.SetParent(transform);
-                _skidSource = go.AddComponent<AudioSource>();
-            }
-            _skidSource.loop = true;
-            _skidSource.playOnAwake = false;
-            _skidSource.clip = _skidLoopClip != null ? _skidLoopClip : BuildNoiseLoop();
-            _skidSource.volume = 0f;
-            _skidSource.spatialBlend = 0.6f;
+            SetupLoop(_engineSource, null);
+            _skidSource = EnsureLoopVoice("SkidVoice", _skidSource,
+                _skidLoopClip != null ? _skidLoopClip : SynthEngine.SkidLoop());
+            _windSource = EnsureLoopVoice("WindVoice", _windSource, SynthEngine.WindLoop());
+            _nitroSource = EnsureLoopVoice("NitroVoice", _nitroSource, SynthEngine.NitroLoop());
 
             if (_oneShotSource == null)
             {
@@ -64,17 +50,50 @@ namespace Apex.Vehicle
             _oneShotSource.spatialBlend = 0.6f;
         }
 
+        private AudioSource EnsureLoopVoice(string name, AudioSource existing, AudioClip clip)
+        {
+            var src = existing;
+            if (src == null)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(transform);
+                src = go.AddComponent<AudioSource>();
+            }
+            src.clip = clip;
+            SetupLoop(src, clip);
+            src.volume = 0f;
+            return src;
+        }
+
+        private static void SetupLoop(AudioSource src, AudioClip clip)
+        {
+            if (clip != null) src.clip = clip;
+            src.loop = true;
+            src.playOnAwake = false;
+            src.spatialBlend = 0.6f;
+            src.minDistance = 8f;
+            src.maxDistance = 120f;
+        }
+
         private void Start()
         {
+            float rasp = 0.35f, turbo = 0.4f;
+            bool electric = false;
             if (_car != null && _car.Data != null)
             {
                 _baseHz = _car.Data.EngineBaseHz;
                 _topHz = _car.Data.EngineTopHz;
-                _rasp = _car.Data.EngineRasp;
-                _turbo = _car.Data.TurboWhistle;
+                rasp = _car.Data.EngineRasp;
+                turbo = _car.Data.TurboWhistle;
+                electric = _car.Data.Class == VehicleClass.Electric;
             }
+            // Built here (not Awake): per-car character needs loaded data.
+            _engineSource.clip = _engineLoopClip != null ? _engineLoopClip
+                : SynthEngine.EngineLoop(rasp, turbo, electric);
             _engineSource.Play();
             _skidSource.Play();
+            _windSource.Play();
+            _nitroSource.Play();
         }
 
         private void Update()
@@ -84,97 +103,42 @@ namespace Apex.Vehicle
             bool nitro = _car.Nitro != null && _car.Nitro.IsBurning;
 
             float hz = Mathf.Lerp(_baseHz, _topHz, rpm) * (nitro ? 1.18f : 1f);
-            // Our synth loop is rendered at 110Hz base; pitch retunes it.
+            // Synth loops render at 110Hz base; pitch retunes across rpm.
             _engineSource.pitch = Mathf.Clamp(hz / 110f, 0.4f, 4.5f);
             _engineSource.volume = 0.35f + rpm * 0.5f + (nitro ? 0.15f : 0f);
 
             if (_car.Gear != _lastGear)
             {
                 _lastGear = _car.Gear;
-                _shiftBlip = 1f;
                 PlayShiftBlip();
             }
-            _shiftBlip = Mathf.Max(0f, _shiftBlip - Time.deltaTime * 4f);
 
             // Skid: drifting or hard braking at speed.
             bool skidding = (_car.IsDrifting || _car.Input.Brake > 0.6f) && _car.SpeedKmh > 40f;
-            float target = skidding ? Mathf.Clamp01(_car.SpeedMs / 40f) * 0.55f : 0f;
-            _skidSource.volume = Mathf.MoveTowards(_skidSource.volume, target, Time.deltaTime * 3f);
+            float skidTarget = skidding ? Mathf.Clamp01(_car.SpeedMs / 40f) * 0.55f : 0f;
+            _skidSource.volume = Mathf.MoveTowards(_skidSource.volume, skidTarget, Time.deltaTime * 3f);
             _skidSource.pitch = 0.9f + _car.SpeedMs * 0.004f;
+
+            // Wind rises with speed; nitro roar only while burning.
+            float windTarget = Mathf.Clamp01((_car.SpeedKmh - 60f) / 200f) * 0.35f;
+            _windSource.volume = Mathf.MoveTowards(_windSource.volume, windTarget, Time.deltaTime * 2f);
+            float nitroTarget = nitro ? 0.5f : 0f;
+            _nitroSource.volume = Mathf.MoveTowards(_nitroSource.volume, nitroTarget, Time.deltaTime * 6f);
         }
 
         public void OnCollisionImpact(float impact)
         {
-            // Placeholder thud: filtered noise burst via one-shot synth clip.
             if (_oneShotSource == null || impact < 4f) return;
-            _oneShotSource.PlayOneShot(BuildThud(Mathf.Clamp01(impact / 30f)), 0.7f);
+            float power = Mathf.Clamp01(impact / 30f);
+            LastThudPower = power;
+            uint seed = (uint)(Time.frameCount * 2654435761u + 7u);
+            _oneShotSource.PlayOneShot(SynthEngine.Thud(power, seed), 0.7f);
         }
 
         private void PlayShiftBlip()
         {
             if (_oneShotSource == null) return;
-            _oneShotSource.pitch = 1.4f;
-            _oneShotSource.PlayOneShot(BuildThud(0.25f), 0.35f);
-            _oneShotSource.pitch = 1f;
-        }
-
-        // ---- Procedural placeholder clips (labelled; replaced by real SFX) ----
-
-        private AudioClip BuildEngineLoop()
-        {
-            int len = SynthRate; // 1 second loop
-            var clip = AudioClip.Create("PROC_EngineLoop", len, 1, SynthRate, false);
-            float[] data = new float[len];
-            float f0 = 110f;
-            for (int i = 0; i < len; i++)
-            {
-                float t = i / (float)SynthRate;
-                float ph = 2f * Mathf.PI * f0 * t;
-                // Saw-ish stack + sub octave + rasp harmonics.
-                float s = Mathf.Sin(ph) * 0.5f
-                        + Mathf.Sin(ph * 2f) * 0.25f * (0.4f + _rasp)
-                        + Mathf.Sin(ph * 0.5f) * 0.35f
-                        + Mathf.Sin(ph * 3.02f) * 0.12f * _rasp
-                        + Mathf.Sin(ph * 8f + 1.3f) * 0.05f * _turbo;
-                data[i] = Mathf.Clamp(s * 0.6f, -1f, 1f);
-            }
-            clip.SetData(data, 0);
-            return clip;
-        }
-
-        private AudioClip BuildNoiseLoop()
-        {
-            int len = SynthRate / 2;
-            var clip = AudioClip.Create("PROC_SkidLoop", len, 1, SynthRate, false);
-            float[] data = new float[len];
-            var rng = new System.Random(1234);
-            float last = 0f;
-            for (int i = 0; i < len; i++)
-            {
-                float white = (float)rng.NextDouble() * 2f - 1f;
-                last = last * 0.86f + white * 0.14f; // band-ish
-                data[i] = last * 2.2f;
-            }
-            clip.SetData(data, 0);
-            return clip;
-        }
-
-        private AudioClip BuildThud(float power)
-        {
-            int len = SynthRate / 6;
-            var clip = AudioClip.Create("PROC_Thud", len, 1, SynthRate, false);
-            float[] data = new float[len];
-            var rng = new System.Random((int)(Time.time * 1000f) + 7);
-            for (int i = 0; i < len; i++)
-            {
-                float k = i / (float)len;
-                float env = (1f - k) * (1f - k);
-                float s = Mathf.Sin(2f * Mathf.PI * (90f - 50f * k) * i / SynthRate) * 0.8f
-                        + ((float)rng.NextDouble() * 2f - 1f) * 0.3f * (1f - k);
-                data[i] = s * env * (0.4f + power);
-            }
-            clip.SetData(data, 0);
-            return clip;
+            _oneShotSource.PlayOneShot(SynthEngine.ShiftBlip(), 0.35f);
         }
     }
 }

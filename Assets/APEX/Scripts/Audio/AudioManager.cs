@@ -6,17 +6,19 @@ using Apex.Core;
 namespace Apex.Audio
 {
     /// <summary>
-    /// Central audio: pooled SFX voices, music playlist, UI clicks, ambience.
-    /// Volumes persist via SaveSystem. Clips start as clearly-labelled
-    /// procedural placeholders until original/licensed audio lands (manifested).
+    /// Central audio: pooled SFX voices, crossfading music, UI/event stings.
+    /// Volumes persist via SaveSystem. All clips are original SynthEngine
+    /// synthesis unless a licensed clip is assigned in the Inspector (#18):
+    /// inspector clips always win, synth is the musical fallback (never
+    /// silence — empty playlists used to no-op the music entirely).
     /// </summary>
     public class AudioManager : PersistentSingleton<AudioManager>
     {
-        [Header("Music (licensed/original clips land here)")]
+        [Header("Music (licensed/original clips override the synth loops)")]
         [SerializeField] private List<AudioClip> _menuMusic = new List<AudioClip>();
         [SerializeField] private List<AudioClip> _raceMusic = new List<AudioClip>();
 
-        [Header("SFX")]
+        [Header("SFX (clips override; empty = synth)")]
         [SerializeField] private AudioClip _uiClick;
         [SerializeField] private AudioClip _countdownBeep;
         [SerializeField] private AudioClip _goBeep;
@@ -28,13 +30,20 @@ namespace Apex.Audio
         private AudioSource _musicB;
         private bool _usingA = true;
         private readonly List<AudioSource> _pool = new List<AudioSource>(16);
+        private readonly List<AudioClip> _synthMenu = new List<AudioClip>(1);
+        private readonly List<AudioClip> _synthRace = new List<AudioClip>(1);
         private float _master = 0.9f, _music = 0.7f, _sfx = 0.9f;
+
+        /// <summary>Most recent clip handed to a voice (tests + debugging).</summary>
+        public AudioClip LastPlayedClip { get; private set; }
 
         protected override void OnSingletonAwake()
         {
             _musicA = CreateVoice("MusicA", false);
             _musicB = CreateVoice("MusicB", false);
             for (int i = 0; i < _sfxVoices; i++) _pool.Add(CreateVoice($"SFX_{i}", false));
+            _synthMenu.Add(SynthEngine.MenuMusic());
+            _synthRace.Add(SynthEngine.RaceMusic());
             ApplySettings();
         }
 
@@ -42,12 +51,16 @@ namespace Apex.Audio
         {
             EventBus.Subscribe<CountdownTickEvent>(OnCountdown);
             EventBus.Subscribe<RaceFinishedEvent>(OnFinished);
+            EventBus.Subscribe<EliminationEvent>(OnElimination);
+            EventBus.Subscribe<LapEvent>(OnLap);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<CountdownTickEvent>(OnCountdown);
             EventBus.Unsubscribe<RaceFinishedEvent>(OnFinished);
+            EventBus.Unsubscribe<EliminationEvent>(OnElimination);
+            EventBus.Unsubscribe<LapEvent>(OnLap);
         }
 
         private AudioSource CreateVoice(string name, bool spatial)
@@ -70,13 +83,15 @@ namespace Apex.Audio
             if (_musicB != null) _musicB.volume = _master * _music;
         }
 
-        public void PlayMenuMusic() => Crossfade(_menuMusic);
-        public void PlayRaceMusic() => Crossfade(_raceMusic);
+        public void PlayMenuMusic() => Crossfade(_menuMusic.Count > 0 ? _menuMusic : _synthMenu);
+        public void PlayRaceMusic() => Crossfade(_raceMusic.Count > 0 ? _raceMusic : _synthRace);
         public void StopMusic()
         {
             _musicA.Stop();
             _musicB.Stop();
         }
+
+        public bool IsMusicPlaying => _musicA.isPlaying || _musicB.isPlaying;
 
         private void Crossfade(List<AudioClip> playlist)
         {
@@ -85,6 +100,7 @@ namespace Apex.Audio
             var from = _usingA ? _musicA : _musicB;
             var to = _usingA ? _musicB : _musicA;
             _usingA = !_usingA;
+            LastPlayedClip = clip;
             StartCoroutine(FadeRoutine(from, to, clip));
         }
 
@@ -105,67 +121,46 @@ namespace Apex.Audio
             from.Stop();
         }
 
-        public void PlaySfx(AudioClip clip, float volume = 1f, float pitch = 1f)
+        /// <summary>Plays on a free voice (or steals voice 0). Returns the voice.</summary>
+        public AudioSource PlaySfx(AudioClip clip, float volume = 1f, float pitch = 1f)
         {
-            if (clip == null) return;
+            if (clip == null) return null;
             var voice = _pool.Find(v => !v.isPlaying) ?? _pool[0];
             voice.clip = clip;
             voice.volume = _master * _sfx * volume;
             voice.pitch = pitch;
             voice.Play();
+            LastPlayedClip = clip;
+            return voice;
         }
 
-        public void UiClick()
+        public AudioSource UiClick()
         {
-            if (_uiClick != null) PlaySfx(_uiClick, 0.6f);
-            else PlaySfx(ProceduralClick(), 0.4f);
+            return PlaySfx(_uiClick != null ? _uiClick : SynthEngine.Click(), 0.6f);
         }
+
+        public void PlayChime() => PlaySfx(SynthEngine.Chime(), 0.7f);
 
         private void OnCountdown(CountdownTickEvent e)
         {
-            if (e.IsGo) PlaySfx(_goBeep != null ? _goBeep : ProceduralBeep(880f), 0.8f);
-            else PlaySfx(_countdownBeep != null ? _countdownBeep : ProceduralBeep(440f), 0.8f);
+            if (e.IsGo) PlaySfx(_goBeep != null ? _goBeep : SynthEngine.Beep(880f, 0.4f), 0.8f);
+            else PlaySfx(_countdownBeep != null ? _countdownBeep : SynthEngine.Beep(440f, 0.25f), 0.8f);
         }
 
         private void OnFinished(RaceFinishedEvent e)
         {
-            if (e.PlayerWon) PlaySfx(_winSting != null ? _winSting : ProceduralBeep(660f), 0.9f);
-            else PlaySfx(_loseSting != null ? _loseSting : ProceduralBeep(220f), 0.9f);
+            if (e.PlayerWon) PlaySfx(_winSting != null ? _winSting : SynthEngine.WinSting(), 0.9f);
+            else PlaySfx(_loseSting != null ? _loseSting : SynthEngine.LoseSting(), 0.9f);
         }
 
-        // ---- Procedural placeholders (labelled PROC_) ----
-
-        private AudioClip _clickCache;
-        private AudioClip ProceduralClick()
+        private void OnElimination(EliminationEvent e)
         {
-            if (_clickCache != null) return _clickCache;
-            int rate = 22050, len = rate / 20;
-            _clickCache = AudioClip.Create("PROC_UiClick", len, 1, rate, false);
-            float[] d = new float[len];
-            for (int i = 0; i < len; i++)
-            {
-                float k = i / (float)len;
-                d[i] = Mathf.Sin(2f * Mathf.PI * 1200f * i / rate) * (1f - k) * 0.5f;
-            }
-            _clickCache.SetData(d, 0);
-            return _clickCache;
+            PlaySfx(SynthEngine.DropSting(), e.RacerIndex == 0 ? 1f : 0.6f);
         }
 
-        private readonly Dictionary<float, AudioClip> _beeps = new Dictionary<float, AudioClip>();
-        private AudioClip ProceduralBeep(float hz)
+        private void OnLap(LapEvent e)
         {
-            if (_beeps.TryGetValue(hz, out var c)) return c;
-            int rate = 22050, len = rate / 3;
-            c = AudioClip.Create($"PROC_Beep{hz}", len, 1, rate, false);
-            float[] d = new float[len];
-            for (int i = 0; i < len; i++)
-            {
-                float k = i / (float)len;
-                d[i] = Mathf.Sin(2f * Mathf.PI * hz * i / rate) * Mathf.Sin(k * Mathf.PI) * 0.6f;
-            }
-            c.SetData(d, 0);
-            _beeps[hz] = c;
-            return c;
+            if (e.RacerIndex == 0) PlayChime();
         }
     }
 }
