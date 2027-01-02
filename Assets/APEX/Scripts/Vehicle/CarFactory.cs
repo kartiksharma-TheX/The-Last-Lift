@@ -55,6 +55,7 @@ namespace Apex.Vehicle
             car.Configure(data, isPlayer ? 0 : -1);
             var fx = root.AddComponent<VehicleEffects>();
             fx.Bind(new[] { built.BrakeLight }, built.Underglow);
+            fx.BindFx(width, height, length, data.Class == VehicleClass.Electric);
             root.AddComponent<VehicleAudioBridge>();
 
             return root;

@@ -61,6 +61,65 @@ namespace Apex.Camera
             SaveSystem.Save();
         }
 
+        // ---- Cinematic (#21) ----
+        private bool _cineActive;
+        private float _cineDuration;
+        private float _cineTimer;
+        private float _cineRadius;
+        private int _cineTurns;
+        private bool _cineWin;
+
+        /// <summary>True while an orbit shot is playing (tests).</summary>
+        public bool CineActive => _cineActive;
+
+        /// <summary>Intro orbit during countdown / win celebration orbit.</summary>
+        public void PlayIntroCine(float duration = 3.2f, float radius = 9f)
+        {
+            _cineActive = true;
+            _cineWin = false;
+            _cineDuration = Mathf.Max(duration, 0.5f);
+            _cineTimer = 0f;
+            _cineRadius = radius;
+            _cineTurns = 1;
+        }
+
+        public void PlayWinCine(float duration = 4f, float radius = 11f)
+        {
+            _cineActive = true;
+            _cineWin = true;
+            _cineDuration = Mathf.Max(duration, 0.5f);
+            _cineTimer = 0f;
+            _cineRadius = radius;
+            _cineTurns = 1;
+        }
+
+        public void StopCine() => _cineActive = false;
+
+        private bool UpdateCine(Transform t)
+        {
+            if (!_cineActive) return false;
+            if (_target == null || _cam == null) { _cineActive = false; return false; }
+            _cineTimer += Time.deltaTime;
+            float k = Mathf.Clamp01(_cineTimer / _cineDuration);
+            float ang = k * _cineTurns * Mathf.PI * 2f + Mathf.PI;
+            Vector3 center = t.position + Vector3.up * 1.4f;
+            // Push-in: radius shrinks on intro, rises+pulls on win.
+            float r = _cineWin
+                ? Mathf.Lerp(_cineRadius * 0.7f, _cineRadius, k)
+                : Mathf.Lerp(_cineRadius, _cineRadius * 0.6f, k);
+            float h = _cineWin ? Mathf.Lerp(1f, 4f, k) : Mathf.Lerp(3.5f, 2f, k);
+            Vector3 want = center + new Vector3(Mathf.Cos(ang) * r, h, Mathf.Sin(ang) * r);
+            _cam.transform.position = want;
+            _cam.transform.LookAt(center);
+            _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, _baseFov, Time.deltaTime * 3f);
+            if (k >= 1f)
+            {
+                _cineActive = false;
+                if (!_cineWin) SnapBehind();
+            }
+            return true;
+        }
+
         private void OnNitro(NitroEvent e)
         {
             if (_target != null && e.RacerIndex == _target.RacerIndex)
@@ -73,6 +132,7 @@ namespace Apex.Camera
         {
             if (_target == null || _cam == null) return;
             Transform t = _target.transform;
+            if (UpdateCine(t)) return;
             var data = _target.Data;
 
             Vector3 anchorLocal;

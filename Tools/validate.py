@@ -249,6 +249,8 @@ def main():
         "Assets/APEX/Scripts/Racing/WeatherController.cs",
         "Assets/Tests/EditMode/TrackBuilderTests.cs",
         "Assets/Tests/EditMode/WeatherTests.cs",
+        "Assets/APEX/Scripts/Vehicle/FxFactory.cs",
+        "Assets/Tests/EditMode/PresentationTests.cs",
         "Assets/APEX/Scripts/Apex.asmdef",
         "Assets/APEX/Scripts/Editor/Apex.Editor.asmdef",
         "Assets/APEX/Scripts/Editor/TokyoTrackBuilder.cs",
@@ -270,6 +272,26 @@ def main():
         check("systems:world-expansion", ok, "8 layouts + 8 specs + scene loop")
     except Exception as ex:
         check("systems:world-expansion", False, str(ex))
+
+    # 5b-iii. Presentation II (#21): FX pools + cine + fades + minimap hooks.
+    try:
+        fx = rd("Assets/APEX/Scripts/Vehicle/FxFactory.cs")
+        vfx = rd("Assets/APEX/Scripts/Vehicle/VehicleEffects.cs")
+        cam = rd("Assets/APEX/Scripts/Camera/RaceCamera.cs")
+        racemgr = rd("Assets/APEX/Scripts/Racing/RaceManager.cs")
+        ui = rd("Assets/APEX/Scripts/UI/UIManager.cs")
+        mmap = rd("Assets/APEX/Scripts/UI/MinimapView.cs")
+        ok = all(k in fx for k in ["SkidPuff", "Sparks", "Confetti", "SkidMark"])
+        ok = ok and "RegisterOnce" in fx and "RegisterOnce" in vfx
+        ok = ok and "BindFx" in vfx and "PlayFinish" in vfx
+        ok = ok and "PlayIntroCine" in cam and "PlayWinCine" in cam
+        ok = ok and "PlayIntroCine" in racemgr and "PlayWinCine" in racemgr
+        ok = ok and "TotalDuration" in rd("Assets/APEX/Scripts/Racing/CountdownController.cs")
+        ok = ok and "FadeIn" in ui
+        ok = ok and "PointCount" in mmap and "BindPath" in mmap
+        check("systems:presentation", ok, "fx pools + cine hooks + fades + minimap")
+    except Exception as ex:
+        check("systems:presentation", False, str(ex))
 
     # 5b. Procedural audio bank (#18): every consumer-facing clip exists,
     # the synth renders 22.05kHz mono, event stings subscribe, and the engine

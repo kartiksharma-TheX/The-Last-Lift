@@ -23,7 +23,27 @@ namespace Apex.Vehicle
         private Material[] _brakeMats;
         private float _smokeRate;
         private float _skidTimer;
+        private float _markTimer;
         private bool _nitroOn;
+
+        /// <summary>One-shots spawned (tests + debugging).</summary>
+        public int SkidPuffsSpawned { get; private set; }
+
+        public int SkidmarksLaid { get; private set; }
+        public int SparkBursts { get; private set; }
+
+        /// <summary>Flame systems currently playing (tests).</summary>
+        public int FlamesPlaying
+        {
+            get
+            {
+                int n = 0;
+                if (_nitroFlames != null)
+                    foreach (var p in _nitroFlames)
+                        if (p != null && p.isPlaying) n++;
+                return n;
+            }
+        }
 
         private void Awake()
         {
@@ -44,6 +64,7 @@ namespace Apex.Vehicle
         {
             _brakeLights = brakeLights;
             _underglow = underglow;
+            FxFactory.RegisterOnce();
             if (_brakeLights != null && _brakeLights.Length > 0)
             {
                 _brakeMats = new Material[_brakeLights.Length];
@@ -72,6 +93,38 @@ namespace Apex.Vehicle
                 PoolManager.Instance.Spawn(_sparkPoolKey, transform.position, Quaternion.identity);
         }
 
+        /// <summary>
+        /// Bind code-built per-car systems after Bind (#21). Flame color
+        /// follows fuel: Electric gets cyan flames, combustion gets orange.
+        /// </summary>
+        public void BindFx(float width, float height, float length, bool electric)
+        {
+            _nitroFlames = FxFactory.BuildNitroFlames(transform,
+                width * 0.28f, height * 0.35f, -length * 0.52f, electric);
+            var wp = new[]
+            {
+                new Vector3(-width * 0.42f, 0f, length * 0.34f),
+                new Vector3(width * 0.42f, 0f, length * 0.34f),
+                new Vector3(-width * 0.42f, 0f, -length * 0.34f),
+                new Vector3(width * 0.42f, 0f, -length * 0.34f),
+            };
+            _tyreSmoke = FxFactory.BuildTyreSmoke(transform, wp);
+            _skidAnchors = FxFactory.BuildSkidAnchors(transform, wp);
+            SetFlames(false);
+        }
+
+        /// <summary>Winner celebration: confetti above the car.</summary>
+        public void PlayFinish(bool isPlayerWinner)
+        {
+            if (!isPlayerWinner || !Application.isPlaying) return;
+            FxFactory.RegisterOnce();
+            var pm = PoolManager.Instance;
+            if (pm == null) return;
+            var go = pm.Spawn(FxFactory.ConfettiKey,
+                transform.position + Vector3.up * 3f, Quaternion.identity);
+            if (go != null) pm.Despawn(FxFactory.ConfettiKey, go, 2.5f);
+        }
+
         private void Update()
         {
             if (_car == null) return;
@@ -89,8 +142,8 @@ namespace Apex.Vehicle
             bool smoking = _car.IsDrifting && _car.SpeedKmh > 60f;
             SetSmoke(smoking);
 
-            // Skid puffs via pool at intervals.
-            if (smoking && PoolManager.Instance != null)
+            // Skid puffs + skidmarks via pools at intervals.
+            if (smoking && PoolManager.Instance != null && Application.isPlaying)
             {
                 _skidTimer -= Time.deltaTime;
                 if (_skidTimer <= 0f)
@@ -100,7 +153,27 @@ namespace Apex.Vehicle
                     {
                         if (a == null) continue;
                         var puff = PoolManager.Instance.Spawn(_skidPoolKey, a.position, Quaternion.identity);
-                        if (puff != null) PoolManager.Instance.Despawn(_skidPoolKey, puff, 0.8f);
+                        if (puff != null)
+                        {
+                            PoolManager.Instance.Despawn(_skidPoolKey, puff, 0.8f);
+                            SkidPuffsSpawned++;
+                        }
+                    }
+                }
+                _markTimer -= Time.deltaTime;
+                if (_markTimer <= 0f)
+                {
+                    _markTimer = 0.12f;
+                    foreach (var a in _skidAnchors)
+                    {
+                        if (a == null) continue;
+                        var mark = PoolManager.Instance.Spawn(FxFactory.SkidMarkKey,
+                            new Vector3(a.position.x, 0.06f, a.position.z), transform.rotation);
+                        if (mark != null)
+                        {
+                            PoolManager.Instance.Despawn(FxFactory.SkidMarkKey, mark, 12f);
+                            SkidmarksLaid++;
+                        }
                     }
                 }
             }
@@ -139,10 +212,15 @@ namespace Apex.Vehicle
 
         public void OnCollisionImpact(float impact, Vector3 point)
         {
+            if (!Application.isPlaying) return;
             if (PoolManager.Instance != null && impact > 6f)
             {
                 var s = PoolManager.Instance.Spawn(_sparkPoolKey, point, Quaternion.identity);
-                if (s != null) PoolManager.Instance.Despawn(_sparkPoolKey, s, 0.6f);
+                if (s != null)
+                {
+                    PoolManager.Instance.Despawn(_sparkPoolKey, s, 0.6f);
+                    SparkBursts++;
+                }
             }
         }
     }

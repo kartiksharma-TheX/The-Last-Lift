@@ -26,6 +26,11 @@ namespace Apex.UI
         private readonly Stack<string> _history = new Stack<string>();
         private string _current;
 
+        [Header("Transitions (#21)")]
+        [SerializeField] private float _fadeDuration = 0.25f;
+        private readonly Dictionary<string, UnityEngine.UI.Graphic[]> _graphicsCache =
+            new Dictionary<string, UnityEngine.UI.Graphic[]>();
+
         public string Current => _current;
         public event System.Action<string> ToastRequested;
 
@@ -67,6 +72,7 @@ namespace Apex.UI
             }
             entry.Root.SetActive(true);
             if (_modalBlocker != null && entry.IsModal) _modalBlocker.SetActive(true);
+            FadeIn(id);
             EventBus.Publish(new ScreenEvent { ScreenId = id, Shown = true });
         }
 
@@ -93,6 +99,60 @@ namespace Apex.UI
         }
 
         public void Toast(string message) => ToastRequested?.Invoke(message);
+
+        /// <summary>
+        /// Fade-in transition: snapshot each graphic's alpha, start at 0,
+        /// tween back. Missing CanvasGroups tolerated; modal or not, same path.
+        /// </summary>
+        public void FadeIn(string id)
+        {
+            if (!_byId.TryGetValue(id, out var entry) || entry.Root == null) return;
+            if (!Application.isPlaying || _fadeDuration <= 0f) return;
+            if (!_graphicsCache.TryGetValue(id, out var graphics))
+            {
+                graphics = entry.Root.GetComponentsInChildren<UnityEngine.UI.Graphic>(true);
+                _graphicsCache[id] = graphics;
+            }
+            StopAllCoroutines();
+            StartCoroutine(FadeRoutine(graphics));
+        }
+
+        private System.Collections.IEnumerator FadeRoutine(UnityEngine.UI.Graphic[] graphics)
+        {
+            var targets = new float[graphics.Length];
+            for (int i = 0; i < graphics.Length; i++)
+            {
+                var g = graphics[i];
+                if (g == null) continue;
+                targets[i] = g.color.a;
+                var c = g.color;
+                c.a = 0f;
+                g.color = c;
+            }
+            float t = 0f;
+            while (t < _fadeDuration)
+            {
+                t += Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(t / _fadeDuration);
+                for (int i = 0; i < graphics.Length; i++)
+                {
+                    var g = graphics[i];
+                    if (g == null) continue;
+                    var c = g.color;
+                    c.a = targets[i] * k;
+                    g.color = c;
+                }
+                yield return null;
+            }
+            for (int i = 0; i < graphics.Length; i++)
+            {
+                var g = graphics[i];
+                if (g == null) continue;
+                var c = g.color;
+                c.a = targets[i];
+                g.color = c;
+            }
+        }
 
         public bool IsShown(string id)
             => _byId.TryGetValue(id, out var e) && e.Root.activeSelf;

@@ -15,6 +15,9 @@ namespace Apex.Racing
 
         private bool _running;
 
+        /// <summary>Total 3-2-1 span (intro cinematic match, #21).</summary>
+        public float TotalDuration => 3f * _stepInterval + _goHold;
+
         public void Begin(System.Action onGo)
         {
             if (_running) return;

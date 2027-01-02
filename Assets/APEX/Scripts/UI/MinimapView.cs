@@ -28,6 +28,16 @@ namespace Apex.UI
             if (_path == null) _path = FindObjectOfType<TrackPath>();
         }
 
+        /// <summary>Cached path points (tests).</summary>
+        public int PointCount => _pts.Count;
+
+        /// <summary>Test/editor injection without a live scene path.</summary>
+        public void BindPath(TrackPath path)
+        {
+            _path = path;
+            Rebuild();
+        }
+
         public void Rebuild()
         {
             _pts.Clear();

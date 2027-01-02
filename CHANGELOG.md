@@ -4,6 +4,11 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
 
 ## [Unreleased]
 
+- 2027-01-02 — Phase 8 (#21) — Presentation II: code-built VFX (pooled
+  skid puffs, sparks, confetti, ground skidmarks; per-car nitro flames
+  incl. cyan EV + tyre smoke), drift smoke/marks, crash sparks, win
+  confetti, intro countdown camera orbit + win celebration orbit, UI
+  screen fade transitions, minimap test hooks, PresentationTests (10).
 - 2027-01-02 — Phase 7 (#20) — World expansion: 7 more tracks (verified
   layouts, themed art specs, prop scatter, ground ribbons, water), 10
   weather presets (fog/light/particles/ambience/road-grip), 8 baked

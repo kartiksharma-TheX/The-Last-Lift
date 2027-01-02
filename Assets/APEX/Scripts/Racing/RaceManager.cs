@@ -93,6 +93,9 @@ namespace Apex.Racing
             EventBus.Publish(new RaceStateEvent { State = State });
 
             _tracker.StartTracking(null);
+            // Intro cinematic sweeps the grid during countdown (#21).
+            Apex.Camera.RaceCamera.Instance?.PlayIntroCine(
+                _countdown != null ? _countdown.TotalDuration : 3.2f);
             _countdown.Begin(OnGo);
         }
 
@@ -281,6 +284,13 @@ namespace Apex.Racing
                 Times = times,
                 PlayerWon = won
             });
+
+            // Win celebration: camera orbit + confetti (#21).
+            if (won && _racers.Count > 0 && _racers[0] != null)
+            {
+                Apex.Camera.RaceCamera.Instance?.PlayWinCine();
+                _racers[0].GetComponent<Apex.Vehicle.VehicleEffects>()?.PlayFinish(true);
+            }
 
             // Rewards via progression (deterministic, audited tables).
             var prog = Apex.Progression.ProgressionManager.Instance;
