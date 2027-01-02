@@ -40,6 +40,11 @@
 | 2027-01-02 | Procedural audio (#18) | PASS | race fully audible (music, engines incl. EV, skid, event stings); licensed-clip override slots; garage menu-music entry |
 | 2027-01-02 | Unity EditMode | PASS — +4 new free-asset tests | CI run 35 (`53294775720`): 22 CC0 SFX + 2 OFL fonts load, license texts ship, Chakra Petch UI default (regular + bold) |
 | 2027-01-02 | Unity PlayMode | PASS — audio real-clip flip | CI run 35 (`53294775720`): countdown/win/lose/lap/reward/horn/pause/ignition/crowd play licensed samples, synth fallback intact, drift whoosh; release `build-35` complete (APK 33MB + Win.zip 34MB) |
+| 2027-01-02 | Unity import gate | FAIL→PASS (CS0234) | runs 36-39 failed at import: `Camera.main` in WeatherController resolved to `Apex.Camera`; fixed via `UnityEngine.Camera` + validator `csharp:camera-qualified`; CI now emits Unity errors as check annotations |
+| 2027-01-02 | Unity EditMode | PASS — +21 new (#20: 6 TrackBuilder + 5 Weather; #21: 10 Presentation) | CI run 41 (`53300902078`): 8 layouts valid, Tokyo byte-identical, 10 weather presets, FX pools + cine states + fades + minimap |
+| 2027-01-02 | Unity PlayMode | PASS — all suites green | CI run 41 (`53300902078`); release `build-41` complete (APK 35MB + Win.zip 37MB) |
+| 2027-01-02 | World expansion (#20) | PASS | 8 playable tracks, 10 weather presets, career ch2/ch3, 8 baked scenes; distinct themes, tri budgets |
+| 2027-01-02 | Presentation II (#21) | PASS | pooled VFX (smoke/sparks/confetti/skidmarks), nitro flames, intro/win camera orbits, UI fades, minimap |
 | 2027-01-02 | Free assets (#19) | PASS | Inspector → Resources → synth resolution; 1GB APK budget gate added to verify-android |
 | — | Device manual | NOT RUN | no devices attached |
 
