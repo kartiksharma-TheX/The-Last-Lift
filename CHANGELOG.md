@@ -16,7 +16,9 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   phantom checkpoints (grid seeded past gate 1, forward-crossing only),
   eliminated racers now drop to back with testable FindLastActive, added
   TrackerTests (8) + AIRangeTests (5) + live-fire 6-car GridRaceTests +
-  exact mode-contract tables in RulesTests.
+  exact mode-contract tables in RulesTests. Run-24 follow-up (#17): fixed
+  CS0136/CS0104 in new tests, hardened test gate (zero-test XML +
+  compile-error detection) so broken tests can never report green.
 - 2027-01-01 — Phase 3 (#7) — Tokyo Neon District art pass: procedural
   road ribbon, markings, barrier walls with cyan/magenta neon crowns,
   start gantry + banner, checkpoint gates, drive-through tunnel, street

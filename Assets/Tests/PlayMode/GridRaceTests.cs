@@ -99,12 +99,12 @@ namespace Apex.Tests.PlayMode
                 float lateral = i % 2 == 0 ? -3f : 3f;
                 float d = -(6f + row * 8f);
                 Vector3 c = _path.GetPointAtDistance(d);
-                Vector3 t = _path.GetTangentAtDistance(d);
-                Vector3 s = Vector3.Cross(Vector3.up, t).normalized;
+                Vector3 tan = _path.GetTangentAtDistance(d);
+                Vector3 s = Vector3.Cross(Vector3.up, tan).normalized;
                 var slot = new GameObject($"Slot_{i}").transform;
                 slot.SetParent(gridRoot.transform);
                 slot.position = c + s * lateral + Vector3.up * 0.5f;
-                slot.rotation = Quaternion.LookRotation(t);
+                slot.rotation = Quaternion.LookRotation(tan);
                 slots.Add(slot);
 
                 var carGo = PlaceholderCarFactory.BuildCar(data, i == 0);

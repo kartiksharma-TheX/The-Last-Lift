@@ -184,8 +184,13 @@ jobs:
         run: |
           FAIL=0
           {
-            for f in TestResults/editmode.xml TestResults/playmode.xml; do
+            # Run 24 proved a zero-test XML (compile errors) slips a failures-only
+            # gate: require >=1 test ran AND no CS errors in the Unity log.
+            for pair in "TestResults/editmode.xml:unity-tests-editmode.log" "TestResults/playmode.xml:unity-tests-playmode.log"; do
+              f="${pair%%:*}"; log="${pair##*:}"
               if [ ! -f "$f" ]; then echo "MISSING $f"; FAIL=1; continue; fi
+              if [ -f "$log" ] && grep -qE 'error CS[0-9]+' "$log"; then echo "COMPILE ERRORS in $log"; FAIL=1; fi
+              if ! grep -qE 'testcasecount="[1-9]' "$f"; then echo "ZERO TESTS RAN in $f"; FAIL=1; fi
               if grep -qE 'failures="[1-9]|errors="[1-9]|failed="[1-9]' "$f"; then echo "FAILURES in $f"; FAIL=1; else echo "PASS $f"; fi
             done
           } | tee test-summary.txt

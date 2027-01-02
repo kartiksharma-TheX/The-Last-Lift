@@ -260,6 +260,11 @@ def main():
         check("ci:tests-blocking",
               ci_code.count("continue-on-error: true") == 2,
               f"{ci_code.count('continue-on-error: true')} (expect 2, docker steps only)")
+        # Run 24: compile errors produced a zero-test XML that a failures-only
+        # gate passed. The gate must require >=1 test ran + no CS errors.
+        check("ci:test-gate-detects-compile-errors",
+              'testcasecount="[1-9]' in ci_code and "error CS[0-9]+" in ci_code,
+              "zero-test and CS-error gate present")
         for script in ["Tools/unity_entrypoint.sh", "Tools/ci_probe_image.sh"]:
             fp = os.path.join(ROOT, script)
             check(f"ci:script-{os.path.basename(script)}",

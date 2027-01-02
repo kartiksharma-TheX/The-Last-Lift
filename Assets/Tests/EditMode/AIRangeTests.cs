@@ -103,7 +103,7 @@ namespace Apex.Tests.EditMode
             }
             finally
             {
-                Object.DestroyImmediate(rival);
+                UnityEngine.Object.DestroyImmediate(rival);
             }
         }
     }
