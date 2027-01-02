@@ -26,6 +26,7 @@ namespace Apex.Camera
         private float _fovVel;
         private float _shakeSeed;
         private bool _nitroOn;
+        private float _trauma;
 
         public CameraMode Mode => _mode;
 
