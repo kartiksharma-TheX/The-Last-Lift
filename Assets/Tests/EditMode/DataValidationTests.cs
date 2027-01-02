@@ -23,11 +23,11 @@ namespace Apex.Tests.EditMode
             public float topSpeedKmh, zeroToHundred;
         }
 
-        [Test] public void Roster_Has_8_Unique_Sane_Cars()
+        [Test] public void Roster_Has_12_Unique_Sane_Cars()
         {
             var roster = JsonUtility.FromJson<RosterFile>(
                 File.ReadAllText(DataPath("Cars/roster.json")));
-            Assert.AreEqual(8, roster.vehicles.Length, "launch roster must be 8 cars");
+            Assert.AreEqual(12, roster.vehicles.Length, "roster must be 12 cars");
             var ids = new HashSet<string>();
             bool hasStarter = false;
             foreach (var c in roster.vehicles)
@@ -90,11 +90,11 @@ namespace Apex.Tests.EditMode
             public string status;
         }
 
-        [Test] public void World_Has_8_Tracks_With_Playable_First()
+        [Test] public void World_Has_12_Tracks_With_Playable_First()
         {
             var file = JsonUtility.FromJson<TrackFile>(
                 File.ReadAllText(DataPath("Tracks/tracks.json")));
-            Assert.AreEqual(8, file.tracks.Length);
+            Assert.AreEqual(12, file.tracks.Length);
             int playable = 0;
             foreach (var t in file.tracks)
             {

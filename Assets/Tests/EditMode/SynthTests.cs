@@ -87,6 +87,10 @@ namespace Apex.Tests.EditMode
             AssertValidClip(SynthEngine.DropSting(), "drop");
             AssertValidClip(SynthEngine.MenuMusic(), "menu");
             AssertValidClip(SynthEngine.RaceMusic(), "race");
+            AssertValidClip(SynthEngine.RaceMusic2(), "race2");
+            AssertValidClip(SynthEngine.BossMusic(), "boss");
+            AssertValidClip(SynthEngine.VictoryMusic(), "victory");
+            AssertValidClip(SynthEngine.GarageMusic(), "garage");
         }
 
         [Test]
@@ -96,7 +100,8 @@ namespace Apex.Tests.EditMode
             {
                 SynthEngine.EngineLoop(0.7f, 0.7f, false), SynthEngine.SkidLoop(),
                 SynthEngine.WindLoop(), SynthEngine.NitroLoop(), SynthEngine.WinSting(),
-                SynthEngine.MenuMusic(), SynthEngine.RaceMusic(),
+                SynthEngine.MenuMusic(), SynthEngine.RaceMusic(), SynthEngine.RaceMusic2(),
+                SynthEngine.BossMusic(), SynthEngine.VictoryMusic(), SynthEngine.GarageMusic(),
             };
             foreach (var clip in clips)
             {
@@ -115,7 +120,8 @@ namespace Apex.Tests.EditMode
                 SynthEngine.EngineLoop(0.5f, 0.5f, false),
                 SynthEngine.EngineLoop(0.1f, 0f, true),
                 SynthEngine.SkidLoop(), SynthEngine.WindLoop(), SynthEngine.NitroLoop(),
-                SynthEngine.MenuMusic(), SynthEngine.RaceMusic(),
+                SynthEngine.MenuMusic(), SynthEngine.RaceMusic(), SynthEngine.RaceMusic2(),
+                SynthEngine.BossMusic(), SynthEngine.VictoryMusic(), SynthEngine.GarageMusic(),
             };
             foreach (var clip in loops)
             {

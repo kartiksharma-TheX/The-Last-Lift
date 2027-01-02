@@ -57,7 +57,12 @@ namespace Apex.Editor
                 Vector3 b = center[i] + s0 * w + Up(-3f);
                 Vector3 c = center[i + 1] + s1 * w + Up(-3f);
                 Vector3 d = center[i + 1] - s1 * w + Up(-3f);
-                g.AddQuad(a, b, c, d, Vector3.up);
+                // World-planar UVs: 12m ground tiles, no per-quad stretching.
+                g.AddQuad(a, b, c, d, Vector3.up, new[]
+                {
+                    new Vector2(a.x / 12f, a.z / 12f), new Vector2(b.x / 12f, b.z / 12f),
+                    new Vector2(c.x / 12f, c.z / 12f), new Vector2(d.x / 12f, d.z / 12f),
+                });
             }
             var go = Emit(root, "GroundRibbon", g, mats.Ground, true);
             go.AddComponent<SurfaceTag>().Surface = spec.GroundSurface;

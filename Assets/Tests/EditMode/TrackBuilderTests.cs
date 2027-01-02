@@ -10,7 +10,7 @@ using Apex.Racing;
 namespace Apex.Tests.EditMode
 {
     /// <summary>
-    /// World-expansion tests (#20): all 8 canonical layouts build valid art,
+    /// World-expansion tests (#20, #27): all 12 canonical layouts build valid art,
     /// layouts match tracks.json, themes are distinct (no reskins), builds
     /// are deterministic, sprints get finish checkers + ground ribbons.
     /// </summary>
@@ -103,7 +103,7 @@ namespace Apex.Tests.EditMode
             Assert.IsTrue(json.Contains("\"status\": \"playable_first\""), "MAP01 first");
             int playable = 0, idx = 0;
             while ((idx = json.IndexOf("\"status\": \"playable\"", idx + 1)) >= 0) playable++;
-            Assert.AreEqual(7, playable, "7 more playable");
+            Assert.AreEqual(11, playable, "11 more playable");
         }
 
         [Test]
@@ -121,11 +121,11 @@ namespace Apex.Tests.EditMode
                 weathers.Add(spec.DefaultWeather);
                 if (spec.Tunnel) tunnels++;
             }
-            Assert.AreEqual(8, banners.Count, "8 banners");
-            Assert.GreaterOrEqual(asphalt.Count, 6, "asphalt palettes differ");
+            Assert.AreEqual(12, banners.Count, "12 banners");
+            Assert.GreaterOrEqual(asphalt.Count, 8, "asphalt palettes differ");
             Assert.GreaterOrEqual(weathers.Count, 5, "default weathers differ");
             Assert.Greater(tunnels, 0, "some tunnels");
-            Assert.Less(tunnels, 8, "not all tunnels");
+            Assert.Less(tunnels, 12, "not all tunnels");
         }
 
         [Test]
@@ -152,7 +152,7 @@ namespace Apex.Tests.EditMode
         [Test]
         public void Sprints_Get_Ribbons_Water_And_Finish_Checkers()
         {
-            foreach (string id in new[] { "MAP03", "MAP06" })
+            foreach (string id in new[] { "MAP03", "MAP06", "MAP12" })
             {
                 var layout = TrackLayouts.For(id);
                 Assert.IsFalse(layout.IsLoop, id + " sprint");
@@ -172,7 +172,7 @@ namespace Apex.Tests.EditMode
                 var path = BuildPath(layout);
                 TokyoTrackBuilder.Build(path, TrackArtSpec.For(id));
                 var root = TakeRoot(id);
-                bool wantWater = id == "MAP04" || id == "MAP06";
+                bool wantWater = id == "MAP04" || id == "MAP06" || id == "MAP10" || id == "MAP12";
                 Assert.AreEqual(wantWater, root.transform.Find("Water") != null, id + " water");
             }
         }

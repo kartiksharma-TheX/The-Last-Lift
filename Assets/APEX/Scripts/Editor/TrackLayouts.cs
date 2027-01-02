@@ -137,6 +137,62 @@ namespace Apex.Editor
                     new Vector3(-144f, 0f, -456f), new Vector3(-72f, 0f, -540f),
                 },
             },
+            ["MAP09"] = new Layout
+            {
+                TrackId = "MAP09", Scene = "Race_NordicAurora", IsLoop = true, HalfWidth = 9f,
+                Points = new[]
+                {
+                    new Vector3(494.4f, 0.0f, 0.0f), new Vector3(437.8f, 0.0f, 210.8f),
+                    new Vector3(271.0f, 0.0f, 339.8f), new Vector3(90.3f, 0.0f, 395.8f),
+                    new Vector3(-88.1f, 0.0f, 386.1f), new Vector3(-233.2f, 0.0f, 292.5f),
+                    new Vector3(-329.0f, 0.0f, 158.4f), new Vector3(-418.1f, 0.0f, 0.0f),
+                    new Vector3(-453.2f, 0.0f, -218.2f), new Vector3(-323.3f, 0.0f, -405.5f),
+                    new Vector3(-94.9f, 0.0f, -415.6f), new Vector3(71.4f, 0.0f, -313.0f),
+                    new Vector3(199.8f, 0.0f, -250.5f), new Vector3(375.0f, 0.0f, -180.6f),
+                },
+            },
+            ["MAP10"] = new Layout
+            {
+                TrackId = "MAP10", Scene = "Race_AmazonRush", IsLoop = true, HalfWidth = 8.5f,
+                Points = new[]
+                {
+                    new Vector3(403.6f, 0.0f, 0.0f), new Vector3(323.7f, 0.0f, 186.9f),
+                    new Vector3(180.4f, 0.0f, 312.4f), new Vector3(0.0f, 0.0f, 311.6f),
+                    new Vector3(-140.1f, 0.0f, 242.7f), new Vector3(-315.3f, 0.0f, 182.0f),
+                    new Vector3(-474.4f, 0.0f, 0.0f), new Vector3(-376.7f, 0.0f, -217.5f),
+                    new Vector3(-145.0f, 0.0f, -251.1f), new Vector3(-0.0f, 0.0f, -250.4f),
+                    new Vector3(175.5f, 0.0f, -304.0f), new Vector3(368.3f, 0.0f, -212.6f),
+                },
+            },
+            ["MAP11"] = new Layout
+            {
+                TrackId = "MAP11", Scene = "Race_NYDawn", IsLoop = true, HalfWidth = 9f,
+                Points = new[]
+                {
+                    new Vector3(522.5f, 0.0f, 0.0f), new Vector3(432.7f, 0.0f, 179.2f),
+                    new Vector3(283.2f, 0.0f, 283.2f), new Vector3(147.2f, 0.0f, 355.3f),
+                    new Vector3(0.0f, 0.0f, 449.1f), new Vector3(-208.6f, 0.0f, 503.6f),
+                    new Vector3(-416.3f, 0.0f, 416.3f), new Vector3(-503.0f, 0.0f, 208.3f),
+                    new Vector3(-457.8f, 0.0f, 0.0f), new Vector3(-374.4f, 0.0f, -155.1f),
+                    new Vector3(-294.8f, 0.0f, -294.8f), new Vector3(-176.1f, 0.0f, -425.2f),
+                    new Vector3(-0.0f, 0.0f, -490.6f), new Vector3(191.8f, 0.0f, -463.1f),
+                    new Vector3(363.3f, 0.0f, -363.3f), new Vector3(490.4f, 0.0f, -203.1f),
+                },
+            },
+            ["MAP12"] = new Layout
+            {
+                TrackId = "MAP12", Scene = "Race_VolcanoIsland", IsLoop = false, HalfWidth = 7.5f,
+                Points = new[]
+                {
+                    new Vector3(0.0f, 0.0f, -0.0f), new Vector3(281.3f, 18.5f, -276.9f),
+                    new Vector3(486.3f, 36.9f, -553.8f), new Vector3(573.6f, 55.4f, -830.8f),
+                    new Vector3(556.1f, 73.8f, -1107.7f), new Vector3(495.1f, 92.3f, -1384.6f),
+                    new Vector3(471.8f, 110.8f, -1661.5f), new Vector3(550.0f, 129.2f, -1938.5f),
+                    new Vector3(746.9f, 147.7f, -2215.4f), new Vector3(1024.8f, 166.2f, -2492.3f),
+                    new Vector3(1309.1f, 184.6f, -2769.2f), new Vector3(1521.9f, 203.1f, -3046.2f),
+                    new Vector3(1618.3f, 221.5f, -3323.1f), new Vector3(1607.2f, 240.0f, -3600.0f),
+                },
+            },
         };
 
         public static Layout For(string trackId)

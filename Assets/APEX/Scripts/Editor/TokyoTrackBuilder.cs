@@ -83,7 +83,7 @@ namespace Apex.Editor
                     center[i + 1] - side[i + 1] * half + Up(RoadLift),
                     center[i + 1] + side[i + 1] * half + Up(RoadLift),
                     Vector3.up,
-                    UvStrip(i, samples, length));
+                    UvStrip(i, samples, length, half));
             tris += Emit(root, "Road", road, mats.Asphalt, true);
             var surf = root.transform.Find("Road").gameObject.AddComponent<SurfaceTag>();
             surf.Surface = SurfaceType.Asphalt;
@@ -328,10 +328,12 @@ namespace Apex.Editor
 
         private static Vector3 Up(float y) => new Vector3(0f, y, 0f);
 
-        private static Vector2[] UvStrip(int i, int samples, float length)
+        private static Vector2[] UvStrip(int i, int samples, float length, float half)
         {
+            // ~8m texture tiles both ways (Repeat wrap) for even texel density.
+            float u1 = half * 2f / 8f;
             float v0 = length * i / samples / 8f, v1 = length * (i + 1) / samples / 8f;
-            return new[] { new Vector2(0f, v0), new Vector2(1f, v0), new Vector2(1f, v1), new Vector2(0f, v1) };
+            return new[] { new Vector2(0f, v0), new Vector2(u1, v0), new Vector2(u1, v1), new Vector2(0f, v1) };
         }
     }
 }

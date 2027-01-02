@@ -1,0 +1,54 @@
+{
+  "_comment": "Career Chapter 4: Extreme Frontier. Source for RaceConfig SO creation.",
+  "chapter": 4,
+  "title": "Extreme Frontier",
+  "unlockLevel": 12,
+  "events": [
+    {
+      "eventId": "CH4_E1", "name": "Lights Over Tromso", "trackId": "MAP09",
+      "layout": "Aurora Loop", "mode": "ClassicCircuit",
+      "laps": 2, "aiCount": 4, "difficulty": 3, "weather": "clear_night",
+      "rivals": ["RV_IVY", "RV_JINX", "RV_STONE", "RV_ADAPT"],
+      "winCredits": 5200, "baseCredits": 1100, "winXp": 720, "baseXp": 220,
+      "unlockTrack": "MAP10"
+    },
+    {
+      "eventId": "CH4_E2", "name": "Canopy Time Attack", "trackId": "MAP10",
+      "layout": "Canopy Loop", "mode": "TimeTrial",
+      "laps": 2, "aiCount": 0, "difficulty": 3, "weather": "fog",
+      "rivals": [],
+      "winCredits": 4800, "baseCredits": 1000, "winXp": 700, "baseXp": 210
+    },
+    {
+      "eventId": "CH4_E3", "name": "Dawn Express Elimination", "trackId": "MAP11",
+      "layout": "Skyline Circuit", "mode": "Elimination",
+      "laps": 3, "aiCount": 5, "difficulty": 4, "weather": "golden_hour",
+      "rivals": ["RV_ONYX", "RV_SABLE", "RV_RYU", "RV_VOLT", "RV_IVY"],
+      "winCredits": 6500, "baseCredits": 1300, "winXp": 850, "baseXp": 260,
+      "eliminationInterval": 20
+    },
+    {
+      "eventId": "CH4_E4", "name": "River Run Drift", "trackId": "MAP10",
+      "layout": "River Run", "mode": "DriftChallenge",
+      "laps": 2, "aiCount": 1, "difficulty": 3, "weather": "light_rain",
+      "rivals": ["RV_RYU"], "targetScore": 12000,
+      "winCredits": 5800, "baseCredits": 1200, "winXp": 780, "baseXp": 240
+    },
+    {
+      "eventId": "CH4_E5", "name": "Harbor Championship", "trackId": "MAP11",
+      "layout": "Harbor Sprint", "mode": "Championship",
+      "laps": 3, "aiCount": 5, "difficulty": 4, "weather": "clear_day",
+      "rivals": ["RV_ONYX", "RV_SABLE", "RV_RYU", "RV_VOLT", "RV_APEX"],
+      "winCredits": 9000, "baseCredits": 1600, "winXp": 1100, "baseXp": 320,
+      "unlockTrack": "MAP12"
+    },
+    {
+      "eventId": "CH4_E6", "name": "Final: Heart of the Volcano", "trackId": "MAP12",
+      "layout": "Caldera Climb", "mode": "FinalBoss",
+      "laps": 1, "aiCount": 1, "difficulty": 4, "weather": "clear_night",
+      "rivals": ["RV_APEX"],
+      "winCredits": 15000, "baseCredits": 2500, "winXp": 1800, "baseXp": 450,
+      "unlockCar": "KN-03"
+    }
+  ]
+}

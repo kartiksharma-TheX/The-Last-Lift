@@ -4,6 +4,11 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
 
 ## [Unreleased]
 
+- 2027-01-02 — Phase 9 (#27) — Content blast: 4 Kenney CC0 cars (mesh-
+  override pipeline, roster 12), 4 tracks (Nordic/Amazon/NY/Volcano,
+  career ch4) + procedural asphalt/ground detail textures (baked PNGs),
+  CC-BY menu loop + 4 composed synth tracks (race-2/boss/victory/garage)
+  with per-track/boss/garage wiring, ContentBlastTests (5).
 - 2027-01-02 — Phase 8 (#21) — Presentation II: code-built VFX (pooled
   skid puffs, sparks, confetti, ground skidmarks; per-car nitro flames
   incl. cyan EV + tyre smoke), drift smoke/marks, crash sparks, win

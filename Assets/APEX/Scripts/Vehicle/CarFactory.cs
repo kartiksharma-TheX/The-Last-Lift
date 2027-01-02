@@ -36,8 +36,13 @@ namespace Apex.Vehicle
                 LedRed = MakeEmissive("APEX_LedSignature", new Color(1f, 0.02f, 0.05f), 2.5f),
             };
 
-            // --- Original body, cabin, trim, lights, wheels ---
-            var built = CarModelBuilder.Build(root.transform, tilt, spec, mats);
+            // --- Body: licensed mesh when the roster says so, else procedural ---
+            CarModelBuilder.BuiltCar built;
+            if (ExternalCarBody.Available(data.MeshId))
+                built = ExternalCarBody.Build(root.transform, tilt, spec,
+                    data.MeshId, data.WheelMeshId);
+            else
+                built = CarModelBuilder.Build(root.transform, tilt, spec, mats);
 
             // --- Physics (collider fitted to the class silhouette) ---
             float length = CarModelBuilder.SpecLength(spec);

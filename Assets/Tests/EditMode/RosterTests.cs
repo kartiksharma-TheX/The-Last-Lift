@@ -6,7 +6,7 @@ using Apex.Vehicle;
 namespace Apex.Tests.EditMode
 {
     /// <summary>
-    /// Guards the roster source of truth (#6): 8 stable vehicles, every
+    /// Guards the roster source of truth (#6, #27): 12 stable vehicles, every
     /// handling key stated on every row, design rules (tiers, drift ladder,
     /// EV torque curve), and the shared JSON-to-data mapping.
     /// </summary>
@@ -18,6 +18,7 @@ namespace Apex.Tests.EditMode
         {
             "ST-01", "ST-02", "SP-01", "SP-02",
             "HY-01", "TR-01", "CX-01", "CL-01",
+            "KN-01", "KN-02", "KN-03", "KN-04",
         };
 
         private static readonly string[] HandlingKeys =
@@ -49,10 +50,10 @@ namespace Apex.Tests.EditMode
         }
 
         [Test]
-        public void Roster_Has_8_Stable_Vehicles()
+        public void Roster_Has_12_Stable_Vehicles()
         {
             var rows = VehicleRoster.Parse(VehicleRoster.LoadJsonText());
-            Assert.AreEqual(8, rows.Count, "launch roster is 8 cars");
+            Assert.AreEqual(12, rows.Count, "roster is 12 cars");
             foreach (var id in RequiredIds)
                 Assert.IsNotNull(VehicleRoster.Find(rows, id), "stable id " + id);
             var classes = new HashSet<VehicleClass>();
@@ -63,18 +64,18 @@ namespace Apex.Tests.EditMode
                 Assert.IsTrue(System.Enum.IsDefined(typeof(Drivetrain), row.drive), row.id);
                 classes.Add((VehicleClass)System.Enum.Parse(typeof(VehicleClass), row.@class));
             }
-            Assert.AreEqual(8, classes.Count, "one car per class");
+            Assert.AreEqual(8, classes.Count, "all 8 classes covered");
         }
 
         [Test]
         public void Every_Row_States_All_Handling_Keys()
         {
             // Raw-text presence: JsonUtility cannot tell "abs:false" from a
-            // missing key, so the file itself must state each key 8 times.
+            // missing key, so the file itself must state each key 12 times.
             string json = VehicleRoster.LoadJsonText();
             Assert.IsNotNull(json, "roster JSON must resolve in-editor");
             foreach (var key in HandlingKeys)
-                Assert.AreEqual(8, CountOccurrences(json, "\"" + key + "\""), "key " + key);
+                Assert.AreEqual(12, CountOccurrences(json, "\"" + key + "\""), "key " + key);
         }
 
         [Test]
@@ -156,7 +157,7 @@ namespace Apex.Tests.EditMode
         }
 
         [Test]
-        public void BuildData_Resolves_All_8()
+        public void BuildData_Resolves_All_12()
         {
             foreach (var id in RequiredIds)
             {

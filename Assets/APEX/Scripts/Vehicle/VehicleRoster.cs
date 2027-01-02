@@ -13,6 +13,7 @@ namespace Apex.Vehicle
     {
         public string id, name, @class, drive, desc;
         public int price, unlockLevel;
+        public string meshId, wheelMeshId;
         public float topSpeedKmh, zeroToHundred;
         public int gearCount;
         public float maxSteer, frontGrip, rearGrip, downforce, brakePower, stability;
@@ -79,6 +80,8 @@ namespace Apex.Vehicle
             data.Description = row.desc;
             data.PriceCredits = row.price;
             data.UnlockLevel = row.unlockLevel;
+            data.MeshId = row.meshId ?? string.Empty;
+            data.WheelMeshId = row.wheelMeshId ?? string.Empty;
             if (row.topSpeedKmh > 0f) data.TopSpeedKmh = row.topSpeedKmh;
             if (row.zeroToHundred > 0f) data.ZeroToHundredSec = row.zeroToHundred;
             if (row.gearCount > 0) data.GearCount = row.gearCount;

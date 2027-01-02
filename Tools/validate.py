@@ -76,7 +76,7 @@ def main():
     try:
         roster = json.loads(rd("Assets/APEX/Data/Cars/roster.json"))["vehicles"]
         ids = [c["id"] for c in roster]
-        ok = len(roster) == 8 and len(set(ids)) == 8 and "ST-01" in ids and "HY-01" in ids
+        ok = len(roster) == 12 and len(set(ids)) == 12 and "ST-01" in ids and "HY-01" in ids
         ok = ok and all(150 <= c["topSpeedKmh"] <= 420 for c in roster)
         ok = ok and any(c["price"] == 0 for c in roster)
         check("data:roster", ok, f"{len(roster)} cars")
@@ -89,7 +89,7 @@ def main():
         hok = hok and all(isinstance(c["abs"], bool) for c in roster)
         hok = hok and all(len(c["power"]) >= 4 and len(c["power"]) % 2 == 0 for c in roster)
         hok = hok and all(2.0 <= c["zeroToHundred"] <= 10.0 for c in roster)
-        check("data:roster-handling", hok, "14 tuning keys x 8 rows")
+        check("data:roster-handling", hok, "14 tuning keys x 12 rows")
     except Exception as ex:
         check("data:roster", False, str(ex))
         check("data:roster-handling", False, str(ex))
@@ -109,10 +109,10 @@ def main():
 
     try:
         tracks = json.loads(rd("Assets/APEX/Data/Tracks/tracks.json"))["tracks"]
-        ok = len(tracks) == 8 and sum(1 for t in tracks if t["status"] == "playable_first") == 1
+        ok = len(tracks) == 12 and sum(1 for t in tracks if t["status"] == "playable_first") == 1
         ok = ok and tracks[0]["id"] == "MAP01" and all(t["lengthM"] > 1000 for t in tracks)
-        ok = ok and sum(1 for t in tracks if t["status"] == "playable") == 7
-        check("data:tracks", ok, f"{len(tracks)} tracks, 7 + first playable")
+        ok = ok and sum(1 for t in tracks if t["status"] == "playable") == 11
+        check("data:tracks", ok, f"{len(tracks)} tracks, 11 + first playable")
     except Exception as ex:
         check("data:tracks", False, str(ex))
 
@@ -144,9 +144,18 @@ def main():
         cok = cok and all(e.get("weather", "clear_night") in weathers for e in evs)
         cok = cok and len({e["eventId"] for e in evs}) == 12
         check("data:career-ch23", cok, "ch2+ch3: 12 events, valid tracks/weathers")
+
+        ch4 = json.loads(rd("Assets/APEX/Data/Events/career_chapter4.json"))
+        evs4 = ch4["events"]
+        c4ok = ch4["chapter"] == 4 and len(evs4) == 6
+        c4ok = c4ok and all(e["trackId"] in ids for e in evs4)
+        c4ok = c4ok and all(e.get("weather", "clear_night") in weathers for e in evs4)
+        c4ok = c4ok and len({e["eventId"] for e in evs + evs4}) == 18
+        check("data:career-ch4", c4ok, "ch4: 6 events, valid tracks/weathers/ids")
     except Exception as ex:
         check("data:career-ch1", False, str(ex))
         check("data:career-ch23", False, str(ex))
+        check("data:career-ch4", False, str(ex))
 
     # 4. C# hygiene
     cs_files = []
@@ -269,22 +278,25 @@ def main():
         "Assets/APEX/Scripts/Apex.asmdef",
         "Assets/APEX/Scripts/Editor/Apex.Editor.asmdef",
         "Assets/APEX/Scripts/Editor/TokyoTrackBuilder.cs",
+        "Assets/APEX/Scripts/Vehicle/ExternalCarBody.cs",
+        "Assets/APEX/Scripts/Editor/TrackTextures.cs",
+        "Assets/Tests/EditMode/ContentBlastTests.cs",
     ]
     missing_sys = [f for f in key_files if not os.path.isfile(os.path.join(ROOT, f))]
     check("systems:all-present", not missing_sys,
           f"missing={missing_sys}" if missing_sys else f"{len(key_files)} systems")
 
-    # 5b-ii. World expansion (#20): 8 layouts + 8 specs + parameterized scenes.
+    # 5b-ii. World expansion (#20, #27): 12 layouts + 12 specs + scenes.
     try:
         layouts = rd("Assets/APEX/Scripts/Editor/TrackLayouts.cs")
         specs = rd("Assets/APEX/Scripts/Editor/TrackArtSpec.cs")
         setup = rd("Assets/APEX/Scripts/Editor/ApexProjectSetup.cs")
-        ok = len(re.findall(r'\["(MAP0[1-8])"\] = new Layout', layouts)) == 8
-        ok = ok and len(re.findall(r'TrackId = "(MAP0[1-8])"', specs)) == 8
+        ok = len(re.findall(r'\["(MAP\d+)"\] = new Layout', layouts)) == 12
+        ok = ok and len(re.findall(r'TrackId = "(MAP\d+)"', specs)) == 12
         ok = ok and "BuildRaceScene(string trackId)" in setup
         ok = ok and "TrackLayouts.TrackIds" in setup
         ok = ok and "WeatherController" in setup
-        check("systems:world-expansion", ok, "8 layouts + 8 specs + scene loop")
+        check("systems:world-expansion", ok, "12 layouts + 12 specs + scene loop")
     except Exception as ex:
         check("systems:world-expansion", False, str(ex))
 
@@ -308,6 +320,27 @@ def main():
     except Exception as ex:
         check("systems:presentation", False, str(ex))
 
+    # 5b-iv. Content blast (#27): licensed meshes + music + textures + ch4.
+    try:
+        ken = os.listdir(os.path.join(ROOT, "Assets/APEX/Resources/CarMeshes/Kenney"))
+        ktex = os.listdir(os.path.join(ROOT, "Assets/APEX/Resources/CarMeshes/Kenney/Textures"))
+        mus = os.listdir(os.path.join(ROOT, "Assets/APEX/Resources/Audio/Music"))
+        ok = sum(1 for f in ken if f.endswith(".obj")) >= 11
+        ok = ok and "LICENSE-Kenney-CarKit.txt" in ken and "colormap.png" in ktex
+        ok = ok and "menu_calm.ogg" in mus and "LICENSE-CCBY3-HorrorPen.txt" in mus
+        ok = ok and "career_chapter4" in rd("Assets/APEX/Scripts/Editor/DataImporter.cs")
+        ok = ok and "ExternalCarBody" in rd("Assets/APEX/Scripts/Vehicle/CarFactory.cs")
+        ok = ok and "MeshId" in rd("Assets/APEX/Scripts/Vehicle/VehicleRoster.cs")
+        mgr27 = rd("Assets/APEX/Scripts/Audio/AudioManager.cs")
+        ok = ok and all(k in mgr27 for k in ["PlayRaceMusicForTrack", "PlayBossMusic",
+                                             "PlayGarageMusic", "PlayVictoryMusic"])
+        ok = ok and "EnsureBakedAssets" in rd("Assets/APEX/Scripts/Editor/TrackTextures.cs")
+        ok = ok and "EnsureBakedAssets" in rd("Assets/APEX/Scripts/Editor/ApexProjectSetup.cs")
+        ok = ok and "TrackTextures.AsphaltDetail" in rd("Assets/APEX/Scripts/Editor/TrackMeshData.cs")
+        check("systems:content-blast", ok, "kenney + menu_calm + ch4 + soundtrack + texengine")
+    except Exception as ex:
+        check("systems:content-blast", False, str(ex))
+
     # 5b. Procedural audio bank (#18): every consumer-facing clip exists,
     # the synth renders 22.05kHz mono, event stings subscribe, and the engine
     # loop builds after car data loads (Start, not Awake).
@@ -316,14 +349,15 @@ def main():
         mgr = rd("Assets/APEX/Scripts/Audio/AudioManager.cs")
         eng = rd("Assets/APEX/Scripts/Vehicle/EngineAudio.cs")
         bank = ["EngineLoop", "SkidLoop", "WindLoop", "NitroLoop", "Thud(",
-                "WinSting", "LoseSting", "Chime", "DropSting", "MenuMusic", "RaceMusic"]
+                "WinSting", "LoseSting", "Chime", "DropSting", "MenuMusic", "RaceMusic",
+                "RaceMusic2", "BossMusic", "VictoryMusic", "GarageMusic"]
         ok = all(b in synth for b in bank)
         ok = ok and "Rate = 22050" in synth and "len, 1, Rate, false" in synth
         ok = ok and "PROC_" not in mgr and "PROC_" not in eng
         subs = ["CountdownTickEvent", "RaceFinishedEvent", "EliminationEvent", "LapEvent"]
         ok = ok and all(s in mgr for s in subs)
         ok = ok and "SynthEngine.EngineLoop" in eng.split("void Start")[1]
-        check("audio:synth-bank", ok, "11 voices, 22.05kHz mono, 4 event subs, per-car loops")
+        check("audio:synth-bank", ok, "15 voices, 22.05kHz mono, 4 event subs, per-car loops")
     except Exception as ex:
         check("audio:synth-bank", False, str(ex))
 

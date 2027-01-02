@@ -112,6 +112,66 @@
       "drag": 0.38, "rolling": 11, "yawResponse": 1.8, "steerSpeed": 5,
       "driftInitiateKmh": 60, "driftBoost": 1.25, "counterSteer": 0.4, "driftGripMult": 0.30,
       "nitroBurn": 28, "nitroRegenDrift": 14, "nitroRegenAir": 18, "abs": false
+    },
+    {
+      "id": "KN-01", "name": "Metro Hatch", "class": "Tuned", "drive": "FWD",
+      "desc": "Pocket-rocket hatchback. Eager turn-in, friendly limits.",
+      "price": 12000, "unlockLevel": 2,
+      "topSpeedKmh": 222, "zeroToHundred": 6.4, "gearCount": 6,
+      "maxSteer": 37, "frontGrip": 8.7, "rearGrip": 7.6, "downforce": 0.9,
+      "brakePower": 18500, "stability": 0.62,
+      "nitroCapacity": 100, "nitroPower": 1.50,
+      "engineHz": [72, 290], "rasp": 0.45, "turbo": 0.4,
+      "massKg": 1280, "power": [0, 1, 0.5, 0.93, 0.8, 0.72, 0.95, 0.28, 1, 0.22],
+      "drag": 0.35, "rolling": 10, "yawResponse": 2.5, "steerSpeed": 7.5,
+      "driftInitiateKmh": 58, "driftBoost": 1.30, "counterSteer": 0.9, "driftGripMult": 0.30,
+      "nitroBurn": 28, "nitroRegenDrift": 16, "nitroRegenAir": 18, "abs": true,
+      "meshId": "Kenney/hatchback-sports", "wheelMeshId": "Kenney/wheel-default"
+    },
+    {
+      "id": "KN-02", "name": "Boulevard S", "class": "Super", "drive": "RWD",
+      "desc": "Executive sports sedan. Long legs, calm at speed.",
+      "price": 62000, "unlockLevel": 3,
+      "topSpeedKmh": 268, "zeroToHundred": 4.6, "gearCount": 7,
+      "maxSteer": 33, "frontGrip": 9.4, "rearGrip": 8.9, "downforce": 1.5,
+      "brakePower": 22500, "stability": 0.68,
+      "nitroCapacity": 105, "nitroPower": 1.54,
+      "engineHz": [78, 330], "rasp": 0.42, "turbo": 0.3,
+      "massKg": 1500, "power": [0, 1, 0.5, 0.92, 0.8, 0.70, 0.95, 0.24, 1, 0.19],
+      "drag": 0.32, "rolling": 9, "yawResponse": 2.3, "steerSpeed": 6.5,
+      "driftInitiateKmh": 72, "driftBoost": 1.08, "counterSteer": 0.7, "driftGripMult": 0.35,
+      "nitroBurn": 28, "nitroRegenDrift": 14, "nitroRegenAir": 18, "abs": true,
+      "meshId": "Kenney/sedan-sports", "wheelMeshId": "Kenney/wheel-dark"
+    },
+    {
+      "id": "KN-03", "name": "Nebula GP", "class": "Hyper", "drive": "AWD",
+      "desc": "Future Grand Prix weapon. Warp acceleration, rails grip.",
+      "price": 240000, "unlockLevel": 8,
+      "topSpeedKmh": 325, "zeroToHundred": 3.2, "gearCount": 8,
+      "maxSteer": 31, "frontGrip": 9.9, "rearGrip": 9.7, "downforce": 2.1,
+      "brakePower": 25500, "stability": 0.62,
+      "nitroCapacity": 140, "nitroPower": 1.63,
+      "engineHz": [92, 410], "rasp": 0.38, "turbo": 0.75,
+      "massKg": 1180, "power": [0, 1, 0.5, 0.93, 0.8, 0.72, 0.95, 0.22, 1, 0.18],
+      "drag": 0.28, "rolling": 8, "yawResponse": 2.4, "steerSpeed": 7,
+      "driftInitiateKmh": 66, "driftBoost": 1.18, "counterSteer": 0.6, "driftGripMult": 0.32,
+      "nitroBurn": 22, "nitroRegenDrift": 20, "nitroRegenAir": 22, "abs": true,
+      "meshId": "Kenney/race-future", "wheelMeshId": "Kenney/wheel-racing"
+    },
+    {
+      "id": "KN-04", "name": "Summit SUV", "class": "Concept", "drive": "AWD",
+      "desc": "Concept adventure SUV. Soft suspension, monster traction.",
+      "price": 78000, "unlockLevel": 6,
+      "topSpeedKmh": 255, "zeroToHundred": 5.2, "gearCount": 7,
+      "maxSteer": 34, "frontGrip": 9.2, "rearGrip": 9.0, "downforce": 1.2,
+      "brakePower": 22000, "stability": 0.72,
+      "nitroCapacity": 120, "nitroPower": 1.56,
+      "engineHz": [70, 300], "rasp": 0.5, "turbo": 0.5,
+      "massKg": 1750, "power": [0, 1, 0.5, 0.92, 0.8, 0.70, 0.95, 0.24, 1, 0.19],
+      "drag": 0.36, "rolling": 10, "yawResponse": 2.1, "steerSpeed": 6,
+      "driftInitiateKmh": 78, "driftBoost": 1.05, "counterSteer": 0.75, "driftGripMult": 0.38,
+      "nitroBurn": 26, "nitroRegenDrift": 16, "nitroRegenAir": 20, "abs": true,
+      "meshId": "Kenney/suv", "wheelMeshId": "Kenney/wheel-default"
     }
   ]
 }

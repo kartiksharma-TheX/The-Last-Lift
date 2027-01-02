@@ -56,6 +56,34 @@
       "location": "Neo Circuit (concept)", "isLoop": true, "lengthM": 6600,
       "layouts": ["Grand Prix", "Hyperloop Short"],
       "weather": ["clear_day", "clear_night"], "status": "playable"
+    },
+    {
+      "id": "MAP09", "name": "Nordic Aurora Circuit", "scene": "Race_NordicAurora",
+      "desc": "Snow circuit under the aurora. Pines, ice, green fire sky.",
+      "location": "Tromso, Norway", "isLoop": true, "lengthM": 2700,
+      "layouts": ["Aurora Loop", "Fjord Sprint"],
+      "weather": ["clear_night", "snow"], "status": "playable"
+    },
+    {
+      "id": "MAP10", "name": "Amazon Rainforest Rush", "scene": "Race_AmazonRush",
+      "desc": "Misty jungle highway. Canopy tunnels, river bends, fog.",
+      "location": "Manaus, Brazil", "isLoop": true, "lengthM": 2300,
+      "layouts": ["Canopy Loop", "River Run"],
+      "weather": ["fog", "light_rain"], "status": "playable"
+    },
+    {
+      "id": "MAP11", "name": "NY Dawn Express", "scene": "Race_NYDawn",
+      "desc": "Sunrise through the skyline. Expressway, underpass, harbor.",
+      "location": "New York, USA", "isLoop": true, "lengthM": 3000,
+      "layouts": ["Skyline Circuit", "Harbor Sprint"],
+      "weather": ["golden_hour", "clear_day"], "status": "playable"
+    },
+    {
+      "id": "MAP12", "name": "Volcano Island GP", "scene": "Race_VolcanoIsland",
+      "desc": "Night climb up a live volcano. Lava glow, ash, basalt.",
+      "location": "Reykjanes, Iceland", "isLoop": false, "lengthM": 4200,
+      "layouts": ["Caldera Climb", "Lava Tube Run"],
+      "weather": ["clear_night", "fog"], "status": "playable"
     }
   ]
 }

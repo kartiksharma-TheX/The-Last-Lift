@@ -1,0 +1,5 @@
+Track: House In a Forest Loop
+Artist: HorrorPen (https://opengameart.org/users/horrorpen)
+Source: https://opengameart.org/content/loop-house-in-a-forest (via godotengine/godot-demo-projects)
+License: CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+Used as: menu_calm.ogg (menu ambience, #27)

@@ -385,6 +385,133 @@ namespace Apex.Audio
             });
         }
 
+        /// <summary>150 BPM night-race loop: E-minor four-floor + rolling bass. 8 bars.</summary>
+        public static AudioClip RaceMusic2()
+        {
+            return Cached("race2", "APEX_RaceMusic2", 8f * 4f * 60f / 150f, data =>
+            {
+                float beat = 60f / 150f;
+                var rng = new Rng(15002);
+                int[] bassLine = { 28, 28, 28, 31, 28, 28, 33, 31, 28, 28, 28, 31, 35, 33, 31, 30 }; // E1 groove
+                int[] leadLine = { 64, 67, 69, 71, 72, 71, 69, 67 }; // E-minor arp, 8ths
+                for (int bar = 0; bar < 8; bar++)
+                {
+                    int barStart = Mathf.RoundToInt(bar * 4f * beat * Rate);
+                    for (int b = 0; b < 4; b++)
+                    {
+                        int beatStart = barStart + Mathf.RoundToInt(b * beat * Rate);
+                        Kick(data, beatStart, 0.55f);
+                        if (b == 1 || b == 3) Snare(data, beatStart, 0.35f, rng);
+                        Hat(data, beatStart + Mathf.RoundToInt(0.25f * beat * Rate), 0.10f, rng);
+                        Hat(data, beatStart + Mathf.RoundToInt(0.75f * beat * Rate), 0.14f, rng);
+                    }
+                    for (int s = 0; s < 16; s++)
+                    {
+                        int start = barStart + Mathf.RoundToInt(s * 0.25f * beat * Rate);
+                        Bass(data, start, NoteHz(bassLine[s]), 0.09f, 0.30f);
+                    }
+                    for (int e = 0; e < 8; e++)
+                    {
+                        int start = barStart + Mathf.RoundToInt(e * 0.5f * beat * Rate);
+                        Lead(data, start, NoteHz(leadLine[(e + bar * 3) % leadLine.Length]), 0.16f, 0.12f);
+                    }
+                }
+            });
+        }
+
+        /// <summary>100 BPM half-time boss loop: D-minor chugs + war drums. 8 bars.</summary>
+        public static AudioClip BossMusic()
+        {
+            return Cached("boss", "APEX_BossMusic", 8f * 4f * 60f / 100f, data =>
+            {
+                float beat = 60f / 100f;
+                var rng = new Rng(10003);
+                int[] chug = { 26, 26, 29, 26, 24, 26, 31, 29 }; // D1 riff, 8ths
+                for (int bar = 0; bar < 8; bar++)
+                {
+                    int barStart = Mathf.RoundToInt(bar * 4f * beat * Rate);
+                    Kick(data, barStart, 0.7f);
+                    Kick(data, barStart + Mathf.RoundToInt(1.75f * beat * Rate), 0.5f);
+                    Snare(data, barStart + Mathf.RoundToInt(2f * beat * Rate), 0.55f, rng);
+                    Kick(data, barStart + Mathf.RoundToInt(3f * beat * Rate), 0.6f);
+                    for (int e = 0; e < 8; e++)
+                    {
+                        int start = barStart + Mathf.RoundToInt(e * 0.5f * beat * Rate);
+                        Bass(data, start, NoteHz(chug[e]), 0.14f, 0.34f);
+                        if (e % 2 == 0) Hat(data, start, 0.10f, rng);
+                    }
+                    // Ominous high pedal every 2 bars.
+                    if (bar % 2 == 0)
+                        Lead(data, barStart + Mathf.RoundToInt(2f * beat * Rate), NoteHz(74), 0.8f, 0.10f);
+                }
+            });
+        }
+
+        /// <summary>126 BPM victory fanfare loop: C-major arp + driving beat. 4 bars.</summary>
+        public static AudioClip VictoryMusic()
+        {
+            return Cached("victory", "APEX_VictoryMusic", 4f * 4f * 60f / 126f, data =>
+            {
+                float beat = 60f / 126f;
+                var rng = new Rng(12604);
+                int[] fanfare = { 60, 64, 67, 72, 76, 79, 76, 72 }; // C major climb
+                int[][] chords = { new[] { 48, 52, 55 }, new[] { 53, 57, 60 }, new[] { 55, 59, 62 }, new[] { 48, 52, 55 } };
+                for (int bar = 0; bar < 4; bar++)
+                {
+                    int barStart = Mathf.RoundToInt(bar * 4f * beat * Rate);
+                    for (int b = 0; b < 4; b++)
+                    {
+                        int beatStart = barStart + Mathf.RoundToInt(b * beat * Rate);
+                        Kick(data, beatStart, 0.5f);
+                        if (b % 2 == 1) Snare(data, beatStart, 0.35f, rng);
+                        Hat(data, beatStart + Mathf.RoundToInt(0.5f * beat * Rate), 0.13f, rng);
+                    }
+                    for (int e = 0; e < 8; e++)
+                    {
+                        int start = barStart + Mathf.RoundToInt(e * 0.5f * beat * Rate);
+                        int midi = e < 4 ? fanfare[(e + bar * 2) % fanfare.Length] : chords[bar][e % 3] + 12;
+                        Lead(data, start, NoteHz(midi), 0.18f, 0.14f);
+                        Bass(data, start, NoteHz(chords[bar][0] - 12), 0.12f, 0.22f);
+                    }
+                }
+            });
+        }
+
+        /// <summary>96 BPM garage funk loop: syncopated E bass + plucked 9ths. 4 bars.</summary>
+        public static AudioClip GarageMusic()
+        {
+            return Cached("garage", "APEX_GarageMusic", 4f * 4f * 60f / 96f, data =>
+            {
+                float beat = 60f / 96f;
+                var rng = new Rng(9605);
+                int[] bassPat = { 28, -1, 28, 31, -1, 28, -1, 33, 28, -1, 35, -1, 33, 31, 28, -1 }; // E funk, 16ths (-1 = rest)
+                int[] stab = { 52, 55, 59, 62 }; // E9 voicing
+                for (int bar = 0; bar < 4; bar++)
+                {
+                    int barStart = Mathf.RoundToInt(bar * 4f * beat * Rate);
+                    for (int b = 0; b < 4; b++)
+                    {
+                        int beatStart = barStart + Mathf.RoundToInt(b * beat * Rate);
+                        if (b == 0 || b == 2 || (b == 3 && bar % 2 == 1)) Kick(data, beatStart, 0.45f);
+                        if (b == 1 || b == 3) Snare(data, beatStart, 0.3f, rng);
+                    }
+                    for (int s = 0; s < 16; s++)
+                    {
+                        int start = barStart + Mathf.RoundToInt(s * 0.25f * beat * Rate);
+                        if (s % 2 == 0) Hat(data, start, 0.08f, rng);
+                        int midi = bassPat[s];
+                        if (midi > 0) Bass(data, start, NoteHz(midi), 0.10f, 0.32f);
+                    }
+                    // Chord stabs on the "and" of 2 and 4.
+                    foreach (float off in new[] { 1.5f, 3.5f })
+                    {
+                        int start = barStart + Mathf.RoundToInt(off * beat * Rate);
+                        foreach (int midi in stab) Pluck(data, start, NoteHz(midi + bar % 2), 0.20f, 0.07f);
+                    }
+                }
+            });
+        }
+
         private static void Kick(float[] data, int start, float vol)
         {
             int len = Mathf.RoundToInt(0.14f * Rate);

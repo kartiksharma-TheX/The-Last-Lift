@@ -20,6 +20,7 @@ namespace Apex.Tests.PlayMode
         {
             "ST-01", "ST-02", "SP-01", "SP-02",
             "HY-01", "TR-01", "CX-01", "CL-01",
+            "KN-01", "KN-02", "KN-03", "KN-04",
         };
 
         private readonly List<GameObject> _trash = new List<GameObject>();
@@ -165,7 +166,7 @@ namespace Apex.Tests.PlayMode
         public IEnumerator Drift_Ladder_75_Splits_By_Character()
         {
             EnsureGround();
-            var drifters = new HashSet<string> { "ST-02", "CL-01", "CX-01", "SP-01" };
+            var drifters = new HashSet<string> { "ST-02", "CL-01", "CX-01", "SP-01", "KN-01", "KN-02", "KN-03" };
             int lane = 0;
             foreach (var id in Ids)
             {

@@ -163,6 +163,7 @@ namespace Apex.Editor
         [MenuItem("APEX/Scene Builder/Build All Race Scenes")]
         public static void BuildAllRaceScenes()
         {
+            TrackTextures.EnsureBakedAssets();
             foreach (string id in TrackLayouts.TrackIds) BuildRaceScene(id);
         }
 

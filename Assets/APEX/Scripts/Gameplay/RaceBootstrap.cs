@@ -74,7 +74,12 @@ namespace Apex.Gameplay
             var raceCam = Apex.Camera.RaceCamera.Instance ?? FindObjectOfType<Apex.Camera.RaceCamera>();
             if (raceCam != null) raceCam.Follow(player);
             if (MobileInputManager.Instance != null) MobileInputManager.Instance.BindPlayer(player);
-            if (Audio.AudioManager.Instance != null) Audio.AudioManager.Instance.PlayRaceMusic();
+            var audioMgr = Audio.AudioManager.Instance;
+            if (audioMgr != null)
+            {
+                if (config.Mode == RaceMode.FinalBoss) audioMgr.PlayBossMusic();
+                else audioMgr.PlayRaceMusicForTrack(config.TrackId);
+            }
             var weather = FindObjectOfType<WeatherController>();
             if (weather != null)
                 weather.Apply(string.IsNullOrEmpty(config.WeatherId) ? weather.DefaultWeather : config.WeatherId);

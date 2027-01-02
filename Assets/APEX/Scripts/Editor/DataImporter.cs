@@ -192,7 +192,7 @@ namespace Apex.Editor
             }
 
             int n = 0;
-            foreach (string chFile in new[] { "career_chapter1.json", "career_chapter2.json", "career_chapter3.json" })
+            foreach (string chFile in new[] { "career_chapter1.json", "career_chapter2.json", "career_chapter3.json", "career_chapter4.json" })
                 n += ImportChapterFile(chFile, trackScenes);
 
             // Quick-race fallback (also the CI smoke-test event).
@@ -250,7 +250,7 @@ namespace Apex.Editor
 
         private static void CopyJsonToResources()
         {
-            string[] files = { "Cars/roster.json", "AI/rivals.json", "Tracks/tracks.json", "Events/career_chapter1.json", "Events/career_chapter2.json", "Events/career_chapter3.json", "Upgrades/upgrades.json" };
+            string[] files = { "Cars/roster.json", "AI/rivals.json", "Tracks/tracks.json", "Events/career_chapter1.json", "Events/career_chapter2.json", "Events/career_chapter3.json", "Events/career_chapter4.json", "Upgrades/upgrades.json" };
             foreach (var rel in files)
             {
                 string src = $"{DataRoot}/{rel}";

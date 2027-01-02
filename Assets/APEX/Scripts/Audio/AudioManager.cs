@@ -16,6 +16,8 @@ namespace Apex.Audio
         [Header("Music (licensed/original clips override the synth loops)")]
         [SerializeField] private List<AudioClip> _menuMusic = new List<AudioClip>();
         [SerializeField] private List<AudioClip> _raceMusic = new List<AudioClip>();
+        [SerializeField] private List<AudioClip> _bossMusic = new List<AudioClip>();
+        [SerializeField] private List<AudioClip> _garageMusic = new List<AudioClip>();
 
         [Header("SFX (clips override; empty = Resources file, then synth)")]
         [SerializeField] private AudioClip _uiClick;
@@ -31,6 +33,10 @@ namespace Apex.Audio
         private readonly List<AudioSource> _pool = new List<AudioSource>(16);
         private readonly List<AudioClip> _synthMenu = new List<AudioClip>(1);
         private readonly List<AudioClip> _synthRace = new List<AudioClip>(1);
+        private readonly List<AudioClip> _synthRace2 = new List<AudioClip>(1);
+        private readonly List<AudioClip> _synthBoss = new List<AudioClip>(1);
+        private readonly List<AudioClip> _synthVictory = new List<AudioClip>(1);
+        private readonly List<AudioClip> _synthGarage = new List<AudioClip>(1);
         private readonly Dictionary<string, AudioClip> _res = new Dictionary<string, AudioClip>();
         private float _master = 0.9f, _music = 0.7f, _sfx = 0.9f;
 
@@ -47,6 +53,10 @@ namespace Apex.Audio
             for (int i = 0; i < _sfxVoices; i++) _pool.Add(CreateVoice($"SFX_{i}", false));
             _synthMenu.Add(SynthEngine.MenuMusic());
             _synthRace.Add(SynthEngine.RaceMusic());
+            _synthRace2.Add(SynthEngine.RaceMusic2());
+            _synthBoss.Add(SynthEngine.BossMusic());
+            _synthVictory.Add(SynthEngine.VictoryMusic());
+            _synthGarage.Add(SynthEngine.GarageMusic());
             ApplySettings();
         }
 
@@ -107,13 +117,31 @@ namespace Apex.Audio
             if (_musicB != null) _musicB.volume = _master * _music;
         }
 
-        public void PlayMenuMusic() => Crossfade(MusicOr(_menuMusic, "menu", _synthMenu));
+        public void PlayMenuMusic() => Crossfade(MusicOr(_menuMusic, "menu_calm", _synthMenu));
         public void PlayRaceMusic() => Crossfade(MusicOr(_raceMusic, "race", _synthRace));
+
+        /// <summary>
+        /// Race soundtrack by track: even hash gets the 140 BPM anthem, odd
+        /// hash the 150 BPM night mix. Char-sum hash (stable across runs).
+        /// </summary>
+        public void PlayRaceMusicForTrack(string trackId)
+        {
+            int h = 0;
+            if (!string.IsNullOrEmpty(trackId))
+                foreach (char c in trackId) h = h * 31 + c;
+            if (h % 2 == 0) PlayRaceMusic();
+            else Crossfade(MusicOr(_raceMusic, "race2", _synthRace2));
+        }
+
+        public void PlayGarageMusic() => Crossfade(MusicOr(_garageMusic, "garage", _synthGarage));
+        public void PlayBossMusic() => Crossfade(MusicOr(_bossMusic, "boss", _synthBoss));
+        public void PlayVictoryMusic() => Crossfade(MusicOr(null, "victory", _synthVictory));
 
         private List<AudioClip> MusicOr(List<AudioClip> slots, string resName, List<AudioClip> synth)
         {
             if (slots != null && slots.Count > 0) return slots;
-            // Drop licensed loops at Resources/Audio/Music/{menu,race} to override.
+            // Drop licensed loops at Resources/Audio/Music/{menu,menu_calm,race,
+            // race2,garage,boss,victory} to override the synth per slot.
             var licensed = Resources.Load<AudioClip>("Audio/Music/" + resName);
             if (licensed != null) return new List<AudioClip> { licensed };
             return synth;
@@ -209,6 +237,7 @@ namespace Apex.Audio
             {
                 PlaySfx(Resolve(_winSting, "win-short", () => SynthEngine.WinSting()), 0.9f);
                 PlaySfx(Res("applause-1"), 0.8f);
+                PlayVictoryMusic();
             }
             else PlaySfx(Resolve(_loseSting, "lose", () => SynthEngine.LoseSting()), 0.9f);
         }

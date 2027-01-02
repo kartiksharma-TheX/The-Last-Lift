@@ -103,6 +103,9 @@ namespace Apex.Editor
                 StandSeat = Flat(lit, p + "_Seat", new Color(0.75f, 0.2f, 0.2f), 0.1f),
                 Glass = Flat(lit, p + "_Glass", new Color(0.1f, 0.15f, 0.2f), 0.8f),
             };
+            // Detail maps multiply the theme colors (#27).
+            m.Asphalt.mainTexture = TrackTextures.AsphaltDetail();
+            m.Ground.mainTexture = TrackTextures.GroundDetail();
             return m;
         }
 

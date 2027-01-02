@@ -80,14 +80,24 @@ namespace Apex.Tests.PlayMode
             BuildAudio();
             yield return null;
 
-            // Music: no licensed loops committed, synth still covers.
+            // Music: licensed menu loop committed (#27); the rest synth-covered.
             _audio.PlayMenuMusic();
             var musicA = VoiceOf(_audio.gameObject, "MusicA");
             var musicB = VoiceOf(_audio.gameObject, "MusicB");
             Assert.IsTrue(musicA.clip != null || musicB.clip != null, "menu music assigned");
-            Assert.AreSame(SynthEngine.MenuMusic(), _audio.LastPlayedClip, "synth menu loop");
+            Assert.AreEqual("menu_calm", _audio.LastPlayedClip.name, "licensed menu loop");
             _audio.PlayRaceMusic();
             Assert.AreSame(SynthEngine.RaceMusic(), _audio.LastPlayedClip, "synth race loop");
+            // Soundtrack slots (#27): per-track mix, boss, garage, victory.
+            _audio.PlayRaceMusicForTrack("MAP02");
+            Assert.IsTrue(_audio.LastPlayedClip == SynthEngine.RaceMusic()
+                || _audio.LastPlayedClip == SynthEngine.RaceMusic2(), "track mix");
+            _audio.PlayBossMusic();
+            Assert.AreSame(SynthEngine.BossMusic(), _audio.LastPlayedClip, "synth boss loop");
+            _audio.PlayGarageMusic();
+            Assert.AreSame(SynthEngine.GarageMusic(), _audio.LastPlayedClip, "synth garage loop");
+            _audio.PlayVictoryMusic();
+            Assert.AreSame(SynthEngine.VictoryMusic(), _audio.LastPlayedClip, "synth victory loop");
 
             // UI voices use the free pack.
             Assert.AreEqual("click-soft", _audio.UiClick().clip.name, "click");

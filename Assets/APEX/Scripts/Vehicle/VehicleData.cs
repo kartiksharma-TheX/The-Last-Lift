@@ -21,6 +21,10 @@ namespace Apex.Vehicle
         [TextArea] public string Description;
         public int PriceCredits = 20000;
         public int UnlockLevel = 1;
+        [Tooltip("External body mesh under Resources/CarMeshes (empty = procedural).")]
+        public string MeshId = string.Empty;
+        [Tooltip("External wheel mesh under Resources/CarMeshes (empty = procedural).")]
+        public string WheelMeshId = string.Empty;
 
         [Header("Mass & Power")]
         public float MassKg = 1400f;
