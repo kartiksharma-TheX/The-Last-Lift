@@ -144,21 +144,17 @@ namespace Apex.Racing
             if (EliminationClock > 0f) return;
             EliminationClock = RaceRules.EliminationInterval(_config);
             // Eliminate last unfinished, uneliminated racer.
-            for (int i = _tracker.Order.Count - 1; i >= 0; i--)
+            int idx = _tracker.FindLastActive();
+            if (idx < 0 || idx >= _racers.Count) return;
+            _eliminated[idx] = true;
+            _tracker.SetEliminated(idx);
+            _racers[idx].SetLocked(true);
+            EventBus.Publish(new EliminationEvent
             {
-                int idx = _tracker.Order[i];
-                var rs = _tracker.GetRacer(idx);
-                if (rs == null || rs.Finished || _eliminated[idx]) continue;
-                _eliminated[idx] = true;
-                _racers[idx].SetLocked(true);
-                EventBus.Publish(new EliminationEvent
-                {
-                    RacerIndex = idx,
-                    Remaining = RemainingCount()
-                });
-                if (idx == 0) FinishRace(); // player eliminated -> race over
-                break;
-            }
+                RacerIndex = idx,
+                Remaining = RemainingCount()
+            });
+            if (idx == 0) FinishRace(); // player eliminated -> race over
         }
 
         private void TickCheckpointRush(float dt)

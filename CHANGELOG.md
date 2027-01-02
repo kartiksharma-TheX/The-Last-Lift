@@ -12,6 +12,11 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   code-built menu/career/settings/credits, garage shop UI, HUD + touch
   controls + pause + results, race/garage bootstraps, Resources databases,
   default + Chapter 1 race configs, labelled placeholder car factory.
+- 2027-01-01 — Phase 4/6 (#9) — AI grid + 13-mode verification: fixed
+  phantom checkpoints (grid seeded past gate 1, forward-crossing only),
+  eliminated racers now drop to back with testable FindLastActive, added
+  TrackerTests (8) + AIRangeTests (5) + live-fire 6-car GridRaceTests +
+  exact mode-contract tables in RulesTests.
 - 2027-01-01 — Phase 3 (#7) — Tokyo Neon District art pass: procedural
   road ribbon, markings, barrier walls with cyan/magenta neon crowns,
   start gantry + banner, checkpoint gates, drive-through tunnel, street

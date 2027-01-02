@@ -22,6 +22,7 @@ namespace Apex.Racing
             public float BestLap = float.MaxValue;
             public bool Finished;
             public float FinishTime;
+            public bool Eliminated;
             public bool WrongWay;
             public int Position;
             public float DriftScore;
@@ -59,9 +60,31 @@ namespace Apex.Racing
         {
             for (int i = 0; i < _racers.Count; i++)
             {
-                _racers[i].Distance = startDistances != null && i < startDistances.Length ? startDistances[i] : 0f;
-                _racers[i].Lap = 0;
-                _racers[i].NextCheckpoint = 1;
+                var r = _racers[i];
+                r.Distance = startDistances != null && i < startDistances.Length ? startDistances[i] : 0f;
+                r.Lap = 0;
+                r.NextCheckpoint = 1;
+                r.CheckpointsHit = 0;
+                r.Progress = 0f;
+                r.Finished = false;
+                r.FinishTime = -1f;
+                r.Eliminated = false;
+                r.WrongWay = false;
+                r.BestLap = float.MaxValue;
+                r.LastLapTime = 0f;
+                r.DriftScore = 0f;
+                // Seed each racer's next gate from its projected grid slot.
+                // Without this, everyone starts "before gate 1" while parked
+                // near the line and racks up phantom checkpoints every tick
+                // (which also arms CheckpointRush bonus time for free and
+                // neuters anti-cut). See TrackerTests.No_Phantom_Checkpoints.
+                if (_path != null && r.Transform != null && _path.TotalLength > 0f)
+                {
+                    float d = _path.Project(r.Transform.position).Distance;
+                    r.Distance = d;
+                    float spacing = _path.TotalLength / _checkpointCount;
+                    r.NextCheckpoint = Mathf.Clamp(Mathf.FloorToInt(d / spacing) + 1, 1, _checkpointCount);
+                }
             }
             _raceTime = 0f;
             _running = true;
@@ -87,10 +110,13 @@ namespace Apex.Racing
                 else if (!_path.IsLoop && r.Distance >= _path.TotalLength - 1f)
                     OnFinishLine(r, allowFinish: true);
 
-                // Checkpoint anti-cut: must pass sequential gates.
+                // Checkpoint anti-cut: gates count only when crossed
+                // FORWARD (prev below, current at/past). The old >= check
+                // fired every tick while sitting past a gate or reversing
+                // through one. Line crossings reset via OnLapLine instead.
                 float cpSpacing = _path.TotalLength / _checkpointCount;
                 float nextCpDist = r.NextCheckpoint * cpSpacing;
-                if (r.Distance >= nextCpDist || (r.Distance < prev && _path.IsLoop))
+                if (prev < nextCpDist && r.Distance >= nextCpDist)
                 {
                     r.NextCheckpoint++;
                     r.CheckpointsHit++;
@@ -124,10 +150,12 @@ namespace Apex.Racing
                 }
             }
 
-            // Sort by progress desc; finished racers by finish time first.
+            // Sort: finished (by time) first, then active by progress,
+            // eliminated last (frozen where they died).
             _order.Sort((a, b) =>
             {
                 var ra = _racers[a]; var rb2 = _racers[b];
+                if (ra.Eliminated != rb2.Eliminated) return ra.Eliminated ? 1 : -1;
                 if (ra.Finished != rb2.Finished) return ra.Finished ? -1 : 1;
                 if (ra.Finished) return ra.FinishTime.CompareTo(rb2.FinishTime);
                 return rb2.Progress.CompareTo(ra.Progress);
@@ -140,6 +168,7 @@ namespace Apex.Racing
             bool cutSuspect = r.NextCheckpoint < _checkpointCount; // skipped gates
             r.Lap++;
             r.NextCheckpoint = 1;
+            r.CheckpointsHit++; // the start/finish line is a gate too
             float lapTime = _raceTime - r.LastLapTime;
             // First crossing after start: lap 1 begins (don't count a lap time).
             if (r.Lap == 1)
@@ -172,7 +201,32 @@ namespace Apex.Racing
             r.FinishTime = _raceTime;
         }
 
-        public RacerState GetRacer(int index) => _racers.Count > index ? _racers[index] : null;
+        public RacerState GetRacer(int index) =>
+            index >= 0 && index < _racers.Count ? _racers[index] : null;
         public int PlayerPosition() => _racers.Count > 0 ? _racers[0].Position : 1;
+
+        /// <summary>Drop a racer to the back of the order (elimination).</summary>
+        public void SetEliminated(int index)
+        {
+            var r = GetRacer(index);
+            if (r != null) r.Eliminated = true;
+        }
+
+        /// <summary>
+        /// Lowest-progress unfinished, uneliminated racer, or -1 when the
+        /// field is decided. Pure w.r.t. tracked state: the elimination
+        /// rule's testable core (see TrackerTests).
+        /// </summary>
+        public int FindLastActive()
+        {
+            int best = -1;
+            float bestProgress = float.MaxValue;
+            foreach (var r in _racers)
+            {
+                if (r.Finished || r.Eliminated || r.Transform == null) continue;
+                if (r.Progress < bestProgress) { bestProgress = r.Progress; best = r.Index; }
+            }
+            return best;
+        }
     }
 }
