@@ -62,7 +62,7 @@ namespace Apex.Editor
             Object.DestroyImmediate(tex);
         }
 
-        public static Texture2D Generate(int size, uint seed, Painter paint)
+        private static Texture2D Generate(int size, uint seed, Painter paint)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
             tex.wrapMode = TextureWrapMode.Repeat;
