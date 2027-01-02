@@ -20,6 +20,7 @@ namespace Apex.Editor
         Containers = 1 << 4,
         Warehouses = 1 << 5,
         Grandstands = 1 << 6,
+        Sakura = 1 << 7,
     }
 
     [Serializable]
@@ -87,7 +88,7 @@ namespace Apex.Editor
                 TunnelEndF = 0.53f,
                 Lamps = true,
                 LampSpacing = 25f,
-                Props = PropSet.Skyline,
+                Props = PropSet.Skyline | PropSet.Sakura,
                 PropSeed = 1337,
                 PropSpacing = 25f,
                 SkyGlow = true,

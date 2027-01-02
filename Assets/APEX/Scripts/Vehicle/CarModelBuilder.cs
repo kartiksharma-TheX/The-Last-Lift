@@ -70,6 +70,7 @@ namespace Apex.Vehicle
             public Material Taillight;
             public Material Underglow;
             public Material LedRed;
+            public Material Caliper;
         }
 
         // ---------------- specs: 8 classes, 8 silhouettes ----------------
@@ -455,13 +456,16 @@ namespace Apex.Vehicle
             {
                 float[] xs = { -0.45f, -0.15f, 0.15f, 0.45f };
                 for (int i = 0; i < 4; i++)
-                    AddPipe(tilt, "Exhaust" + i, mats.Trim, new Vector3(xs[i], exY, zR - 0.05f));
+                    AddPipe(tilt, "Exhaust" + i, mats.Trim, mats.Rim, mats.Tyre,
+                        new Vector3(xs[i], exY, zR - 0.05f));
             }
             else if (spec.ExhaustCount == 2)
             {
                 float x = spec.CenterExhaust ? 0.18f : tailWide * 0.5f - 0.35f;
-                AddPipe(tilt, "ExhaustL", mats.Trim, new Vector3(-x, exY, zR - 0.05f));
-                AddPipe(tilt, "ExhaustR", mats.Trim, new Vector3(x, exY, zR - 0.05f));
+                AddPipe(tilt, "ExhaustL", mats.Trim, mats.Rim, mats.Tyre,
+                    new Vector3(-x, exY, zR - 0.05f));
+                AddPipe(tilt, "ExhaustR", mats.Trim, mats.Rim, mats.Tyre,
+                    new Vector3(x, exY, zR - 0.05f));
             }
 
             // Spoiler anchor always exists (customization variant set Spoiler_*).
@@ -484,14 +488,48 @@ namespace Apex.Vehicle
             }
 
             if (spec.FrontSplitter)
+            {
                 AddBox(tilt, "Splitter", mats.Trim,
                     new Vector3(0, 0.14f, zF + 0.10f), new Vector3(tailWide * 0.96f, 0.08f, 0.45f));
+                // Dive-plane canards on the nose corners.
+                foreach (float side in new[] { -1f, 1f })
+                    AddBox(tilt, side < 0 ? "CanardL" : "CanardR", mats.Trim,
+                        new Vector3(side * (tailWide * 0.5f - 0.28f), 0.30f, zF + 0.02f),
+                        new Vector3(0.30f, 0.04f, 0.20f), -side * 18f);
+            }
             if (spec.ChromeBumpers)
             {
                 AddBox(tilt, "BumperF", mats.Rim,
                     new Vector3(0, 0.42f, zF + 0.06f), new Vector3(tailWide * 0.92f, 0.12f, 0.14f));
                 AddBox(tilt, "BumperR", mats.Rim,
                     new Vector3(0, 0.42f, zR - 0.06f), new Vector3(tailWide * 0.92f, 0.12f, 0.14f));
+            }
+
+            // Mirrors + shark-fin read off the glasshouse stations (#30).
+            if (spec.Glass != null && spec.Glass.Length > 0)
+            {
+                var shield = spec.Glass[spec.Glass.Length - 1];
+                float roofY = shield.YTop;
+                float roofZ = shield.Z;
+                foreach (var g in spec.Glass)
+                    if (g.YTop > roofY) { roofY = g.YTop; roofZ = g.Z; }
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    string tag = side < 0 ? "L" : "R";
+                    float mx = side * (shield.HalfTop + 0.10f);
+                    float my = shield.YBot + 0.18f;
+                    float mz = shield.Z - 0.25f;
+                    AddBox(tilt, "MirrorStalk" + tag, mats.Trim,
+                        new Vector3(side * (shield.HalfTop + 0.02f), my, mz),
+                        new Vector3(0.16f, 0.05f, 0.08f));
+                    AddBox(tilt, "Mirror" + tag, mats.Paint,
+                        new Vector3(mx, my + 0.03f, mz), new Vector3(0.20f, 0.12f, 0.10f));
+                    AddBox(tilt, "MirrorGlass" + tag, mats.Glass,
+                        new Vector3(mx, my + 0.03f, mz - 0.055f), new Vector3(0.16f, 0.09f, 0.02f));
+                }
+                AddBox(tilt, "AntennaFin", mats.Glass,
+                    new Vector3(0, roofY + 0.09f, roofZ - 0.2f),
+                    new Vector3(0.06f, 0.18f, 0.34f));
             }
 
             // Underglow plane (off by default; effects toggle it).
@@ -522,28 +560,66 @@ namespace Apex.Vehicle
             var pivots = new Transform[4];
             for (int i = 0; i < 4; i++)
             {
+                // Carrier steers, pivot spins: brake calipers stay put while
+                // discs + spokes rotate, like a real knuckle (#30).
+                var carrier = new GameObject("Carrier_" + ids[i]).transform;
+                carrier.SetParent(root);
+                carrier.localPosition = pos[i];
                 var pivot = new GameObject("Wheel_" + ids[i]).transform;
-                pivot.SetParent(root);
-                pivot.localPosition = pos[i];
-                var tyre = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                tyre.name = "Tyre";
-                tyre.transform.SetParent(pivot);
-                tyre.transform.localRotation = Quaternion.Euler(0, 0, 90f);
-                tyre.transform.localScale = new Vector3(
-                    spec.WheelRadius * 2f, spec.WheelWidth, spec.WheelRadius * 2f);
-                tyre.GetComponent<Renderer>().material = mats.Tyre;
-                Object.Destroy(tyre.GetComponent<Collider>());
-                var rim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                rim.name = "Rim_" + ids[i];
-                rim.transform.SetParent(pivot);
-                rim.transform.localRotation = Quaternion.Euler(0, 0, 90f);
-                float rimR = spec.WheelRadius * 1.12f;
-                rim.transform.localScale = new Vector3(rimR * 2f, spec.WheelWidth * 1.06f, rimR * 2f);
-                rim.GetComponent<Renderer>().material = mats.Rim;
-                Object.Destroy(rim.GetComponent<Collider>());
+                pivot.SetParent(carrier);
+                pivot.localPosition = Vector3.zero;
+                float wr = spec.WheelRadius;
+                float hw = spec.WheelWidth * 0.5f;
+                AddWheelDrum(pivot, "Tyre", mats.Tyre, Vector3.zero, wr, spec.WheelWidth);
+                float xFace = hw * 0.72f;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    string tag = side < 0 ? "L" : "R";
+                    // Dark dished face + 5 silver spokes + hub, both sides.
+                    AddWheelDrum(pivot, "Rim_" + ids[i] + "_Face" + tag, mats.Trim,
+                        new Vector3(side * xFace, 0f, 0f), wr * 0.70f, 0.03f);
+                    for (int k = 0; k < 5; k++)
+                    {
+                        var spoke = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        spoke.name = "Rim_" + ids[i] + "_Spoke" + tag + k;
+                        spoke.transform.SetParent(pivot);
+                        spoke.transform.localPosition = new Vector3(side * (xFace + 0.025f), 0f, 0f);
+                        spoke.transform.localRotation = Quaternion.Euler(k * 72f, 0f, 0f);
+                        spoke.transform.localScale = new Vector3(0.05f, wr * 1.24f, 0.09f);
+                        spoke.GetComponent<Renderer>().material = mats.Rim;
+                        Object.Destroy(spoke.GetComponent<Collider>());
+                    }
+                    AddWheelDrum(pivot, "Rim_" + ids[i] + "_Hub" + tag, mats.Rim,
+                        new Vector3(side * (xFace + 0.03f), 0f, 0f), wr * 0.16f, 0.07f);
+                    // Brake disc spins with the wheel, tucked behind the face.
+                    AddWheelDrum(pivot, "BrakeDisc_" + ids[i] + tag, mats.Tyre,
+                        new Vector3(side * hw * 0.30f, 0f, 0f), wr * 0.45f, 0.05f);
+                }
+                // Caliper rides the carrier: steers, never spins.
+                var cal = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                cal.name = "Caliper_" + ids[i];
+                cal.transform.SetParent(carrier);
+                cal.transform.localPosition = new Vector3(0f, wr * 0.40f, -wr * 0.24f);
+                cal.transform.localScale = new Vector3(hw * 1.1f, 0.13f, 0.17f);
+                cal.GetComponent<Renderer>().material = mats.Caliper;
+                Object.Destroy(cal.GetComponent<Collider>());
                 pivots[i] = pivot;
             }
             return pivots;
+        }
+
+        /// <summary>Axle-along-X drum (tyre, rim face, hub, brake disc).</summary>
+        private static void AddWheelDrum(Transform parent, string name, Material mat,
+            Vector3 localPos, float radius, float width)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = name;
+            go.transform.SetParent(parent);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(0, 0, 90f);
+            go.transform.localScale = new Vector3(radius * 2f, width, radius * 2f);
+            go.GetComponent<Renderer>().material = mat;
+            Object.Destroy(go.GetComponent<Collider>());
         }
 
         // ---------------- parts ----------------
@@ -559,12 +635,14 @@ namespace Apex.Vehicle
             return go;
         }
 
-        private static GameObject AddBox(Transform parent, string name, Material mat, Vector3 pos, Vector3 size)
+        private static GameObject AddBox(Transform parent, string name, Material mat,
+            Vector3 pos, Vector3 size, float yawDeg = 0f)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
             go.transform.SetParent(parent);
             go.transform.localPosition = pos;
+            go.transform.localRotation = Quaternion.Euler(0f, yawDeg, 0f);
             go.transform.localScale = size;
             go.GetComponent<Renderer>().material = mat;
             Object.Destroy(go.GetComponent<Collider>());
@@ -588,16 +666,29 @@ namespace Apex.Vehicle
             Object.Destroy(go.GetComponent<Collider>());
         }
 
-        private static void AddPipe(Transform parent, string name, Material mat, Vector3 pos)
+        private static void AddPipe(Transform parent, string name,
+            Material pipeMat, Material tipMat, Material boreMat, Vector3 pos)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = name;
+            var go = new GameObject(name);
             go.transform.SetParent(parent);
             go.transform.localPosition = pos;
-            go.transform.localRotation = Quaternion.Euler(90f, 0, 0);
-            go.transform.localScale = new Vector3(0.20f, 0.22f, 0.20f);
-            go.GetComponent<Renderer>().material = mat;
-            Object.Destroy(go.GetComponent<Collider>());
+            AddPipeDrum(go.transform, name + "_Pipe", pipeMat, Vector3.zero, 0.10f, 0.22f);
+            // Chrome tip ring + dark bore: exhausts read finished, not capped.
+            AddPipeDrum(go.transform, name + "_Tip", tipMat, new Vector3(0f, 0f, -0.10f), 0.115f, 0.07f);
+            AddPipeDrum(go.transform, name + "_Bore", boreMat, new Vector3(0f, 0f, -0.135f), 0.085f, 0.02f);
+        }
+
+        private static void AddPipeDrum(Transform parent, string name, Material mat,
+            Vector3 localPos, float radius, float length)
+        {
+            var drum = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            drum.name = name;
+            drum.transform.SetParent(parent);
+            drum.transform.localPosition = localPos;
+            drum.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+            drum.transform.localScale = new Vector3(radius * 2f, length, radius * 2f);
+            drum.GetComponent<Renderer>().material = mat;
+            Object.Destroy(drum.GetComponent<Collider>());
         }
     }
 }

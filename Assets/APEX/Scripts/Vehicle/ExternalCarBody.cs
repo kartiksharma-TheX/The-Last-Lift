@@ -56,9 +56,12 @@ namespace Apex.Vehicle
             var pivots = new Transform[4];
             for (int i = 0; i < 4; i++)
             {
+                var carrier = new GameObject("Carrier_" + ids[i]).transform;
+                carrier.SetParent(root);
+                carrier.localPosition = pos[i];
                 var pivot = new GameObject("Wheel_" + ids[i]).transform;
-                pivot.SetParent(root);
-                pivot.localPosition = pos[i];
+                pivot.SetParent(carrier);
+                pivot.localPosition = Vector3.zero;
                 if (wheelPrefab != null)
                 {
                     var wheel = Object.Instantiate(wheelPrefab, pivot);

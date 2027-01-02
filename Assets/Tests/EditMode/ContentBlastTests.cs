@@ -82,7 +82,7 @@ namespace Apex.Tests.EditMode
             Assert.IsNotNull(mesh.sharedMesh, "licensed mesh loaded");
             Assert.Greater(mesh.sharedMesh.vertexCount, 100, "real geometry");
             foreach (string id in new[] { "FL", "FR", "RL", "RR" })
-                Assert.IsNotNull(car.transform.Find("Wheel_" + id), "pivot " + id);
+                Assert.IsNotNull(car.transform.Find("Carrier_" + id + "/Wheel_" + id), "pivot " + id);
         }
 
         [Test]

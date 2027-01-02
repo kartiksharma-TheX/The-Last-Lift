@@ -4,6 +4,13 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
 
 ## [Unreleased]
 
+- 2027-01-02 — Phase 10 (#30) — Premium nature + car detail: gnarled
+  sakura avenue + groves + petal fall over Tokyo, cone-layer pines,
+  arched frond palms (box trees retired), blossom/frond/bark textures
+  with cutout foliage materials; carrier wheel rigs (spinning discs,
+  static calipers), 5-spoke rims, mirrors, shark fin, chrome exhaust
+  tips, canards; NatureTests (7) + trim tests (2); budgets 30 meshes,
+  x40 tris.
 - 2027-01-02 — Phase 9 (#27) — Content blast: 4 Kenney CC0 cars (mesh-
   override pipeline, roster 12), 4 tracks (Nordic/Amazon/NY/Volcano,
   career ch4) + procedural asphalt/ground detail textures (baked PNGs),

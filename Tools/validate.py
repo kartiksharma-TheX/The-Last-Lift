@@ -281,6 +281,8 @@ def main():
         "Assets/APEX/Scripts/Vehicle/ExternalCarBody.cs",
         "Assets/APEX/Scripts/Editor/TrackTextures.cs",
         "Assets/Tests/EditMode/ContentBlastTests.cs",
+        "Assets/APEX/Scripts/Editor/TrackNature.cs",
+        "Assets/Tests/EditMode/NatureTests.cs",
     ]
     missing_sys = [f for f in key_files if not os.path.isfile(os.path.join(ROOT, f))]
     check("systems:all-present", not missing_sys,
@@ -340,6 +342,33 @@ def main():
         check("systems:content-blast", ok, "kenney + menu_calm + ch4 + soundtrack + texengine")
     except Exception as ex:
         check("systems:content-blast", False, str(ex))
+
+    # 5b-v. Premium nature + car detail (#30): sakura avenue, tree v2,
+    # foliage textures/materials, carrier wheel rigs, mirrors/fin/tips.
+    try:
+        nat = rd("Assets/APEX/Scripts/Editor/TrackNature.cs")
+        artspec = rd("Assets/APEX/Scripts/Editor/TrackArtSpec.cs")
+        tex = rd("Assets/APEX/Scripts/Editor/TrackTextures.cs")
+        meshdata = rd("Assets/APEX/Scripts/Editor/TrackMeshData.cs")
+        props = rd("Assets/APEX/Scripts/Editor/TrackProps.cs")
+        cmb = rd("Assets/APEX/Scripts/Vehicle/CarModelBuilder.cs")
+        vc = rd("Assets/APEX/Scripts/Vehicle/VehicleController.cs")
+        xbody = rd("Assets/APEX/Scripts/Vehicle/ExternalCarBody.cs")
+        ok = all(k in nat for k in ["AddSakura", "BuildSakuraAvenue", "BuildPetalFall",
+                                    "AddPineV2", "AddPalmV2"])
+        ok = ok and "Sakura = 1 << 7" in artspec
+        ok = ok and "PropSet.Skyline | PropSet.Sakura" in artspec
+        ok = ok and all(k in tex for k in ["BlossomSprite", "FrondSprite", "PaintBark",
+                                           "blossom_sprite", "frond_sprite", "bark_detail"])
+        ok = ok and "Cutout(" in meshdata and "Blossom" in meshdata and "Frond" in meshdata
+        ok = ok and "BuildSakuraAvenue" in props and "PropsBlossom" in props
+        ok = ok and "AddPalm(" not in props and "AddPine(" not in props
+        ok = ok and all(k in cmb for k in ["Carrier_", "BrakeDisc_", "Caliper", "MirrorGlass",
+                                           "AntennaFin", "CanardL", "_Tip", "_Bore"])
+        ok = ok and "Carrier" in vc and "Carrier_" in xbody
+        check("systems:nature", ok, "sakura + tree-v2 + foliage mats + carrier rigs + trim")
+    except Exception as ex:
+        check("systems:nature", False, str(ex))
 
     # 5b. Procedural audio bank (#18): every consumer-facing clip exists,
     # the synth renders 22.05kHz mono, event stings subscribe, and the engine

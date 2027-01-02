@@ -63,6 +63,7 @@ namespace Apex.Tests.EditMode
                 Taillight = TestMat(Color.red),
                 Underglow = TestMat(Color.cyan),
                 LedRed = TestMat(Color.red),
+                Caliper = TestMat(Color.red),
             };
         }
 
@@ -203,6 +204,58 @@ namespace Apex.Tests.EditMode
         }
 
         [Test]
+        public void Wheels_Have_Spokes_Discs_And_Calipers()
+        {
+            // Carrier rig: discs + spokes spin on the pivot, the caliper
+            // rides the carrier (steers, never spins) — like a real knuckle.
+            foreach (var cls in AllClasses)
+            {
+                var root = BuildStyle(cls);
+                foreach (string id in new[] { "FL", "FR", "RL", "RR" })
+                {
+                    var carrier = root.transform.Find("Carrier_" + id);
+                    var pivot = root.transform.Find("Carrier_" + id + "/Wheel_" + id);
+                    Assert.IsNotNull(carrier, cls + " carrier " + id);
+                    Assert.AreEqual(10, CountNamed(pivot, "Rim_" + id + "_Spoke"),
+                        cls + " 5 spokes x2 sides " + id);
+                    Assert.AreEqual(2, CountNamed(pivot, "Rim_" + id + "_Face"),
+                        cls + " dished faces " + id);
+                    Assert.AreEqual(2, CountNamed(pivot, "BrakeDisc_" + id),
+                        cls + " brake discs " + id);
+                    Assert.AreEqual(1, CountNamed(carrier, "Caliper_"),
+                        cls + " caliper " + id);
+                }
+            }
+        }
+
+        [Test]
+        public void Body_Has_Mirrors_Fin_And_Finished_Exhausts()
+        {
+            foreach (var cls in AllClasses)
+            {
+                var root = BuildStyle(cls);
+                var tilt = root.transform.Find("BodyTilt");
+                Assert.IsNotNull(tilt.Find("MirrorL"), cls + " mirror L");
+                Assert.IsNotNull(tilt.Find("MirrorR"), cls + " mirror R");
+                Assert.IsNotNull(tilt.Find("MirrorGlassL"), cls + " mirror glass L");
+                Assert.IsNotNull(tilt.Find("AntennaFin"), cls + " shark fin");
+                // Every pipe gets a chrome tip + dark bore (EVs: no pipes).
+                var spec = CarModelBuilder.SpecFor(cls);
+                foreach (Transform child in tilt)
+                {
+                    if (!child.name.StartsWith("Exhaust")) continue;
+                    Assert.IsNotNull(child.Find(child.name + "_Tip"), cls + " tip");
+                    Assert.IsNotNull(child.Find(child.name + "_Bore"), cls + " bore");
+                }
+                if (spec.FrontSplitter)
+                {
+                    Assert.IsNotNull(tilt.Find("CanardL"), cls + " canard L");
+                    Assert.IsNotNull(tilt.Find("CanardR"), cls + " canard R");
+                }
+            }
+        }
+
+        [Test]
         public void Every_Style_Has_Core_Parts()
         {
             foreach (var cls in AllClasses)
@@ -215,10 +268,11 @@ namespace Apex.Tests.EditMode
                 Assert.IsNotNull(tilt.Find("HeadlightL"), cls + " headlight L");
                 Assert.IsNotNull(tilt.Find("HeadlightR"), cls + " headlight R");
                 Assert.IsNotNull(root.transform.Find("Underglow"), cls + " underglow");
-                Assert.IsNotNull(root.transform.Find("Wheel_FL"), cls + " wheel FL");
-                Assert.IsNotNull(root.transform.Find("Wheel_FR"), cls + " wheel FR");
-                Assert.IsNotNull(root.transform.Find("Wheel_RL"), cls + " wheel RL");
-                Assert.IsNotNull(root.transform.Find("Wheel_RR"), cls + " wheel RR");
+                foreach (string id in new[] { "FL", "FR", "RL", "RR" })
+                {
+                    Assert.IsNotNull(root.transform.Find("Carrier_" + id), cls + " carrier " + id);
+                    Assert.IsNotNull(root.transform.Find("Carrier_" + id + "/Wheel_" + id), cls + " wheel " + id);
+                }
             }
         }
 
@@ -244,10 +298,8 @@ namespace Apex.Tests.EditMode
                 var rb = carGo.GetComponent<Rigidbody>();
                 Assert.IsNotNull(rb, cls + " rigidbody");
                 Assert.AreEqual(data.MassKg, rb.mass, 0.01f, cls + " mass");
-                Assert.IsNotNull(carGo.transform.Find("Wheel_FL"), cls + " bound wheel FL");
-                Assert.IsNotNull(carGo.transform.Find("Wheel_FR"), cls + " bound wheel FR");
-                Assert.IsNotNull(carGo.transform.Find("Wheel_RL"), cls + " bound wheel RL");
-                Assert.IsNotNull(carGo.transform.Find("Wheel_RR"), cls + " bound wheel RR");
+                foreach (string id in new[] { "FL", "FR", "RL", "RR" })
+                    Assert.IsNotNull(carGo.transform.Find("Carrier_" + id + "/Wheel_" + id), cls + " bound wheel " + id);
 
                 var spec = CarModelBuilder.SpecFor(cls);
                 var col = carGo.GetComponent<BoxCollider>();

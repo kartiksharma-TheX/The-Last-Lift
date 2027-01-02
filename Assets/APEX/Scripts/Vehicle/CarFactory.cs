@@ -34,6 +34,7 @@ namespace Apex.Vehicle
                 Underglow = MakeEmissive("APEX_Underglow",
                     spec.LedSignature ? new Color(1f, 0.05f, 0.08f) : Color.cyan, 2f),
                 LedRed = MakeEmissive("APEX_LedSignature", new Color(1f, 0.02f, 0.05f), 2.5f),
+                Caliper = MakeMat("APEX_Caliper", new Color(0.75f, 0.06f, 0.06f), 0.2f, 0.5f),
             };
 
             // --- Body: licensed mesh when the roster says so, else procedural ---

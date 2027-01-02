@@ -77,10 +77,13 @@ namespace Apex.Tests.EditMode
                 Assert.Greater(report.LengthM, minLen, id + " length");
                 Assert.AreEqual(layout.HalfWidth * 2f, report.RoadWidthM, 0.01f, id + " width");
                 Assert.GreaterOrEqual(report.MeshCount, 8, id + " meshes");
-                Assert.LessOrEqual(report.MeshCount, 26, id + " mesh count sane");
+                // 30: blossom + frond + trunk buckets + petal volume (#30).
+                Assert.LessOrEqual(report.MeshCount, 30, id + " mesh count sane");
                 Assert.GreaterOrEqual(report.ColliderCount, 3, id + " colliders");
                 Assert.Greater(report.TriangleTotal, 8000, id + " non-empty");
-                Assert.Less(report.TriangleTotal, report.LengthM * 30f, id + " tri budget");
+                // x40: sakura avenues + tree v2 detail pass (#30); still a
+                // fraction of what a modern phone draws per frame.
+                Assert.Less(report.TriangleTotal, report.LengthM * 40f, id + " tri budget");
                 Assert.AreEqual(report.MeshCount, root.transform.childCount, id + " children");
 
                 var road = root.transform.Find("Road");

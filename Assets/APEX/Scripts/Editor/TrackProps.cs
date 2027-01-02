@@ -6,10 +6,10 @@ namespace Apex.Editor
 {
     /// <summary>
     /// Procedural theme dressing for tracks (#20): seeded trackside prop
-    /// scatter (palms/pines/rocks/containers/warehouses), skyline rings,
-    /// start grandstands, a drivable ground ribbon that follows the road
-    /// elevation, and flat water for coastal tracks. All chunky low-poly to
-    /// match the car art; every placement is seeded-deterministic.
+    /// scatter (sakura/palms/pines/rocks/containers/warehouses), skyline
+    /// rings, start grandstands, a drivable ground ribbon that follows the
+    /// road elevation, and flat water for coastal tracks. Trees are premium
+    /// procedural (TrackNature); every placement is seeded-deterministic.
     /// </summary>
     public static class TrackProps
     {
@@ -31,7 +31,18 @@ namespace Apex.Editor
             if ((spec.Props & PropSet.Skyline) != 0)
                 tris += BuildSkyline(root, mats, spec, center, samples);
 
-            tris += Scatter(root, mats, path, spec, length, half);
+            // Nature buckets are shared: the sakura avenue and the scatter
+            // merge into one blossom / trunk / frond mesh each (#30).
+            var blossom = new TrackMeshData();
+            var frond = new TrackMeshData();
+            var trunk = new TrackMeshData();
+            if ((spec.Props & PropSet.Sakura) != 0)
+                TrackNature.BuildSakuraAvenue(root, path, spec, half, blossom, trunk);
+
+            tris += Scatter(root, mats, path, spec, length, half, blossom, frond, trunk);
+            if (blossom.TriCount > 0) { Emit(root, "PropsBlossom", blossom, mats.Blossom, false); tris += blossom.TriCount; }
+            if (frond.TriCount > 0) { Emit(root, "PropsFrond", frond, mats.Frond, false); tris += frond.TriCount; }
+            if (trunk.TriCount > 0) { Emit(root, "PropsTrunk", trunk, mats.Trunk, false); tris += trunk.TriCount; }
 
             if ((spec.Props & PropSet.Grandstands) != 0)
                 tris += BuildGrandstands(root, mats, path, half);
@@ -157,10 +168,10 @@ namespace Apex.Editor
         // ---- Trackside scatter ----
 
         private static int Scatter(GameObject root, TrackMats mats, TrackPath path,
-            TrackArtSpec spec, float length, float half)
+            TrackArtSpec spec, float length, float half,
+            TrackMeshData blossom, TrackMeshData frond, TrackMeshData trunk)
         {
             var leaf = new TrackMeshData();
-            var trunk = new TrackMeshData();
             var rock = new TrackMeshData();
             var boxA = new TrackMeshData();
             var boxB = new TrackMeshData();
@@ -181,8 +192,10 @@ namespace Apex.Editor
                 pos.y = c.y - 3f;
                 float yaw = (float)rng.NextDouble() * 360f;
                 double roll = rng.NextDouble();
-                if ((spec.Props & PropSet.Palms) != 0 && roll < 0.4) AddPalm(leaf, trunk, pos, yaw, rng);
-                else if ((spec.Props & PropSet.Pines) != 0 && roll < 0.7) AddPine(leaf, trunk, pos, rng);
+                if ((spec.Props & PropSet.Sakura) != 0 && roll < 0.45)
+                    TrackNature.AddSakura(blossom, trunk, pos, yaw, rng);
+                else if ((spec.Props & PropSet.Palms) != 0 && roll < 0.4) TrackNature.AddPalmV2(frond, trunk, pos, yaw, rng);
+                else if ((spec.Props & PropSet.Pines) != 0 && roll < 0.7) TrackNature.AddPineV2(leaf, trunk, pos, rng);
                 else if ((spec.Props & PropSet.Containers) != 0 && roll < 0.6)
                 {
                     var bucket = placed % 3 == 0 ? boxA : (placed % 3 == 1 ? boxB : boxC);
@@ -191,41 +204,19 @@ namespace Apex.Editor
                 else if ((spec.Props & PropSet.Warehouses) != 0 && roll >= 0.6 && roll < 0.75)
                     AddWarehouse(house, pos, yaw);
                 else if ((spec.Props & PropSet.Rocks) != 0) AddRock(rock, pos, yaw, rng);
-                else if ((spec.Props & PropSet.Pines) != 0) AddPine(leaf, trunk, pos, rng);
-                else if ((spec.Props & PropSet.Palms) != 0) AddPalm(leaf, trunk, pos, yaw, rng);
+                else if ((spec.Props & PropSet.Pines) != 0) TrackNature.AddPineV2(leaf, trunk, pos, rng);
+                else if ((spec.Props & PropSet.Palms) != 0) TrackNature.AddPalmV2(frond, trunk, pos, yaw, rng);
                 placed++;
                 if (placed >= 220) break;
             }
             int tris = 0;
             if (leaf.TriCount > 0) { Emit(root, "PropsLeaf", leaf, mats.Leaf, false); tris += leaf.TriCount; }
-            if (trunk.TriCount > 0) { Emit(root, "PropsTrunk", trunk, mats.Trunk, false); tris += trunk.TriCount; }
             if (rock.TriCount > 0) { Emit(root, "PropsRock", rock, mats.Rock, false); tris += rock.TriCount; }
             if (boxA.TriCount > 0) { Emit(root, "PropsBoxA", boxA, mats.ContainerA, false); tris += boxA.TriCount; }
             if (boxB.TriCount > 0) { Emit(root, "PropsBoxB", boxB, mats.ContainerB, false); tris += boxB.TriCount; }
             if (boxC.TriCount > 0) { Emit(root, "PropsBoxC", boxC, mats.ContainerC, false); tris += boxC.TriCount; }
             if (house.TriCount > 0) { Emit(root, "PropsHouse", house, mats.Building, false); tris += house.TriCount; }
             return tris;
-        }
-
-        private static void AddPalm(TrackMeshData leaf, TrackMeshData trunk,
-            Vector3 pos, float yaw, System.Random rng)
-        {
-            float h = 6f + (float)rng.NextDouble() * 3f;
-            float lean = ((float)rng.NextDouble() - 0.5f) * 2f;
-            trunk.AddBox(pos + new Vector3(lean * 0.5f, h * 0.5f, 0f),
-                new Vector3(0.5f, h, 0.5f), yaw);
-            Vector3 top = pos + new Vector3(lean, h, 0f);
-            for (int f = 0; f < 4; f++)
-                leaf.AddBox(top + Up(0.2f), new Vector3(4.5f, 0.15f, 1.1f), yaw + f * 90f + 20f);
-        }
-
-        private static void AddPine(TrackMeshData leaf, TrackMeshData trunk,
-            Vector3 pos, System.Random rng)
-        {
-            float s = 0.8f + (float)rng.NextDouble() * 0.7f;
-            trunk.AddBox(pos + Up(1f * s), new Vector3(0.6f * s, 2f * s, 0.6f * s), 0f);
-            leaf.AddBox(pos + Up(3.2f * s), new Vector3(3.4f * s, 2.6f * s, 3.4f * s), 0f);
-            leaf.AddBox(pos + Up(5f * s), new Vector3(2.2f * s, 2f * s, 2.2f * s), 45f);
         }
 
         private static void AddRock(TrackMeshData rock, Vector3 pos, float yaw, System.Random rng)

@@ -256,7 +256,16 @@ namespace Apex.Vehicle
                 if (w == null) continue;
                 bool front = i < 2;
                 float yaw = front ? _steerVisual * _data.MaxSteerAngle : 0f;
-                w.localRotation = Quaternion.Euler(_wheelSpin * Mathf.Rad2Deg, yaw, 0f);
+                // Carrier rigs split steer (carrier) from spin (pivot) so
+                // brake calipers never rotate; legacy pivots keep combined.
+                var carrier = w.parent != null && w.parent.name.StartsWith("Carrier")
+                    ? w.parent : null;
+                if (carrier != null)
+                {
+                    w.localRotation = Quaternion.Euler(_wheelSpin * Mathf.Rad2Deg, 0f, 0f);
+                    carrier.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                }
+                else w.localRotation = Quaternion.Euler(_wheelSpin * Mathf.Rad2Deg, yaw, 0f);
             }
             if (_bodyTilt != null)
             {
