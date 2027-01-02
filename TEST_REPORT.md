@@ -53,6 +53,10 @@
 | 2027-01-02 | Unity EditMode | PASS — +9 new (#30: 7 Nature + 2 trim) | CI run 47 (`53319804101`): sakura structure/determinism, pine/palm bands, foliage textures/materials, Tokyo avenue + petals; spokes/discs/calipers, mirrors/fin/tips; budgets 30 meshes / x40 tris |
 | 2027-01-02 | Unity PlayMode | PASS — all suites green (carrier rigs) | CI run 47 (`53319804101`): handling/touch/audio green against split steer/spin wheel rigs; release `build-47` complete (APK 37MB + Win.zip 38MB) |
 | 2027-01-02 | Premium nature + detail (#30) | PASS | Tokyo sakura avenue + petal fall, tree v2 everywhere, cutout foliage, bark trunks; showroom car trim; licensed-hunt documented (nothing vendovable) |
+| 2027-01-02 | Unity import gate | FAIL→PASS (CS0246 + CS0103) | runs 49-50 failed at import: Volume lives in Core RP (missing asmdef ref) + lost _trauma field and GraphicsSettings using; fixed, refs validator-pinned |
+| 2027-01-02 | Unity EditMode | PASS — +7 new PostFx tests | CI run 51 (`53326238171`): URP assets generate/wire/idempotent, boot assign makes URP current, materials ARE URP/Lit, 3-override volumes, theme tuning, mappings, trauma clamp |
+| 2027-01-02 | Unity PlayMode | PASS — +3 new post/trauma tests | CI run 51 (`53326238171`): nitro→chroma/bloom, crash→trauma/pulse + decay, win→bloom swell; release `build-51` complete (APK 38MB + Win.zip 39MB) |
+| 2027-01-02 | Pipeline rescue + post (#31) | PASS | magenta era ends (URP asset generated pre-build, assigned at boot); per-theme bloom/vignette/chroma, state driver, camera trauma |
 | — | Device manual | NOT RUN | no devices attached |
 
 ## Coverage map (systems → tests)
@@ -75,6 +79,8 @@
 - Content blast → EditMode `ContentBlastTests` (licensed mesh resolve/build, KN mesh keys, detail-texture validity/determinism, material wiring) + PlayMode soundtrack-slot assertions.
 - Premium nature → EditMode `NatureTests` (mesh helpers, sakura/pine/palm structure, determinism, foliage textures/materials, Tokyo avenue + petal fall in full build).
 - Car trim → EditMode `CarModelBuilderTests` (spoke/disc/caliper counts per wheel, mirrors/fin/tips/canards per class, carrier hierarchy).
+- Render pipeline → EditMode `PostFxTests` (URP asset gen/wire/idempotence, boot assign makes URP current, materials ARE URP/Lit, adaptive post flag).
+- Cinematic post → EditMode mappings/theme-tuning/volume-structure + PlayMode `PostFxPlayTests` (nitro/crash/win behaviour, trauma decay).
 - Camera/Input → PlayMode smoke (no exceptions, settings persist).
 
 ## Known issues (honest list)
@@ -89,7 +95,11 @@
    licensed loops, race/boss/garage/victory music + detail textures are
    procedural (baked), clearly labelled.
 4. FPS unmeasured — no performance claims made.
-5. Release `build-18` carries a bare Windows exe (no `_Data` folder) — fixed
+5. URP assigns at boot on first frame (one-time shader hitch possible on
+   low-end devices); bloom look verified structurally only — device QA
+   pending. Pre-#31 builds rendered the 3D world magenta (no pipeline
+   asset); build-51+ is the first correct-rendering release.
+6. Release `build-18` carries a bare Windows exe (no `_Data` folder) — fixed
    from run 19+ by shipping the player as a zip.
 
 ## Manual checklist (first playable)
