@@ -2,7 +2,8 @@
     "name": "Apex.Editor",
     "rootNamespace": "Apex.Editor",
     "references": [
-        "Apex"
+        "Apex",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

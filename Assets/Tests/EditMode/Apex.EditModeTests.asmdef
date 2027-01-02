@@ -4,6 +4,7 @@
     "references": [
         "Apex",
         "Apex.Editor",
+        "Unity.RenderPipelines.Universal.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

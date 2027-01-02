@@ -63,6 +63,8 @@ namespace Apex.Editor
         {
             Debug.Log("[APEX] Build pipeline: importing data...");
             DataImporter.ImportAll();
+            Debug.Log("[APEX] Build pipeline: ensuring pipeline assets...");
+            PipelineSetup.EnsurePipelineAssets();
             Debug.Log("[APEX] Build pipeline: building scenes...");
             ApexProjectSetup.BuildAllScenes();
             ApplyPlayerSettings();

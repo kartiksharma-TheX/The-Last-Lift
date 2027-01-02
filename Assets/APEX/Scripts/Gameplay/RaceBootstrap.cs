@@ -73,6 +73,8 @@ namespace Apex.Gameplay
             // Camera + input + audio + weather.
             var raceCam = Apex.Camera.RaceCamera.Instance ?? FindObjectOfType<Apex.Camera.RaceCamera>();
             if (raceCam != null) raceCam.Follow(player);
+            var postFx = FindObjectOfType<Apex.Camera.RacePostFx>();
+            if (postFx != null) postFx.Follow(player);
             if (MobileInputManager.Instance != null) MobileInputManager.Instance.BindPlayer(player);
             var audioMgr = Audio.AudioManager.Instance;
             if (audioMgr != null)

@@ -174,8 +174,11 @@ def main():
             bad_balance.append(os.path.relpath(fp, ROOT) + " (parens)")
         if "namespace Apex" not in src:
             bad_ns.append(os.path.relpath(fp, ROOT))
-        rel = os.path.relpath(fp, ROOT)
-        if "UnityEditor" in src and "/Editor/" not in rel.replace(os.sep, "/"):
+        rel = os.path.relpath(fp, ROOT).replace(os.sep, "/")
+        # EditMode tests are editor-side by nature; PlayMode tests ship to
+        # devices, so UnityEditor stays banned there and in runtime code.
+        editor_side = "/Editor/" in rel or "/Tests/EditMode/" in rel
+        if "UnityEditor" in src and not editor_side:
             if "#if UNITY_EDITOR" not in src:
                 editor_leak.append(rel)
     try:
@@ -283,6 +286,12 @@ def main():
         "Assets/Tests/EditMode/ContentBlastTests.cs",
         "Assets/APEX/Scripts/Editor/TrackNature.cs",
         "Assets/Tests/EditMode/NatureTests.cs",
+        "Assets/APEX/Scripts/Core/PipelineBoot.cs",
+        "Assets/APEX/Scripts/Editor/PipelineSetup.cs",
+        "Assets/APEX/Scripts/Camera/RacePostFx.cs",
+        "Assets/APEX/Scripts/Editor/PostFxBuilder.cs",
+        "Assets/Tests/EditMode/PostFxTests.cs",
+        "Assets/Tests/PlayMode/PostFxPlayTests.cs",
     ]
     missing_sys = [f for f in key_files if not os.path.isfile(os.path.join(ROOT, f))]
     check("systems:all-present", not missing_sys,
@@ -369,6 +378,39 @@ def main():
         check("systems:nature", ok, "sakura + tree-v2 + foliage mats + carrier rigs + trim")
     except Exception as ex:
         check("systems:nature", False, str(ex))
+
+    # 5b-vi. Pipeline rescue + cinematic post (#31): URP assets generated
+    # pre-build, runtime assign at boot, per-theme volumes, trauma.
+    try:
+        boot = rd("Assets/APEX/Scripts/Core/PipelineBoot.cs")
+        pipeset = rd("Assets/APEX/Scripts/Editor/PipelineSetup.cs")
+        gm = rd("Assets/APEX/Scripts/Core/GameManager.cs")
+        build = rd("Assets/APEX/Scripts/Editor/ApexBuildScript.cs")
+        pfx = rd("Assets/APEX/Scripts/Editor/PostFxBuilder.cs")
+        rpfx = rd("Assets/APEX/Scripts/Camera/RacePostFx.cs")
+        rcam = rd("Assets/APEX/Scripts/Camera/RaceCamera.cs")
+        ebus = rd("Assets/APEX/Scripts/Core/EventBus.cs")
+        ok = all(k in boot for k in ["Pipeline/ApexURP", "QualitySettings.renderPipeline",
+                                     "IsUrpActive", "EnsureAssigned"])
+        ok = ok and all(k in pipeset for k in ["ApexRenderer.asset", "ApexURP.asset",
+                                               "m_RendererDataList", "RendererHasPostData"])
+        ok = ok and "PipelineBoot.EnsureAssigned" in gm
+        ok = ok and build.index("PipelineSetup.EnsurePipelineAssets") < build.index("BuildAllScenes")
+        ok = ok and all(k in pfx for k in ["VolumeProfile", "Bloom", "Vignette",
+                                           "ChromaticAberration", "renderPostProcessing"])
+        ok = ok and all(k in rpfx for k in ["ComputeChroma", "ComputeBloom", "ComputeVignette",
+                                            "CrashEvent", "RaceFinishedEvent"])
+        ok = ok and all(k in rcam for k in ["AddTrauma", "CrashEvent", "_trauma"])
+        ok = ok and "CrashEvent" in ebus
+        ok = ok and "BloomStrength" in specs and "VignetteStrength" in specs
+        ok = ok and "RacePostFx" in rd("Assets/APEX/Scripts/Gameplay/RaceBootstrap.cs")
+        apex_refs = json.loads(rd("Assets/APEX/Scripts/Apex.asmdef"))["references"]
+        ed_refs = json.loads(rd("Assets/APEX/Scripts/Editor/Apex.Editor.asmdef"))["references"]
+        ok = ok and "Unity.RenderPipelines.Universal.Runtime" in apex_refs
+        ok = ok and "Unity.RenderPipelines.Universal.Runtime" in ed_refs
+        check("systems:post", ok, "urp rescue + volumes + postfx + trauma + refs")
+    except Exception as ex:
+        check("systems:post", False, str(ex))
 
     # 5b. Procedural audio bank (#18): every consumer-facing clip exists,
     # the synth renders 22.05kHz mono, event stings subscribe, and the engine

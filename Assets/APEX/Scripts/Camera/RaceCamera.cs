@@ -39,12 +39,14 @@ namespace Apex.Camera
         {
             EventBus.Subscribe<NitroEvent>(OnNitro);
             EventBus.Subscribe<RaceFinishedEvent>(OnFinished);
+            EventBus.Subscribe<CrashEvent>(OnCrash);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<NitroEvent>(OnNitro);
             EventBus.Unsubscribe<RaceFinishedEvent>(OnFinished);
+            EventBus.Unsubscribe<CrashEvent>(OnCrash);
         }
 
         public void Follow(VehicleController target)
@@ -128,6 +130,20 @@ namespace Apex.Camera
 
         private void OnFinished(RaceFinishedEvent e) => _nitroOn = false;
 
+        // ---- Impact trauma (#31): crashes kick the camera, then settle ----
+
+        /// <summary>Current trauma 0..1 (tests).</summary>
+        public float Trauma => _trauma;
+
+        public void AddTrauma(float amount) =>
+            _trauma = Mathf.Clamp01(_trauma + Mathf.Max(0f, amount));
+
+        private void OnCrash(CrashEvent e)
+        {
+            if (_target != null && e.RacerIndex == _target.RacerIndex)
+                AddTrauma(Mathf.Clamp01(e.Impact / 40f));
+        }
+
         private void LateUpdate()
         {
             if (_target == null || _cam == null) return;
@@ -187,9 +203,11 @@ namespace Apex.Camera
             }
             Quaternion lookRot = Quaternion.LookRotation(lookPt - _cam.transform.position, Vector3.up);
 
-            // Seeded shake scaled by speed + nitro.
+            // Seeded shake scaled by speed + nitro + crash trauma.
+            _trauma = Mathf.Max(0f, _trauma - Time.deltaTime * 1.6f);
             float speed01 = data != null ? Mathf.Clamp01(_target.SpeedMs / data.TopSpeedMs) : 0.5f;
-            float shake = _shakeStrength * speed01 + (_nitroOn ? _shakeStrength : 0f);
+            float shake = _shakeStrength * speed01 + (_nitroOn ? _shakeStrength : 0f)
+                + _trauma * _trauma * 0.9f;
             float time = Time.time * 31f + _shakeSeed;
             Quaternion noise = Quaternion.Euler(
                 (Mathf.PerlinNoise(time, 0f) - 0.5f) * shake * 10f,

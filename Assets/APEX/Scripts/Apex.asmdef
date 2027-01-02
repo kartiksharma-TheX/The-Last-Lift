@@ -1,7 +1,9 @@
 {
     "name": "Apex",
     "rootNamespace": "Apex",
-    "references": [],
+    "references": [
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

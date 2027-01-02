@@ -28,6 +28,7 @@ namespace Apex.Core
 
         protected override void OnSingletonAwake()
         {
+            PipelineBoot.EnsureAssigned();
             Application.targetFrameRate = 60;
             QualityApplicator.ApplySaved();
         }

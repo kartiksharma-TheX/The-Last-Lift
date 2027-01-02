@@ -290,6 +290,12 @@ namespace Apex.Vehicle
                 Rb.velocity -= (-n) * intoWall * _data.CollisionSlowdown;
                 Rb.velocity *= 1f - Mathf.Clamp01(impact * 0.012f);
             }
+            EventBus.Publish(new CrashEvent
+            {
+                RacerIndex = RacerIndex,
+                Impact = impact,
+                Point = collision.contacts.Length > 0 ? collision.contacts[0].point : transform.position,
+            });
             var fx = GetComponent<VehicleEffects>();
             if (fx != null) fx.OnCollisionImpact(impact, collision.contacts[0].point);
             var audio = GetComponent<VehicleAudioBridge>();

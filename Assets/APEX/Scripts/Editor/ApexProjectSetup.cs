@@ -129,6 +129,7 @@ namespace Apex.Editor
             var cam = new GameObject("MenuCamera").AddComponent<UnityEngine.Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.02f, 0.02f, 0.04f);
+            PostFxBuilder.BuildCalm(cam);
             new GameObject("EventSystem").AddComponent<EventSystem>();
             var ui = new GameObject("UIManager").AddComponent<UIManager>();
             var menu = new GameObject("MainMenu").AddComponent<MainMenuController>();
@@ -147,6 +148,7 @@ namespace Apex.Editor
             cam.transform.position = new Vector3(0, 2f, -7f);
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.03f, 0.03f, 0.05f);
+            PostFxBuilder.BuildCalm(cam);
             var rig = new GameObject("ShowcaseRig");
             rig.transform.position = Vector3.zero;
             new GameObject("EventSystem").AddComponent<EventSystem>();
@@ -249,8 +251,9 @@ namespace Apex.Editor
             new GameObject("PoolManager").AddComponent<PoolManager>();
             new GameObject("MobileInputManager").AddComponent<MobileInputManager>();
             var raceCam = new GameObject("RaceCamera");
-            raceCam.AddComponent<UnityEngine.Camera>();
+            var raceCamera = raceCam.AddComponent<UnityEngine.Camera>();
             raceCam.AddComponent<Apex.Camera.RaceCamera>();
+            PostFxBuilder.BuildForRace(raceCamera, spec);
             new GameObject("EventSystem").AddComponent<EventSystem>();
 
             EditorSceneManager.SaveOpenScenes();

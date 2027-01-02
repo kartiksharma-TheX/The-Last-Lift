@@ -61,6 +61,8 @@ namespace Apex.Editor
         public float WaterLevel;
         public Vector3 SunAngles;
         public string DefaultWeather;
+        public float BloomStrength;
+        public float VignetteStrength;
 
         public static TrackArtSpec Tokyo()
         {
@@ -101,6 +103,8 @@ namespace Apex.Editor
                 WaterLevel = -2f,
                 SunAngles = new Vector3(50f, -30f, 0f),
                 DefaultWeather = "clear_night",
+                BloomStrength = 0.75f,
+                VignetteStrength = 0.32f,
             };
         }
 
@@ -132,6 +136,8 @@ namespace Apex.Editor
             s.GroundSurface = SurfaceType.Sand;
             s.SunAngles = new Vector3(60f, -30f, 0f);
             s.DefaultWeather = "clear_day";
+            s.BloomStrength = 0.4f;
+            s.VignetteStrength = 0.22f;
             return s;
         }
 
@@ -165,6 +171,8 @@ namespace Apex.Editor
             s.GroundSurface = SurfaceType.Snow;
             s.SunAngles = new Vector3(55f, 20f, 0f);
             s.DefaultWeather = "snow";
+            s.BloomStrength = 0.45f;
+            s.VignetteStrength = 0.24f;
             return s;
         }
 
@@ -198,6 +206,8 @@ namespace Apex.Editor
             s.WaterLevel = -2f;
             s.SunAngles = new Vector3(15f, -60f, 0f);
             s.DefaultWeather = "sunset";
+            s.BloomStrength = 0.55f;
+            s.VignetteStrength = 0.26f;
             return s;
         }
 
@@ -269,6 +279,8 @@ namespace Apex.Editor
             s.WaterLevel = -2f;
             s.SunAngles = new Vector3(35f, -40f, 0f);
             s.DefaultWeather = "golden_hour";
+            s.BloomStrength = 0.55f;
+            s.VignetteStrength = 0.26f;
             return s;
         }
 
@@ -333,6 +345,8 @@ namespace Apex.Editor
             s.GroundSurface = SurfaceType.Grass;
             s.SunAngles = new Vector3(60f, -30f, 0f);
             s.DefaultWeather = "clear_day";
+            s.BloomStrength = 0.4f;
+            s.VignetteStrength = 0.22f;
             return s;
         }
 
@@ -401,6 +415,8 @@ namespace Apex.Editor
             s.WaterLevel = -4f;
             s.SunAngles = new Vector3(65f, -20f, 0f);
             s.DefaultWeather = "fog";
+            s.BloomStrength = 0.45f;
+            s.VignetteStrength = 0.24f;
             return s;
         }
 
@@ -436,6 +452,8 @@ namespace Apex.Editor
             s.GroundSurface = SurfaceType.Concrete;
             s.SunAngles = new Vector3(25f, -70f, 0f);
             s.DefaultWeather = "golden_hour";
+            s.BloomStrength = 0.55f;
+            s.VignetteStrength = 0.26f;
             return s;
         }
 

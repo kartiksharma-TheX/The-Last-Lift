@@ -52,6 +52,7 @@ namespace Apex.Core
     public struct LapEvent { public int RacerIndex; public int Lap; public float LapTime; public bool IsBest; }
     public struct PositionEvent { public int[] Order; }
     public struct NitroEvent { public int RacerIndex; public bool Active; public bool IsShockwave; }
+    public struct CrashEvent { public int RacerIndex; public float Impact; public Vector3 Point; }
     public struct DriftEvent { public int RacerIndex; public bool Drifting; public float Score; }
     public struct EliminationEvent { public int RacerIndex; public int Remaining; }
     public struct RaceFinishedEvent { public int[] Order; public float[] Times; public bool PlayerWon; }

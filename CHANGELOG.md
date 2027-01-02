@@ -4,6 +4,12 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
 
 ## [Unreleased]
 
+- 2027-01-02 — Phase 11 (#31) — Render pipeline rescue + cinematic
+  post: URP package was installed but no pipeline asset existed, so the
+  3D world rendered magenta — PipelineSetup now generates the URP asset
+  pre-build and PipelineBoot assigns it at boot; per-theme URP Volume
+  (bloom/vignette/chroma), RacePostFx nitro/drift/crash/win driver,
+  CrashEvent + camera trauma; PostFxTests (7) + PostFxPlayTests (3).
 - 2027-01-02 — Phase 10 (#30) — Premium nature + car detail: gnarled
   sakura avenue + groves + petal fall over Tokyo, cone-layer pines,
   arched frond palms (box trees retired), blossom/frond/bark textures
