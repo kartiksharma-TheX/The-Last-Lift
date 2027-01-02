@@ -46,6 +46,10 @@
 | 2027-01-02 | World expansion (#20) | PASS | 8 playable tracks, 10 weather presets, career ch2/ch3, 8 baked scenes; distinct themes, tri budgets |
 | 2027-01-02 | Presentation II (#21) | PASS | pooled VFX (smoke/sparks/confetti/skidmarks), nitro flames, intro/win camera orbits, UI fades, minimap |
 | 2027-01-02 | Free assets (#19) | PASS | Inspector → Resources → synth resolution; 1GB APK budget gate added to verify-android |
+| 2027-01-02 | Unity import gate | FAIL→PASS (CS0426 + CS0051) | runs 43-44 failed at import: `CarModelBuilder.BodySpec` is namespace-level (not nested) + `TrackTextures.Generate` exposed a private delegate type; one-line fixes each; CI emits Unity errors as annotations |
+| 2027-01-02 | Unity EditMode | PASS — +5 new ContentBlast tests | CI run 45 (`53314671201`): Kenney meshes resolve + licensed car builds, roster KN mesh keys, detail textures valid/deterministic, materials wired; roster/track counts 8→12 |
+| 2027-01-02 | Unity PlayMode | PASS — soundtrack slots + 12-car handling | CI run 45 (`53314671201`): licensed menu loop, boss/garage/victory synth slots, per-track mix; drift ladder incl. KN cars (KN-04 grips at 75); release `build-45` complete (APK 37MB + Win.zip 38MB) |
+| 2027-01-02 | Content blast (#27) | PASS | 12 cars (4 Kenney CC0 via mesh override), 12 tracks + career ch4, baked asphalt/ground detail textures, 4 composed synth tracks + CC-BY menu loop |
 | — | Device manual | NOT RUN | no devices attached |
 
 ## Coverage map (systems → tests)
@@ -65,6 +69,7 @@
 - UI navigation → PlayMode button-exists + clickable tests.
 - Procedural audio → EditMode `SynthTests` (validity/clipping/seam/determinism/character/tempo/stings) + PlayMode `AudioTests` (music, stings, volumes, per-car voices).
 - Free-licensed assets → EditMode `FreeAssetsTests` (22 SFX + 2 fonts + 3 licenses) + PlayMode real-clip event assertions (countdown/win/lose/lap/reward/horn/pause/ignition/crowd).
+- Content blast → EditMode `ContentBlastTests` (licensed mesh resolve/build, KN mesh keys, detail-texture validity/determinism, material wiring) + PlayMode soundtrack-slot assertions.
 - Camera/Input → PlayMode smoke (no exceptions, settings persist).
 
 ## Known issues (honest list)
@@ -74,8 +79,10 @@
    Mitigation: repo validator runs locally; every push runs full CI.
 2. Scenes/prefabs are builder-generated; device runtime is the next real
    verification. Mitigation: builder validation + PlayMode smoke tests.
-3. Vehicle bodies are original procedural art (8 class styles, first-final);
-   textures/audio clips still procedural/placeholder stand-ins, clearly labelled.
+3. Vehicle bodies are original procedural art (8 class styles, first-final)
+   + 4 licensed Kenney CC0 bodies via mesh override; SFX/menu music are
+   licensed loops, race/boss/garage/victory music + detail textures are
+   procedural (baked), clearly labelled.
 4. FPS unmeasured — no performance claims made.
 5. Release `build-18` carries a bare Windows exe (no `_Data` folder) — fixed
    from run 19+ by shipping the player as a zip.
