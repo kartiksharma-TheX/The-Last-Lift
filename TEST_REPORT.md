@@ -38,6 +38,9 @@
 | 2027-01-02 | Unity EditMode | PASS — +9 new synth tests | CI run 33 (`53287503469`): 15/15 original clips valid, no clipping/DC, seamless loops, deterministic synthesis, per-car character, tempo math |
 | 2027-01-02 | Unity PlayMode | PASS — +5 new audio tests | CI run 33 (`53287503469`): music + countdown/win/lose/drop/chime stings fire, volumes apply, per-car engine/skid/wind/nitro track state; release `build-33` complete (APK 33MB + Win.zip 34MB) |
 | 2027-01-02 | Procedural audio (#18) | PASS | race fully audible (music, engines incl. EV, skid, event stings); licensed-clip override slots; garage menu-music entry |
+| 2027-01-02 | Unity EditMode | PASS — +4 new free-asset tests | CI run 35 (`53294775720`): 22 CC0 SFX + 2 OFL fonts load, license texts ship, Chakra Petch UI default (regular + bold) |
+| 2027-01-02 | Unity PlayMode | PASS — audio real-clip flip | CI run 35 (`53294775720`): countdown/win/lose/lap/reward/horn/pause/ignition/crowd play licensed samples, synth fallback intact, drift whoosh; release `build-35` complete (APK 33MB + Win.zip 34MB) |
+| 2027-01-02 | Free assets (#19) | PASS | Inspector → Resources → synth resolution; 1GB APK budget gate added to verify-android |
 | — | Device manual | NOT RUN | no devices attached |
 
 ## Coverage map (systems → tests)
@@ -56,6 +59,7 @@
 - Garage/Customization/Upgrades → PlayMode select/apply/persist tests.
 - UI navigation → PlayMode button-exists + clickable tests.
 - Procedural audio → EditMode `SynthTests` (validity/clipping/seam/determinism/character/tempo/stings) + PlayMode `AudioTests` (music, stings, volumes, per-car voices).
+- Free-licensed assets → EditMode `FreeAssetsTests` (22 SFX + 2 fonts + 3 licenses) + PlayMode real-clip event assertions (countdown/win/lose/lap/reward/horn/pause/ignition/crowd).
 - Camera/Input → PlayMode smoke (no exceptions, settings persist).
 
 ## Known issues (honest list)
