@@ -3,6 +3,7 @@
     "rootNamespace": "Apex.Tests.PlayMode",
     "references": [
         "Apex",
+        "Unity.RenderPipelines.Core.Runtime",
         "UnityEngine.TestRunner"
     ],
     "includePlatforms": [],

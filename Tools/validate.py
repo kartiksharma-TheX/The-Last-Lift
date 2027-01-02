@@ -408,6 +408,8 @@ def main():
         ed_refs = json.loads(rd("Assets/APEX/Scripts/Editor/Apex.Editor.asmdef"))["references"]
         ok = ok and "Unity.RenderPipelines.Universal.Runtime" in apex_refs
         ok = ok and "Unity.RenderPipelines.Universal.Runtime" in ed_refs
+        ok = ok and "Unity.RenderPipelines.Core.Runtime" in apex_refs
+        ok = ok and "Unity.RenderPipelines.Core.Runtime" in ed_refs
         check("systems:post", ok, "urp rescue + volumes + postfx + trauma + refs")
     except Exception as ex:
         check("systems:post", False, str(ex))
