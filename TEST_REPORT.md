@@ -23,6 +23,9 @@
 | 2027-01-01 | Unity EditMode | PASS — 17/17 | CI run 20 (`53173337104`), blocking job green, XML verified |
 | 2027-01-01 | Unity EditMode | PASS — all green incl. 3 new Tokyo builder tests | CI run 22 (`53179840217`), blocking job green, XML verified |
 | 2027-01-01 | Unity PlayMode | PASS — 4/4 | CI run 22 (`53179840217`), blocking job green, XML verified |
+| 2027-01-01 | Unity EditMode | PASS — +16 new (8 Tracker, 5 AIRange, 3 Rules) | CI run 25 (`53253176004`), blocking job green under hardened gate (zero-test + CS-error detection) |
+| 2027-01-01 | Unity PlayMode | PASS — +1 new 6-car grid end-to-end | CI run 25 (`53253176004`), blocking job green; release `build-25` complete (APK 33MB + Win.zip 34MB) |
+| 2027-01-01 | CI gate (#17) | PASS | run 24 proved zero-test XML slipped old gate; gate now fails on `testcasecount=0` + `error CS`, verified by run 25 |
 | 2027-01-01 | Tokyo art (#7) | PASS | road/barriers/tunnel/gantry/skyline build in CI, meshes + colliders asserted by tests, release `build-22` complete |
 | 2027-01-01 | Android build | PASS | CI run 18, APK 33 MB, `verify-android` green |
 | 2027-01-01 | Windows build | PASS | CI run 18, player + `_Data` green (ships as zip from run 19+) |
@@ -33,7 +36,8 @@
 - SaveSystem → EditMode `SaveTests` + validator JSON check.
 - RewardsCalculator → EditMode `RewardsTests` (deterministic tables).
 - NitroSystem → EditMode `NitroMathTests` + PlayMode burn/recharge.
-- RacePositionTracker → EditMode projection tests + PlayMode laps/anti-cut.
+- RacePositionTracker → EditMode `TrackerTests` (grid seed, phantom/sequential/forward-only gates, clean/cut laps, positions, elimination, wrong-way, sprint) + PlayMode laps/anti-cut.
+- RaceManager/grid → PlayMode `GridRaceTests` (6-car 6-personality launch, countdown→GO, spread, distinct positions).
 - AIDriver tuning → EditMode `AIRangeTests` (all params within fair bounds).
 - RaceManager flows → PlayMode per-mode smoke tests.
 - Garage/Customization/Upgrades → PlayMode select/apply/persist tests.
