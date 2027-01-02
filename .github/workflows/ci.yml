@@ -139,7 +139,20 @@ jobs:
             -batchmode -nographics -quit -projectPath /project \
             -executeMethod Apex.Editor.DataImporter.ImportAll \
             -logFile /project/unity-import.log 2>&1 | tee docker-import.log
-          grep -E "Data import complete" unity-import.log
+          grep -E "Data import complete" unity-import.log || {
+            echo "DIAGNOSTICS: import grep failed; Unity errors as annotations:"
+            if [ -f unity-import.log ]; then
+              ( grep -iE "error CS[0-9]+|Exception|error:" unity-import.log || true ) | head -n 8 | while IFS= read -r line; do
+                esc=$(printf '%s' "$line" | sed -e 's/%/%25/g' | head -c 1200)
+                echo "::error::UNITY-IMPORT::$esc"
+              done
+              echo "--- unity-import.log tail ---"
+              tail -n 25 unity-import.log || true
+            else
+              echo "::error::UNITY-IMPORT::unity-import.log missing (docker/unity never wrote it)"
+            fi
+            exit 1
+          }
       - name: Run EditMode tests
         continue-on-error: true
         env:
@@ -276,7 +289,20 @@ jobs:
             -batchmode -nographics -quit -projectPath /project \
             -executeMethod Apex.Editor.DataImporter.ImportAll \
             -logFile /project/unity-import.log 2>&1 | tee docker-import.log
-          grep -E "Data import complete" unity-import.log
+          grep -E "Data import complete" unity-import.log || {
+            echo "DIAGNOSTICS: import grep failed; Unity errors as annotations:"
+            if [ -f unity-import.log ]; then
+              ( grep -iE "error CS[0-9]+|Exception|error:" unity-import.log || true ) | head -n 8 | while IFS= read -r line; do
+                esc=$(printf '%s' "$line" | sed -e 's/%/%25/g' | head -c 1200)
+                echo "::error::UNITY-IMPORT::$esc"
+              done
+              echo "--- unity-import.log tail ---"
+              tail -n 25 unity-import.log || true
+            else
+              echo "::error::UNITY-IMPORT::unity-import.log missing (docker/unity never wrote it)"
+            fi
+            exit 1
+          }
       - name: Build APK in Unity container (Phoenix-exact licence flow)
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -383,7 +409,20 @@ jobs:
             -batchmode -nographics -quit -projectPath /project \
             -executeMethod Apex.Editor.DataImporter.ImportAll \
             -logFile /project/unity-import.log 2>&1 | tee docker-import.log
-          grep -E "Data import complete" unity-import.log
+          grep -E "Data import complete" unity-import.log || {
+            echo "DIAGNOSTICS: import grep failed; Unity errors as annotations:"
+            if [ -f unity-import.log ]; then
+              ( grep -iE "error CS[0-9]+|Exception|error:" unity-import.log || true ) | head -n 8 | while IFS= read -r line; do
+                esc=$(printf '%s' "$line" | sed -e 's/%/%25/g' | head -c 1200)
+                echo "::error::UNITY-IMPORT::$esc"
+              done
+              echo "--- unity-import.log tail ---"
+              tail -n 25 unity-import.log || true
+            else
+              echo "::error::UNITY-IMPORT::unity-import.log missing (docker/unity never wrote it)"
+            fi
+            exit 1
+          }
       - name: Build Windows player in Unity container
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
