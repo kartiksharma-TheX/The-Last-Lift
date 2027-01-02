@@ -50,6 +50,9 @@
 | 2027-01-02 | Unity EditMode | PASS — +5 new ContentBlast tests | CI run 45 (`53314671201`): Kenney meshes resolve + licensed car builds, roster KN mesh keys, detail textures valid/deterministic, materials wired; roster/track counts 8→12 |
 | 2027-01-02 | Unity PlayMode | PASS — soundtrack slots + 12-car handling | CI run 45 (`53314671201`): licensed menu loop, boss/garage/victory synth slots, per-track mix; drift ladder incl. KN cars (KN-04 grips at 75); release `build-45` complete (APK 37MB + Win.zip 38MB) |
 | 2027-01-02 | Content blast (#27) | PASS | 12 cars (4 Kenney CC0 via mesh override), 12 tracks + career ch4, baked asphalt/ground detail textures, 4 composed synth tracks + CC-BY menu loop |
+| 2027-01-02 | Unity EditMode | PASS — +9 new (#30: 7 Nature + 2 trim) | CI run 47 (`53319804101`): sakura structure/determinism, pine/palm bands, foliage textures/materials, Tokyo avenue + petals; spokes/discs/calipers, mirrors/fin/tips; budgets 30 meshes / x40 tris |
+| 2027-01-02 | Unity PlayMode | PASS — all suites green (carrier rigs) | CI run 47 (`53319804101`): handling/touch/audio green against split steer/spin wheel rigs; release `build-47` complete (APK 37MB + Win.zip 38MB) |
+| 2027-01-02 | Premium nature + detail (#30) | PASS | Tokyo sakura avenue + petal fall, tree v2 everywhere, cutout foliage, bark trunks; showroom car trim; licensed-hunt documented (nothing vendovable) |
 | — | Device manual | NOT RUN | no devices attached |
 
 ## Coverage map (systems → tests)
@@ -70,6 +73,8 @@
 - Procedural audio → EditMode `SynthTests` (validity/clipping/seam/determinism/character/tempo/stings) + PlayMode `AudioTests` (music, stings, volumes, per-car voices).
 - Free-licensed assets → EditMode `FreeAssetsTests` (22 SFX + 2 fonts + 3 licenses) + PlayMode real-clip event assertions (countdown/win/lose/lap/reward/horn/pause/ignition/crowd).
 - Content blast → EditMode `ContentBlastTests` (licensed mesh resolve/build, KN mesh keys, detail-texture validity/determinism, material wiring) + PlayMode soundtrack-slot assertions.
+- Premium nature → EditMode `NatureTests` (mesh helpers, sakura/pine/palm structure, determinism, foliage textures/materials, Tokyo avenue + petal fall in full build).
+- Car trim → EditMode `CarModelBuilderTests` (spoke/disc/caliper counts per wheel, mirrors/fin/tips/canards per class, carrier hierarchy).
 - Camera/Input → PlayMode smoke (no exceptions, settings persist).
 
 ## Known issues (honest list)
