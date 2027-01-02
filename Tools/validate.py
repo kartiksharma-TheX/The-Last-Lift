@@ -177,6 +177,21 @@ def main():
     except Exception as ex:
         check("csharp:handheld-guarded", False, str(ex))
     check("csharp:brace-balance", not bad_balance, "; ".join(bad_balance) if bad_balance else "ok")
+    # Unqualified Camera.* inside Apex.* namespaces resolves to Apex.Camera
+    # (CS0234, run-36 era): runtime code must say UnityEngine.Camera.
+    bad_cam = []
+    for fp in cs_files:
+        rel = os.path.relpath(fp, ROOT)
+        if "/Editor/" in rel.replace(os.sep, "/") or "/Tests/" in rel.replace(os.sep, "/"):
+            continue
+        src = open(fp, encoding="utf-8").read()
+        for i, line in enumerate(src.split("\n"), 1):
+            code = line.split("//")[0]
+            if "UnityEngine.Camera" in code or "RaceCamera" in code or "Apex.Camera" in code:
+                continue
+            if re.search(r"(?<![\w.])Camera\s*\.", code):
+                bad_cam.append(f"{rel}:{i}")
+    check("csharp:camera-qualified", not bad_cam, "; ".join(bad_cam) if bad_cam else "ok")
     check("csharp:namespace", not bad_ns, "; ".join(bad_ns) if bad_ns else "ok")
     check("csharp:no-editor-leak", not editor_leak, "; ".join(editor_leak) if editor_leak else "ok")
 

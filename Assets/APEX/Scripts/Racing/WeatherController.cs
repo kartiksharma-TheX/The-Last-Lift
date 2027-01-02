@@ -163,9 +163,9 @@ namespace Apex.Racing
         private void Update()
         {
             // The fall volume follows the camera so coverage never runs out.
-            if (_fall != null && _fall.isPlaying && Camera.main != null)
+            if (_fall != null && _fall.isPlaying && UnityEngine.Camera.main != null)
             {
-                var pos = Camera.main.transform.position;
+                var pos = UnityEngine.Camera.main.transform.position;
                 _fall.transform.position = new Vector3(pos.x, pos.y + 10f, pos.z);
             }
         }
