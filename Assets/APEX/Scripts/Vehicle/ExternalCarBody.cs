@@ -17,7 +17,7 @@ namespace Apex.Vehicle
         }
 
         public static CarModelBuilder.BuiltCar Build(Transform root, Transform tilt,
-            CarModelBuilder.BodySpec spec, string meshId, string wheelMeshId)
+            BodySpec spec, string meshId, string wheelMeshId)
         {
             var built = new CarModelBuilder.BuiltCar();
             var bodyPrefab = Resources.Load<GameObject>("CarMeshes/" + meshId);
