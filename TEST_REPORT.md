@@ -26,6 +26,9 @@
 | 2027-01-01 | Unity EditMode | PASS — +16 new (8 Tracker, 5 AIRange, 3 Rules) | CI run 25 (`53253176004`), blocking job green under hardened gate (zero-test + CS-error detection) |
 | 2027-01-01 | Unity PlayMode | PASS — +1 new 6-car grid end-to-end | CI run 25 (`53253176004`), blocking job green; release `build-25` complete (APK 33MB + Win.zip 34MB) |
 | 2027-01-01 | CI gate (#17) | PASS | run 24 proved zero-test XML slipped old gate; gate now fails on `testcasecount=0` + `error CS`, verified by run 25 |
+| 2027-01-01 | Unity PlayMode | PASS — +8 new mode-matrix tests, all 13 modes | CI run 27 (`53255785076`): circuit/sprint orders, time-trial best, 2 eliminations, rush bonus+expiry, drift/nitro targets, reward payout; release `build-27` complete (APK 33MB + Win.zip 34MB) |
+| 2027-01-01 | Unity EditMode | PASS — +8 new car-body tests | CI run 29 (`53259860857`): 8 original class bodies valid, distinct, tri-budgeted, trim-correct; factory cars drive-ready |
+| 2027-01-01 | Vehicle art (#8) | PASS | 8 original bodies incl. NOIR ECLIPSE flagship ship in `build-29` (APK 33MB + Win.zip 34MB); all PlayMode suites green against new factory |
 | 2027-01-01 | Tokyo art (#7) | PASS | road/barriers/tunnel/gantry/skyline build in CI, meshes + colliders asserted by tests, release `build-22` complete |
 | 2027-01-01 | Android build | PASS | CI run 18, APK 33 MB, `verify-android` green |
 | 2027-01-01 | Windows build | PASS | CI run 18, player + `_Data` green (ships as zip from run 19+) |
@@ -52,8 +55,8 @@
    Mitigation: repo validator runs locally; every push runs full CI.
 2. Scenes/prefabs are builder-generated; device runtime is the next real
    verification. Mitigation: builder validation + PlayMode smoke tests.
-3. Vehicle models/textures/audio clips not yet sourced — procedural/placeholder
-   stand-ins only, clearly labelled.
+3. Vehicle bodies are original procedural art (8 class styles, first-final);
+   textures/audio clips still procedural/placeholder stand-ins, clearly labelled.
 4. FPS unmeasured — no performance claims made.
 5. Release `build-18` carries a bare Windows exe (no `_Data` folder) — fixed
    from run 19+ by shipping the player as a zip.
@@ -62,4 +65,6 @@
 
 Project opens 0 errors · menu navigates · garage selects · countdown runs ·
 car drives on touch · nitro + drift work · AI finishes · positions correct ·
+results + rewards · save persists after restart · pause/resume · 30 FPS base.
+rect ·
 results + rewards · save persists after restart · pause/resume · 30 FPS base.
