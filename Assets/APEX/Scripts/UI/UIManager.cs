@@ -83,6 +83,7 @@ namespace Apex.UI
         public void Back()
         {
             if (_history.Count == 0) return;
+            Audio.AudioManager.Instance?.UiBack();
             string prev = _history.Pop();
             if (!string.IsNullOrEmpty(_current) && _byId.TryGetValue(_current, out var cur))
                 cur.Root.SetActive(false);

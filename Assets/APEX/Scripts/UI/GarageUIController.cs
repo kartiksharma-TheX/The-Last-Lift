@@ -134,7 +134,12 @@ namespace Apex.UI
                 var btn = UiFactory.MkButton(_upgradeParent, $"Up_{cat}", label, null, 30);
                 UiFactory.FitHeight(btn.GetComponent<RectTransform>(), 92f);
                 if (owned != null && lvl < 5)
-                    btn.onClick.AddListener(() => { garage.BuyUpgrade(spec.VehicleId, cat); Refresh(); });
+                    btn.onClick.AddListener(() =>
+                    {
+                        if (garage.BuyUpgrade(spec.VehicleId, cat)) Audio.AudioManager.Instance?.UiConfirm();
+                        else Audio.AudioManager.Instance?.UiError();
+                        Refresh();
+                    });
             }
         }
 

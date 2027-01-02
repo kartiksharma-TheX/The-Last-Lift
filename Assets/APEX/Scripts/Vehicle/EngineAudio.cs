@@ -27,9 +27,14 @@ namespace Apex.Vehicle
 
         private float _baseHz = 70f, _topHz = 320f;
         private int _lastGear = 1;
+        private bool _wasDrifting;
+        private AudioClip _crashA, _crashB, _slide;
 
         /// <summary>Impact power of the last thud (tests + debugging).</summary>
         public float LastThudPower { get; private set; } = -1f;
+
+        /// <summary>Drift-initiate whooshes played (tests + debugging).</summary>
+        public int SlidePlays { get; private set; }
 
         private void Awake()
         {
@@ -48,6 +53,10 @@ namespace Apex.Vehicle
                 _oneShotSource = go.AddComponent<AudioSource>();
             }
             _oneShotSource.spatialBlend = 0.6f;
+            // Free CC0 samples; synth thud covers when missing (#19).
+            _crashA = Resources.Load<AudioClip>("Audio/SFX/car_crash-1");
+            _crashB = Resources.Load<AudioClip>("Audio/SFX/car_crash-2");
+            _slide = Resources.Load<AudioClip>("Audio/SFX/slide");
         }
 
         private AudioSource EnsureLoopVoice(string name, AudioSource existing, AudioClip clip)
@@ -119,6 +128,14 @@ namespace Apex.Vehicle
             _skidSource.volume = Mathf.MoveTowards(_skidSource.volume, skidTarget, Time.deltaTime * 3f);
             _skidSource.pitch = 0.9f + _car.SpeedMs * 0.004f;
 
+            // Drift-initiate whoosh on the rising edge.
+            if (_car.IsDrifting && !_wasDrifting && _oneShotSource != null)
+            {
+                if (_slide != null) _oneShotSource.PlayOneShot(_slide, 0.5f);
+                SlidePlays++;
+            }
+            _wasDrifting = _car.IsDrifting;
+
             // Wind rises with speed; nitro roar only while burning.
             float windTarget = Mathf.Clamp01((_car.SpeedKmh - 60f) / 200f) * 0.35f;
             _windSource.volume = Mathf.MoveTowards(_windSource.volume, windTarget, Time.deltaTime * 2f);
@@ -131,8 +148,13 @@ namespace Apex.Vehicle
             if (_oneShotSource == null || impact < 4f) return;
             float power = Mathf.Clamp01(impact / 30f);
             LastThudPower = power;
-            uint seed = (uint)(Time.frameCount * 2654435761u + 7u);
-            _oneShotSource.PlayOneShot(SynthEngine.Thud(power, seed), 0.7f);
+            var crash = (Time.frameCount & 1) == 0 ? _crashA : _crashB;
+            if (crash != null) _oneShotSource.PlayOneShot(crash, 0.4f + power * 0.5f);
+            else
+            {
+                uint seed = (uint)(Time.frameCount * 2654435761u + 7u);
+                _oneShotSource.PlayOneShot(SynthEngine.Thud(power, seed), 0.7f);
+            }
         }
 
         private void PlayShiftBlip()

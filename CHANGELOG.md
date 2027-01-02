@@ -4,6 +4,11 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
 
 ## [Unreleased]
 
+- 2027-01-02 — Phase 8 (#19) — Free-asset presentation I: CC0 SFX pack
+  (countdown, win/lose, checkpoint, coin, UI, crash, horn, ignition,
+  crowd) + OFL Chakra Petch UI font wired with synth/Legacy fallbacks;
+  new reward/wrong-way/pause stings, drift whoosh, garage confirm/error,
+  credits + manifest attribution, FreeAssetsTests (4) + AudioTests flip.
 - 2027-01-02 — Phase Audio (#18) — First-final procedural audio: original
   SynthEngine bank (per-car engines incl. EV whine, skid/wind/nitro loops,
   impact thuds, UI/countdown/win/lose/chime stings, composed 90BPM menu +

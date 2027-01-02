@@ -72,7 +72,7 @@ namespace Apex.Editor
             // ---------- CREDITS ----------
             var credScr = UiFactory.MkPanel(canvas.transform, "Screen_Credits", UiFactory.PanelSolid);
             var credText = UiFactory.MkText(credScr.transform, "Body",
-                "APEX: WORLD TOUR\n\nAn original arcade racing game.\nCode, design, data and procedural\nplaceholders by the APEX team.\n\nFinal vehicle art, music and SFX\narrive in later phases;\nsee ASSET_MANIFEST.md.\n\nBuilt with Unity 6 + URP.",
+                "APEX: WORLD TOUR\n\nAn original arcade racing game.\nCode, design, data, vehicle bodies,\ntrack and synth audio by the APEX team.\n\nThird-party (free licenses):\nChakra Petch font (OFL, Google Fonts),\nSFX (CC0, loocnguyn),\ncar/crowd SFX (CC0, OGA via npm),\nsee ASSET_MANIFEST.md.\n\nBuilt with Unity 6 + URP.",
                 40, UiFactory.TextWhite);
             UiFactory.Place(credText.rectTransform, new Vector2(0, 0), new Vector2(1, 1),
                 new Vector2(60, 200), new Vector2(-60, -60));

@@ -332,6 +332,9 @@ jobs:
           unzip -l "$APK" | grep -q "lib/arm64-v8a/libil2cpp.so" && echo "arm64 libil2cpp: OK"
           sha256sum "$APK" | tee dist/SHA256SUMS
           echo "$APK $(stat -c%s "$APK") bytes" | tee dist/sizes.txt
+          BYTES=$(stat -c%s "$APK")
+          if [ "$BYTES" -gt 1073741824 ]; then echo "APK OVER 1GB BUDGET: $BYTES bytes" && exit 1; fi
+          echo "size budget (<1GB): OK"
           echo "entries: $(unzip -l "$APK" | tail -n 1)"
       - uses: actions/upload-artifact@v4
         with:

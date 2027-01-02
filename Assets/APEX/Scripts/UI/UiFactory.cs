@@ -66,11 +66,12 @@ namespace Apex.UI
         }
 
         public static Text MkText(Transform parent, string name, string content,
-            int size, Color color, TextAnchor align = TextAnchor.MiddleCenter)
+            int size, Color color, TextAnchor align = TextAnchor.MiddleCenter,
+            bool bold = false)
         {
             var rt = Full(parent, name);
             var t = rt.gameObject.AddComponent<Text>();
-            EnsureFont(t);
+            EnsureFont(t, bold);
             t.text = content;
             t.fontSize = size;
             t.color = color;
@@ -91,7 +92,8 @@ namespace Apex.UI
             var colors = btn.colors;
             colors.pressedColor = Accent;
             btn.colors = colors;
-            var t = MkText(rt, "Label", label, fontSize, TextWhite);
+            var t = MkText(rt, "Label", label, fontSize, TextWhite,
+                TextAnchor.MiddleCenter, true);
             t.raycastTarget = false;
             if (onClick != null) btn.onClick.AddListener(onClick);
             return btn;
@@ -147,10 +149,14 @@ namespace Apex.UI
             le.flexibleHeight = 0;
         }
 
-        public static void EnsureFont(Text t)
+        /// <summary>
+        /// Default typeface: OFL Chakra Petch (#19), LegacyRuntime fallback.
+        /// </summary>
+        public static void EnsureFont(Text t, bool bold = false)
         {
             if (t.font != null) return;
-            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.font = Resources.Load<Font>(bold ? "Fonts/ChakraPetch-Bold" : "Fonts/ChakraPetch-SemiBold")
+                ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
     }
 }

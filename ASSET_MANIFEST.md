@@ -24,19 +24,30 @@ Every third-party asset must be listed here before use. No entry = not used.
 | Track Racer body | Original (procedural) | APEX team | Original — all rights held | — | TR-01 Circuit Falke R | — |
 | Concept Wedge body | Original (procedural) | APEX team | Original — all rights held | — | CX-01 Mirage X | — |
 | Classic GT body | Original (procedural) | APEX team | Original — all rights held | — | CL-01 Heritage GT 72 | — |
+| Chakra Petch Bold + SemiBold | https://github.com/google/fonts (ofl/chakrapetch) | Juan Bruce / Pablo Impallari | OFL 1.1 (in-repo OFL.txt) | OFL text + credits screen | All UI text (bold titles, semi body) | None (2 of 12 weights) |
+| UI/result/world SFX ×17 (wav) | https://github.com/loocnguyn/awesome-free-game-sounds | loocnguyn | CC0 1.0 (in-repo LICENSE-CC0-afgs) | Voluntary credit in credits screen | countdown, win/lose/game-over, checkpoint, achievement, level-up, coin, UI clicks, slide, rain-loop (reserved: weather) | None (17 of 120 files, original names kept) |
+| Car/crowd SFX ×5 (mp3) | npm game-sound-effects (opengameart/ subset; decoded from base64) | various OGA authors via Chris Wu pack | CC0 1.0 asserted by pack (in-repo LICENSE); freesound/ subset EXCLUDED (mixed licences) | Pack credit in credits screen | car_crash ×2, car_horn, car_start, applause | Base64→mp3 decode only |
 
-No external models, textures, shaders, music or SFX have been integrated at
-this stage. All code and all vehicle bodies are original. The factory rename
-(`PlaceholderCarFactory` → `CarFactory`) marks the bodies as first-final art;
-remaining placeholders (if any) are labelled in-scene and in `TEST_REPORT.md`.
+External models, textures, shaders and music remain unintegrated: all code,
+vehicle bodies, track, sky, textures and music are original/procedural. The
+factory rename (`PlaceholderCarFactory` → `CarFactory`) marks the bodies as
+first-final art. Third-party SFX/fonts above are the only exceptions, each
+with its licence text in-repo next to the files.
 
 ## Research queue (sourcing requires Unity + licence verification)
 
-- CC0 vehicle reference meshes (sourcing candidates, unverified — do not ship
-  until each licence is confirmed and logged above).
-- CC0 PBR road/asphalt textures, HDRI skies for reflections only.
-- OFL fonts for UI; original icon set preferred.
-- Original or licensed music/SFX; procedural engine synth is the fallback.
+- ~~CC0 vehicle reference meshes~~ REJECTED 2027-01-02: GitHub-reachable
+  packs are GLB-only (need a glTF importer package) or unverified mirrors;
+  procedural bodies stay for style coherence.
+- ~~CC0 PBR road/asphalt textures, HDRI skies~~ PROCEDURAL 2027-01-02:
+  AllSkyFree is Asset Store-EULA (not redistributable via GitHub); road
+  noise + night-sky shader are generated in code to match the neon look.
+- ~~OFL fonts for UI~~ DONE 2027-01-02: Chakra Petch (see table).
+- Licensed music: no clean GitHub/npm source found (MacLeod/Incompetech on
+  blocked hosts, BoxCat repo is website-only); synth loops stay primary.
+  Drop licensed loops at `Resources/Audio/Music/{menu,race}.mp3` — the
+  manager prefers them automatically. win-long.wav reserved: championship.
+- rain-loop.wav reserved: Phase 7 weather ambience.
 
 ## Visual direction note
 

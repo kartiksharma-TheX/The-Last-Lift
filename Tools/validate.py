@@ -224,6 +224,7 @@ def main():
         "Assets/Tests/PlayMode/ModeMatrixTests.cs",
         "Assets/APEX/Scripts/Audio/SynthEngine.cs",
         "Assets/Tests/EditMode/SynthTests.cs",
+        "Assets/Tests/EditMode/FreeAssetsTests.cs",
         "Assets/Tests/PlayMode/AudioTests.cs",
         "Assets/APEX/Scripts/Apex.asmdef",
         "Assets/APEX/Scripts/Editor/Apex.Editor.asmdef",
@@ -252,7 +253,24 @@ def main():
     except Exception as ex:
         check("audio:synth-bank", False, str(ex))
 
-    # 5c. Test assemblies must reference the game assembly (else CS0234) and
+    # 5c. Free-licensed asset pack (#19): fonts + SFX present with license
+    # texts, manager resolves via Resources, UI defaults to the OFL font.
+    try:
+        fonts = os.listdir(os.path.join(ROOT, "Assets/APEX/Resources/Fonts"))
+        sfx = os.listdir(os.path.join(ROOT, "Assets/APEX/Resources/Audio/SFX"))
+        ok = sum(1 for f in fonts if f.endswith(".ttf")) == 2 and "OFL.txt" in fonts
+        ok = ok and sum(1 for f in sfx if f.endswith(".wav")) == 17
+        ok = ok and sum(1 for f in sfx if f.endswith(".mp3")) == 5
+        ok = ok and "LICENSE-CC0-afgs" in sfx and "LICENSE-npm-game-sound-effects" in sfx
+        mgr = rd("Assets/APEX/Scripts/Audio/AudioManager.cs")
+        ui = rd("Assets/APEX/Scripts/UI/UiFactory.cs")
+        ok = ok and "Audio/SFX/" in mgr and "Audio/Music/" in mgr
+        ok = ok and "Fonts/ChakraPetch-Bold" in ui and "Fonts/ChakraPetch-SemiBold" in ui
+        check("assets:free-pack", ok, "2 fonts + 22 sfx + 3 licenses, wired")
+    except Exception as ex:
+        check("assets:free-pack", False, str(ex))
+
+    # 5d. Test assemblies must reference the game assembly (else CS0234) and
     # the PlayMode suite must NOT be Editor-only (else it runs as EditMode).
     try:
         edit = json.loads(rd("Assets/Tests/EditMode/Apex.EditModeTests.asmdef"))
@@ -311,6 +329,8 @@ def main():
         check("ci:test-gate-detects-compile-errors",
               'testcasecount="[1-9]' in ci_code and "error CS[0-9]+" in ci_code,
               "zero-test and CS-error gate present")
+        check("ci:apk-size-budget", "1073741824" in ci and "OVER 1GB BUDGET" in ci,
+              "verify-android fails past 1GB")
         for script in ["Tools/unity_entrypoint.sh", "Tools/ci_probe_image.sh"]:
             fp = os.path.join(ROOT, script)
             check(f"ci:script-{os.path.basename(script)}",

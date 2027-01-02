@@ -10,9 +10,10 @@ using Apex.Vehicle;
 namespace Apex.Tests.PlayMode
 {
     /// <summary>
-    /// Proves the game is fully audible (#18): music plays, every race event
-    /// triggers its sting, volumes apply from settings, and per-car voices
-    /// (engine pitch, skid, wind, nitro, thuds) track live car state.
+    /// Proves the game plays its free-licensed samples (#19): real countdown,
+    /// win/lose, lap, reward, UI, crash, horn, ignition and crowd sounds fire
+    /// on their events (synth stays as the fallback layer), volumes apply,
+    /// and per-car voices track live car state.
     /// </summary>
     public class AudioTests
     {
@@ -79,6 +80,7 @@ namespace Apex.Tests.PlayMode
             BuildAudio();
             yield return null;
 
+            // Music: no licensed loops committed, synth still covers.
             _audio.PlayMenuMusic();
             var musicA = VoiceOf(_audio.gameObject, "MusicA");
             var musicB = VoiceOf(_audio.gameObject, "MusicB");
@@ -87,28 +89,59 @@ namespace Apex.Tests.PlayMode
             _audio.PlayRaceMusic();
             Assert.AreSame(SynthEngine.RaceMusic(), _audio.LastPlayedClip, "synth race loop");
 
-            var voice = _audio.UiClick();
-            Assert.IsNotNull(voice, "click voice");
-            Assert.IsNotNull(voice.clip, "click clip");
+            // UI voices use the free pack.
+            Assert.AreEqual("click-soft", _audio.UiClick().clip.name, "click");
+            Assert.AreEqual("confirm", _audio.UiConfirm().clip.name, "confirm");
+            Assert.AreEqual("cancel", _audio.UiBack().clip.name, "back");
+            Assert.AreEqual("error", _audio.UiError().clip.name, "error");
 
+            // Countdown: ignition on the first tick, real tick + GO.
             EventBus.Publish(new CountdownTickEvent { Value = 3, IsGo = false });
-            Assert.AreSame(SynthEngine.Beep(440f, 0.25f), _audio.LastPlayedClip, "count beep");
+            Assert.IsTrue(_audio.PlayedClipNames.Contains("car_start-1"), "ignition");
+            Assert.IsTrue(_audio.PlayedClipNames.Contains("countdown-tick"), "tick");
             EventBus.Publish(new CountdownTickEvent { Value = 0, IsGo = true });
-            Assert.AreSame(SynthEngine.Beep(880f, 0.4f), _audio.LastPlayedClip, "GO beep");
+            Assert.AreEqual("countdown-go", _audio.LastPlayedClip.name, "GO");
 
+            // Finish: win layers the crowd, lose stands alone.
             EventBus.Publish(new RaceFinishedEvent { PlayerWon = true });
-            Assert.AreSame(SynthEngine.WinSting(), _audio.LastPlayedClip, "win sting");
+            Assert.IsTrue(_audio.PlayedClipNames.Contains("win-short"), "win sting");
+            Assert.IsTrue(_audio.PlayedClipNames.Contains("applause-1"), "crowd");
             EventBus.Publish(new RaceFinishedEvent { PlayerWon = false });
-            Assert.AreSame(SynthEngine.LoseSting(), _audio.LastPlayedClip, "lose sting");
+            Assert.AreEqual("lose", _audio.LastPlayedClip.name, "lose sting");
 
+            // Elimination: rivals chime, the player gets the game-over.
             EventBus.Publish(new EliminationEvent { RacerIndex = 2, Remaining = 2 });
-            Assert.AreSame(SynthEngine.DropSting(), _audio.LastPlayedClip, "elimination drop");
+            Assert.AreEqual("achievement", _audio.LastPlayedClip.name, "rival drop");
+            EventBus.Publish(new EliminationEvent { RacerIndex = 0, Remaining = 2 });
+            Assert.AreEqual("game-over", _audio.LastPlayedClip.name, "player out");
 
-            var before = _audio.LastPlayedClip;
+            // Laps: AI silent, player checkpoints, best laps fanfare.
+            int before = _audio.PlayedClipNames.Count;
             EventBus.Publish(new LapEvent { RacerIndex = 1, Lap = 1, LapTime = 60f });
-            Assert.AreSame(before, _audio.LastPlayedClip, "AI laps stay silent");
-            EventBus.Publish(new LapEvent { RacerIndex = 0, Lap = 1, LapTime = 60f, IsBest = true });
-            Assert.AreSame(SynthEngine.Chime(), _audio.LastPlayedClip, "player lap chimes");
+            Assert.AreEqual(before, _audio.PlayedClipNames.Count, "AI laps stay silent");
+            EventBus.Publish(new LapEvent { RacerIndex = 0, Lap = 1, LapTime = 60f });
+            Assert.AreEqual("checkpoint", _audio.LastPlayedClip.name, "player lap");
+            EventBus.Publish(new LapEvent { RacerIndex = 0, Lap = 2, LapTime = 55f, IsBest = true });
+            Assert.AreEqual("level-up", _audio.LastPlayedClip.name, "best lap");
+
+            // Rewards coin out; empty payouts stay silent.
+            before = _audio.PlayedClipNames.Count;
+            EventBus.Publish(new RewardEvent { Credits = 500, Xp = 50, Reason = "win" });
+            Assert.AreEqual("coin-gold", _audio.LastPlayedClip.name, "reward coin");
+            EventBus.Publish(new RewardEvent { Credits = 0, Xp = 10, Reason = "xp" });
+            Assert.AreEqual(before + 1, _audio.PlayedClipNames.Count, "no coin without credits");
+
+            // Wrong-way horns while active only.
+            EventBus.Publish(new WrongWayEvent { Active = true });
+            Assert.AreEqual("car_horn-1", _audio.LastPlayedClip.name, "horn");
+            EventBus.Publish(new WrongWayEvent { Active = false });
+            Assert.AreEqual("car_horn-1", _audio.LastPlayedClip.name, "no second horn");
+
+            // Pause clunks, resume clicks.
+            EventBus.Publish(new PauseEvent { Paused = true });
+            Assert.AreEqual("click-hard", _audio.LastPlayedClip.name, "pause");
+            EventBus.Publish(new PauseEvent { Paused = false });
+            Assert.AreEqual("click-soft", _audio.LastPlayedClip.name, "resume");
         }
 
         [UnityTest]
@@ -158,6 +191,7 @@ namespace Apex.Tests.PlayMode
             BuildAudio();
             var car = BuildCar("ST-02", new Vector3(0, 0.5f, 0));
             yield return new WaitForSeconds(0.5f);
+            var bridge = car.GetComponent<VehicleAudioBridge>();
             var skid = VoiceOf(car.gameObject, "SkidVoice");
             var wind = VoiceOf(car.gameObject, "WindVoice");
             var nitro = VoiceOf(car.gameObject, "NitroVoice");
@@ -169,10 +203,11 @@ namespace Apex.Tests.PlayMode
             Assert.AreEqual(0f, skid.volume, 0.01f, "no skid while gripping");
             float windCruise = wind.volume;
 
-            // Handbrake slide: skid bed swells.
+            // Handbrake slide: skid bed swells + whoosh on initiate.
             car.Input = new VehicleController.InputState { Throttle = 0.2f, Steer = 1f, Handbrake = true };
             yield return new WaitForSeconds(0.8f);
             Assert.Greater(skid.volume, 0.2f, "skid swells while drifting");
+            Assert.Greater(bridge.SlidePlays, 0, "drift-initiate whoosh");
 
             // Wind follows speed.
             car.Input = new VehicleController.InputState { Throttle = 0.3f };
