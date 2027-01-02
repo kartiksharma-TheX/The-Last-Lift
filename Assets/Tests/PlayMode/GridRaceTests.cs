@@ -107,7 +107,7 @@ namespace Apex.Tests.PlayMode
                 slot.rotation = Quaternion.LookRotation(tan);
                 slots.Add(slot);
 
-                var carGo = PlaceholderCarFactory.BuildCar(data, i == 0);
+                var carGo = CarFactory.BuildCar(data, i == 0);
                 _trash.Add(carGo);
                 var car = carGo.GetComponent<VehicleController>();
                 _cars.Add(car);

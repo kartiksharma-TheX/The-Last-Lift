@@ -16,11 +16,19 @@ Every third-party asset must be listed here before use. No entry = not used.
 
 | Asset | Source | Creator | Licence | Attribution | Use | Modifications |
 |---|---|---|---|---|---|---|
-| *(none yet)* | — | — | — | — | — | — |
+| Street Coupe body | Original (procedural) | APEX team | Original — all rights held | — | ST-01 Apex Swift S | — |
+| Drift Coupe body | Original (procedural) | APEX team | Original — all rights held | — | ST-02 Kaze R-Tune | — |
+| Mid-Engine Super body | Original (procedural) | APEX team | Original — all rights held | — | SP-01 Veltro GTS | — |
+| Electric Sedan body | Original (procedural) | APEX team | Original — all rights held | — | SP-02 Magnate S Volt | — |
+| NOIR ECLIPSE Hyper body | Original (procedural) | APEX team | Original — all rights held | — | HY-01 flagship | — |
+| Track Racer body | Original (procedural) | APEX team | Original — all rights held | — | TR-01 Circuit Falke R | — |
+| Concept Wedge body | Original (procedural) | APEX team | Original — all rights held | — | CX-01 Mirage X | — |
+| Classic GT body | Original (procedural) | APEX team | Original — all rights held | — | CL-01 Heritage GT 72 | — |
 
 No external models, textures, shaders, music or SFX have been integrated at
-this stage. All code is original. Placeholder/procedural stand-ins are labelled
-as such in-scene and in `TEST_REPORT.md`; they are never presented as final.
+this stage. All code and all vehicle bodies are original. The factory rename
+(`PlaceholderCarFactory` → `CarFactory`) marks the bodies as first-final art;
+remaining placeholders (if any) are labelled in-scene and in `TEST_REPORT.md`.
 
 ## Research queue (sourcing requires Unity + licence verification)
 

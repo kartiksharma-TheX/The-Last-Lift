@@ -63,7 +63,7 @@ namespace Apex.Garage
             if (selected.Value == null) return;
 
             if (_showcase != null) Destroy(_showcase);
-            _showcase = PlaceholderCarFactory.BuildCar(selected.Value, true);
+            _showcase = CarFactory.BuildCar(selected.Value, true);
             _showcase.transform.SetParent(_rig);
             _showcase.transform.localPosition = Vector3.zero;
             _showcase.transform.localRotation = Quaternion.Euler(0, -25f, 0);

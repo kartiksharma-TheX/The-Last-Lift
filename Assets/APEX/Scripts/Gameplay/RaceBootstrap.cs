@@ -44,7 +44,7 @@ namespace Apex.Gameplay
             string carId = save.Garage.SelectedVehicleId;
             var spec = vehicles.Find(carId) ?? vehicles.Vehicles[0];
             var owned = save.Garage.Owned.Find(o => o.VehicleId == spec.VehicleId);
-            var playerGo = PlaceholderCarFactory.BuildCar(spec, true);
+            var playerGo = CarFactory.BuildCar(spec, true);
             var player = playerGo.GetComponent<VehicleController>();
             GarageManager.ApplyUpgradesToCar(player, owned);
             Customization.CustomizationManager.Instance?.ApplyToCar(playerGo, owned);
@@ -60,7 +60,7 @@ namespace Apex.Gameplay
             {
                 AIRivalData rival = ResolveRival(config, rivals, i);
                 var aiSpec = vehicles.Find(rival.VehicleId) ?? vehicles.Vehicles[0];
-                var aiGo = PlaceholderCarFactory.BuildCar(aiSpec, false);
+                var aiGo = CarFactory.BuildCar(aiSpec, false);
                 var aiCar = aiGo.GetComponent<VehicleController>();
                 var driver = aiGo.AddComponent<AIDriver>();
                 driver.Configure(rival, path, player, skill * (0.92f + 0.08f * ((i % 3) / 2f)), rubber);

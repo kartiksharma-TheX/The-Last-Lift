@@ -22,6 +22,10 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   ModeMatrixTests: all 13 modes driven end-to-end in PlayMode (orders,
   eliminations, clocks, drift/nitro targets, reward payout) and a
   RivalShowdown rewards NRE fix (null RivalIds).
+- 2027-01-01 — Phase 5 (#8) — Original vehicle art: CarModelBuilder lofts 8
+  class-distinct bodies (Street/Tuned/Super/Electric/Hyper-NOIR-Eclipse/
+  Track/Concept/Classic) with trim, lights, aero; factory renamed
+  PlaceholderCarFactory -> CarFactory; 8 builder tests added.
 - 2027-01-01 — Phase 3 (#7) — Tokyo Neon District art pass: procedural
   road ribbon, markings, barrier walls with cyan/magenta neon crowns,
   start gantry + banner, checkpoint gates, drive-through tunnel, street
