@@ -39,7 +39,8 @@
 - RacePositionTracker → EditMode `TrackerTests` (grid seed, phantom/sequential/forward-only gates, clean/cut laps, positions, elimination, wrong-way, sprint) + PlayMode laps/anti-cut.
 - RaceManager/grid → PlayMode `GridRaceTests` (6-car 6-personality launch, countdown→GO, spread, distinct positions).
 - AIDriver tuning → EditMode `AIRangeTests` (all params within fair bounds).
-- RaceManager flows → PlayMode per-mode smoke tests.
+- RaceManager flows → PlayMode `ModeMatrixTests` (all 13 modes end-to-end).
+- Rewards payout → PlayMode victory-to-credits assertion + EditMode `RewardsTests`.
 - Garage/Customization/Upgrades → PlayMode select/apply/persist tests.
 - UI navigation → PlayMode button-exists + clickable tests.
 - Audio/Camera/Input → PlayMode smoke (no exceptions, settings persist).
