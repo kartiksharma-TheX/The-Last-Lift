@@ -35,6 +35,9 @@
 | 2027-01-01 | Tokyo art (#7) | PASS | road/barriers/tunnel/gantry/skyline build in CI, meshes + colliders asserted by tests, release `build-22` complete |
 | 2027-01-01 | Android build | PASS | CI run 18, APK 33 MB, `verify-android` green |
 | 2027-01-01 | Windows build | PASS | CI run 18, player + `_Data` green (ships as zip from run 19+) |
+| 2027-01-02 | Unity EditMode | PASS — +9 new synth tests | CI run 33 (`53287503469`): 15/15 original clips valid, no clipping/DC, seamless loops, deterministic synthesis, per-car character, tempo math |
+| 2027-01-02 | Unity PlayMode | PASS — +5 new audio tests | CI run 33 (`53287503469`): music + countdown/win/lose/drop/chime stings fire, volumes apply, per-car engine/skid/wind/nitro track state; release `build-33` complete (APK 33MB + Win.zip 34MB) |
+| 2027-01-02 | Procedural audio (#18) | PASS | race fully audible (music, engines incl. EV, skid, event stings); licensed-clip override slots; garage menu-music entry |
 | — | Device manual | NOT RUN | no devices attached |
 
 ## Coverage map (systems → tests)
@@ -52,7 +55,8 @@
 - Touch driving → PlayMode `TouchDriveTests` (full touch chain drives ST-01; all 3 steering modes mapped).
 - Garage/Customization/Upgrades → PlayMode select/apply/persist tests.
 - UI navigation → PlayMode button-exists + clickable tests.
-- Audio/Camera/Input → PlayMode smoke (no exceptions, settings persist).
+- Procedural audio → EditMode `SynthTests` (validity/clipping/seam/determinism/character/tempo/stings) + PlayMode `AudioTests` (music, stings, volumes, per-car voices).
+- Camera/Input → PlayMode smoke (no exceptions, settings persist).
 
 ## Known issues (honest list)
 
