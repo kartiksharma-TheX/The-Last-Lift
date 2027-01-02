@@ -29,6 +29,9 @@
 | 2027-01-01 | Unity PlayMode | PASS — +8 new mode-matrix tests, all 13 modes | CI run 27 (`53255785076`): circuit/sprint orders, time-trial best, 2 eliminations, rush bonus+expiry, drift/nitro targets, reward payout; release `build-27` complete (APK 33MB + Win.zip 34MB) |
 | 2027-01-01 | Unity EditMode | PASS — +8 new car-body tests | CI run 29 (`53259860857`): 8 original class bodies valid, distinct, tri-budgeted, trim-correct; factory cars drive-ready |
 | 2027-01-01 | Vehicle art (#8) | PASS | 8 original bodies incl. NOIR ECLIPSE flagship ship in `build-29` (APK 33MB + Win.zip 34MB); all PlayMode suites green against new factory |
+| 2027-01-01 | Unity EditMode | PASS — +6 new roster tests | CI run 31 (`53271850864`): 8 stable vehicles, 14 handling keys x 8 rows, tiers/drift-ladder/EV-curve design rules, shared mapping |
+| 2027-01-01 | Unity PlayMode | PASS — +9 new handling/touch tests | CI run 31 (`53271850864`): 0-100/top-speed/braking/drift/nitro/steer per class + full touch chain; release `build-31` complete (APK 33MB + Win.zip 34MB) |
+| 2027-01-01 | Handling (#6) | PASS | per-car tune measured in-editor (all 8 hit rated 0-100/top speed); Rb.drag retune; CI data import + roster fallback; touch exit proven |
 | 2027-01-01 | Tokyo art (#7) | PASS | road/barriers/tunnel/gantry/skyline build in CI, meshes + colliders asserted by tests, release `build-22` complete |
 | 2027-01-01 | Android build | PASS | CI run 18, APK 33 MB, `verify-android` green |
 | 2027-01-01 | Windows build | PASS | CI run 18, player + `_Data` green (ships as zip from run 19+) |
@@ -44,6 +47,9 @@
 - AIDriver tuning → EditMode `AIRangeTests` (all params within fair bounds).
 - RaceManager flows → PlayMode `ModeMatrixTests` (all 13 modes end-to-end).
 - Rewards payout → PlayMode victory-to-credits assertion + EditMode `RewardsTests`.
+- Vehicle bodies → EditMode `CarModelBuilderTests` (8 valid/distinct/low-poly/trim-correct styles + drive-ready factory cars).
+- Handling tune → EditMode `RosterTests` + PlayMode `HandlingTests` (measured 0-100/top/brake/drift/nitro/steer per class).
+- Touch driving → PlayMode `TouchDriveTests` (full touch chain drives ST-01; all 3 steering modes mapped).
 - Garage/Customization/Upgrades → PlayMode select/apply/persist tests.
 - UI navigation → PlayMode button-exists + clickable tests.
 - Audio/Camera/Input → PlayMode smoke (no exceptions, settings persist).
