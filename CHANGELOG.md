@@ -18,7 +18,10 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   TrackerTests (8) + AIRangeTests (5) + live-fire 6-car GridRaceTests +
   exact mode-contract tables in RulesTests. Run-24 follow-up (#17): fixed
   CS0136/CS0104 in new tests, hardened test gate (zero-test XML +
-  compile-error detection) so broken tests can never report green.
+  compile-error detection) so broken tests can never report green. Plus
+  ModeMatrixTests: all 13 modes driven end-to-end in PlayMode (orders,
+  eliminations, clocks, drift/nitro targets, reward payout) and a
+  RivalShowdown rewards NRE fix (null RivalIds).
 - 2027-01-01 — Phase 3 (#7) — Tokyo Neon District art pass: procedural
   road ribbon, markings, barrier walls with cyan/magenta neon crowns,
   start gantry + banner, checkpoint gates, drive-through tunnel, street

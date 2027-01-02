@@ -204,6 +204,7 @@ def main():
         "Assets/Tests/EditMode/TrackerTests.cs",
         "Assets/Tests/EditMode/AIRangeTests.cs",
         "Assets/Tests/PlayMode/GridRaceTests.cs",
+        "Assets/Tests/PlayMode/ModeMatrixTests.cs",
         "Assets/APEX/Scripts/Apex.asmdef",
         "Assets/APEX/Scripts/Editor/Apex.Editor.asmdef",
         "Assets/APEX/Scripts/Editor/TokyoTrackBuilder.cs",

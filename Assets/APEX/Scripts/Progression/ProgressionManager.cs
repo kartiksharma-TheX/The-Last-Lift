@@ -52,7 +52,8 @@ namespace Apex.Progression
                     if (!s.Career.BestScores.TryGetValue(cfg.EventId, out int bs) || score > bs)
                         s.Career.BestScores[cfg.EventId] = score;
                 }
-                if (cfg.Mode == RaceMode.RivalShowdown && won && cfg.RivalIds.Length > 0)
+                if (cfg.Mode == RaceMode.RivalShowdown && won
+                    && cfg.RivalIds != null && cfg.RivalIds.Length > 0)
                 {
                     foreach (var r in cfg.RivalIds)
                         if (!s.Career.DefeatedRivals.Contains(r))
