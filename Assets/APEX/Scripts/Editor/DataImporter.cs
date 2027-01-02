@@ -170,6 +170,7 @@ namespace Apex.Editor
         private class EventRow
         {
             public string eventId, name, trackId, layout, mode;
+            public string weather;
             public int laps, aiCount, difficulty, targetScore;
             public string[] rivals;
             public float eliminationInterval;
@@ -182,9 +183,6 @@ namespace Apex.Editor
 
         private static int ImportRaces()
         {
-            string chPath = $"{DataRoot}/Events/career_chapter1.json";
-            if (!File.Exists(chPath)) { Debug.LogWarning("[APEX] career_chapter1.json missing."); return 0; }
-            var chapter = JsonUtility.FromJson<ChapterFile>(File.ReadAllText(chPath));
             var trackScenes = new System.Collections.Generic.Dictionary<string, string>();
             string trPath = $"{DataRoot}/Tracks/tracks.json";
             if (File.Exists(trPath))
@@ -193,6 +191,35 @@ namespace Apex.Editor
                 foreach (var t in tracks.tracks) trackScenes[t.id] = t.scene;
             }
 
+            int n = 0;
+            foreach (string chFile in new[] { "career_chapter1.json", "career_chapter2.json", "career_chapter3.json" })
+                n += ImportChapterFile(chFile, trackScenes);
+
+            // Quick-race fallback (also the CI smoke-test event).
+            var quick = GetOrCreate<RaceConfig>($"{ResRaces}/DefaultRace_Tokyo.asset");
+            quick.EventId = "QUICK_TOKYO";
+            quick.DisplayName = "Tokyo Quick Race";
+            quick.TrackId = "MAP01";
+            quick.TrackScene = "Race_TokyoNeon";
+            quick.Mode = RaceMode.ClassicCircuit;
+            quick.Laps = 2;
+            quick.AiCount = 3;
+            quick.Difficulty = 2;
+            quick.RivalIds = new[] { "RV_ONYX", "RV_SABLE", "RV_STONE" };
+            quick.WinCredits = 2500;
+            quick.BaseCredits = 600;
+            quick.WinXp = 400;
+            quick.BaseXp = 120;
+            EditorUtility.SetDirty(quick);
+            return n + 1;
+        }
+
+        private static int ImportChapterFile(string chFile,
+            System.Collections.Generic.Dictionary<string, string> trackScenes)
+        {
+            string chPath = $"{DataRoot}/Events/{chFile}";
+            if (!File.Exists(chPath)) { Debug.LogWarning($"[APEX] {chFile} missing."); return 0; }
+            var chapter = JsonUtility.FromJson<ChapterFile>(File.ReadAllText(chPath));
             int n = 0;
             foreach (var e in chapter.events)
             {
@@ -214,32 +241,16 @@ namespace Apex.Editor
                 cfg.BaseXp = e.baseXp;
                 cfg.UnlockCarId = e.unlockCar ?? string.Empty;
                 cfg.UnlockTrackId = e.unlockTrack ?? string.Empty;
+                cfg.WeatherId = e.weather ?? string.Empty;
                 EditorUtility.SetDirty(cfg);
                 n++;
             }
-
-            // Quick-race fallback (also the CI smoke-test event).
-            var quick = GetOrCreate<RaceConfig>($"{ResRaces}/DefaultRace_Tokyo.asset");
-            quick.EventId = "QUICK_TOKYO";
-            quick.DisplayName = "Tokyo Quick Race";
-            quick.TrackId = "MAP01";
-            quick.TrackScene = "Race_TokyoNeon";
-            quick.Mode = RaceMode.ClassicCircuit;
-            quick.Laps = 2;
-            quick.AiCount = 3;
-            quick.Difficulty = 2;
-            quick.RivalIds = new[] { "RV_ONYX", "RV_SABLE", "RV_STONE" };
-            quick.WinCredits = 2500;
-            quick.BaseCredits = 600;
-            quick.WinXp = 400;
-            quick.BaseXp = 120;
-            EditorUtility.SetDirty(quick);
-            return n + 1;
+            return n;
         }
 
         private static void CopyJsonToResources()
         {
-            string[] files = { "Cars/roster.json", "AI/rivals.json", "Tracks/tracks.json", "Events/career_chapter1.json", "Upgrades/upgrades.json" };
+            string[] files = { "Cars/roster.json", "AI/rivals.json", "Tracks/tracks.json", "Events/career_chapter1.json", "Events/career_chapter2.json", "Events/career_chapter3.json", "Upgrades/upgrades.json" };
             foreach (var rel in files)
             {
                 string src = $"{DataRoot}/{rel}";

@@ -70,11 +70,14 @@ namespace Apex.Gameplay
 
             race.Setup(config, grid);
 
-            // Camera + input + audio.
+            // Camera + input + audio + weather.
             var raceCam = Apex.Camera.RaceCamera.Instance ?? FindObjectOfType<Apex.Camera.RaceCamera>();
             if (raceCam != null) raceCam.Follow(player);
             if (MobileInputManager.Instance != null) MobileInputManager.Instance.BindPlayer(player);
             if (Audio.AudioManager.Instance != null) Audio.AudioManager.Instance.PlayRaceMusic();
+            var weather = FindObjectOfType<WeatherController>();
+            if (weather != null)
+                weather.Apply(string.IsNullOrEmpty(config.WeatherId) ? weather.DefaultWeather : config.WeatherId);
 
             EventBus.Subscribe<RaceStateEvent>(OnRaceState);
             race.BeginRace();

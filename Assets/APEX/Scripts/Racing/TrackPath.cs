@@ -166,6 +166,13 @@ namespace Apex.Racing
 
 #if UNITY_EDITOR
         public void EditorSetWaypoints(List<Transform> wps) { _waypoints = wps; Rebuild(); }
+        public void EditorSetShape(bool isLoop, float halfWidth)
+        {
+            // No Rebuild: waypoints arrive next and rebuild then (avoids a
+            // spurious needs-4-waypoints error during scene baking).
+            _isLoop = isLoop;
+            _trackHalfWidth = halfWidth;
+        }
         public List<string> Validate()
         {
             var issues = new List<string>();

@@ -13,49 +13,49 @@
       "desc": "Skyline, desert highway, huge interchanges, sandstorms.",
       "location": "Dubai, UAE", "isLoop": true, "lengthM": 6100,
       "layouts": ["Marina Circuit", "Desert Highway Sprint"],
-      "weather": ["clear_day", "sandstorm"], "status": "planned"
+      "weather": ["clear_day", "sandstorm"], "status": "playable"
     },
     {
       "id": "MAP03", "name": "Alpine Mountain Pass", "scene": "Race_AlpinePass",
       "desc": "Snow peaks, cliff roads, hairpins, tunnels.",
       "location": "Swiss Alps", "isLoop": false, "lengthM": 5400,
       "layouts": ["Summit Climb", "Descent Attack"],
-      "weather": ["snow", "fog"], "status": "planned"
+      "weather": ["snow", "fog"], "status": "playable"
     },
     {
       "id": "MAP04", "name": "Miami Coastline", "scene": "Race_MiamiCoast",
       "desc": "Beachside highways, palms, sunset and night variants.",
       "location": "Miami, USA", "isLoop": true, "lengthM": 4700,
       "layouts": ["Ocean Drive Loop", "Sunset Sprint"],
-      "weather": ["sunset", "clear_night"], "status": "planned"
+      "weather": ["sunset", "clear_night"], "status": "playable"
     },
     {
       "id": "MAP05", "name": "London Night Circuit", "scene": "Race_LondonNight",
       "desc": "Historic + financial districts, wet streets, bridges, rain.",
       "location": "London, UK", "isLoop": true, "lengthM": 4500,
       "layouts": ["Thames Circuit", "Underground Run"],
-      "weather": ["rain_night", "wet_night"], "status": "planned"
+      "weather": ["rain_night", "wet_night"], "status": "playable"
     },
     {
       "id": "MAP06", "name": "Italian Coast", "scene": "Race_ItalianCoast",
       "desc": "Cliffs, ocean views, scenic tunnels and bridges.",
       "location": "Amalfi, Italy", "isLoop": false, "lengthM": 5800,
       "layouts": ["Cliff Sprint", "Riviera Run"],
-      "weather": ["clear_day", "golden_hour"], "status": "planned"
+      "weather": ["clear_day", "golden_hour"], "status": "playable"
     },
     {
       "id": "MAP07", "name": "Industrial Night Run", "scene": "Race_IndustrialNight",
       "desc": "Freight yards, warehouses, concrete tunnels, technical sections.",
       "location": "Rotterdam, NL", "isLoop": true, "lengthM": 3900,
       "layouts": ["Yard Circuit", "Warehouse Sprint"],
-      "weather": ["clear_night", "fog"], "status": "planned"
+      "weather": ["clear_night", "fog"], "status": "playable"
     },
     {
       "id": "MAP08", "name": "Hyperloop Grand Circuit", "scene": "Race_HyperloopGP",
       "desc": "Futuristic GP circuit, elevation changes, high-speed complex.",
       "location": "Neo Circuit (concept)", "isLoop": true, "lengthM": 6600,
       "layouts": ["Grand Prix", "Hyperloop Short"],
-      "weather": ["clear_day", "clear_night"], "status": "planned"
+      "weather": ["clear_day", "clear_night"], "status": "playable"
     }
   ]
 }

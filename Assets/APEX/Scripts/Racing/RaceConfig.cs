@@ -21,6 +21,7 @@ namespace Apex.Racing
         public string DisplayName = "Tokyo Neon Sprint";
         public string TrackScene = "Race_TokyoNeon";
         public string TrackId = "MAP01";
+        public string WeatherId = string.Empty;
         public RaceMode Mode = RaceMode.ClassicCircuit;
         public bool IsNight = true;
 

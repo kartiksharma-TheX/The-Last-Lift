@@ -7,6 +7,7 @@ Exit 0 = PASS, 1 = FAIL. Prints a human-readable report.
 """
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -110,7 +111,8 @@ def main():
         tracks = json.loads(rd("Assets/APEX/Data/Tracks/tracks.json"))["tracks"]
         ok = len(tracks) == 8 and sum(1 for t in tracks if t["status"] == "playable_first") == 1
         ok = ok and tracks[0]["id"] == "MAP01" and all(t["lengthM"] > 1000 for t in tracks)
-        check("data:tracks", ok, f"{len(tracks)} tracks")
+        ok = ok and sum(1 for t in tracks if t["status"] == "playable") == 7
+        check("data:tracks", ok, f"{len(tracks)} tracks, 7 + first playable")
     except Exception as ex:
         check("data:tracks", False, str(ex))
 
@@ -129,8 +131,22 @@ def main():
         modes = {e["mode"] for e in ch1["events"]}
         ok = ok and len(modes) >= 3
         check("data:career-ch1", ok, f"{len(ch1['events'])} events, {len(modes)} modes")
+
+        ch2 = json.loads(rd("Assets/APEX/Data/Events/career_chapter2.json"))
+        ch3 = json.loads(rd("Assets/APEX/Data/Events/career_chapter3.json"))
+        ids = {t["id"] for t in tracks}
+        weathers = set(re.findall(r'\["([a-z_]+)"\] = new Preset',
+                                  rd("Assets/APEX/Scripts/Racing/WeatherController.cs")))
+        cok = ch2["chapter"] == 2 and ch3["chapter"] == 3
+        cok = cok and len(ch2["events"]) == 6 and len(ch3["events"]) == 6
+        evs = ch2["events"] + ch3["events"]
+        cok = cok and all(e["trackId"] in ids for e in evs)
+        cok = cok and all(e.get("weather", "clear_night") in weathers for e in evs)
+        cok = cok and len({e["eventId"] for e in evs}) == 12
+        check("data:career-ch23", cok, "ch2+ch3: 12 events, valid tracks/weathers")
     except Exception as ex:
         check("data:career-ch1", False, str(ex))
+        check("data:career-ch23", False, str(ex))
 
     # 4. C# hygiene
     cs_files = []
@@ -226,6 +242,13 @@ def main():
         "Assets/Tests/EditMode/SynthTests.cs",
         "Assets/Tests/EditMode/FreeAssetsTests.cs",
         "Assets/Tests/PlayMode/AudioTests.cs",
+        "Assets/APEX/Scripts/Editor/TrackLayouts.cs",
+        "Assets/APEX/Scripts/Editor/TrackArtSpec.cs",
+        "Assets/APEX/Scripts/Editor/TrackMeshData.cs",
+        "Assets/APEX/Scripts/Editor/TrackProps.cs",
+        "Assets/APEX/Scripts/Racing/WeatherController.cs",
+        "Assets/Tests/EditMode/TrackBuilderTests.cs",
+        "Assets/Tests/EditMode/WeatherTests.cs",
         "Assets/APEX/Scripts/Apex.asmdef",
         "Assets/APEX/Scripts/Editor/Apex.Editor.asmdef",
         "Assets/APEX/Scripts/Editor/TokyoTrackBuilder.cs",
@@ -233,6 +256,20 @@ def main():
     missing_sys = [f for f in key_files if not os.path.isfile(os.path.join(ROOT, f))]
     check("systems:all-present", not missing_sys,
           f"missing={missing_sys}" if missing_sys else f"{len(key_files)} systems")
+
+    # 5b-ii. World expansion (#20): 8 layouts + 8 specs + parameterized scenes.
+    try:
+        layouts = rd("Assets/APEX/Scripts/Editor/TrackLayouts.cs")
+        specs = rd("Assets/APEX/Scripts/Editor/TrackArtSpec.cs")
+        setup = rd("Assets/APEX/Scripts/Editor/ApexProjectSetup.cs")
+        ok = len(re.findall(r'\["(MAP0[1-8])"\] = new Layout', layouts)) == 8
+        ok = ok and len(re.findall(r'TrackId = "(MAP0[1-8])"', specs)) == 8
+        ok = ok and "BuildRaceScene(string trackId)" in setup
+        ok = ok and "TrackLayouts.TrackIds" in setup
+        ok = ok and "WeatherController" in setup
+        check("systems:world-expansion", ok, "8 layouts + 8 specs + scene loop")
+    except Exception as ex:
+        check("systems:world-expansion", False, str(ex))
 
     # 5b. Procedural audio bank (#18): every consumer-facing clip exists,
     # the synth renders 22.05kHz mono, event stings subscribe, and the engine

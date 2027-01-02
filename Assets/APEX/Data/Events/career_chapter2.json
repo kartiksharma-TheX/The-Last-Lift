@@ -1,0 +1,52 @@
+{
+  "_comment": "Career Chapter 2: Desert and Peaks. Source for RaceConfig SO creation.",
+  "chapter": 2,
+  "title": "Desert & Peaks",
+  "unlockLevel": 5,
+  "events": [
+    {
+      "eventId": "CH2_E1", "name": "Marina Heat", "trackId": "MAP02",
+      "layout": "Marina Circuit", "mode": "ClassicCircuit",
+      "laps": 2, "aiCount": 3, "difficulty": 2, "weather": "clear_day",
+      "rivals": ["RV_SABLE", "RV_STONE", "RV_IVY"],
+      "winCredits": 3200, "baseCredits": 750, "winXp": 480, "baseXp": 150
+    },
+    {
+      "eventId": "CH2_E2", "name": "Summit Climb", "trackId": "MAP03",
+      "layout": "Summit Climb", "mode": "Sprint",
+      "laps": 1, "aiCount": 3, "difficulty": 2, "weather": "snow",
+      "rivals": ["RV_RYU", "RV_VOLT", "RV_JINX"],
+      "winCredits": 3400, "baseCredits": 800, "winXp": 500, "baseXp": 160
+    },
+    {
+      "eventId": "CH2_E3", "name": "Ocean Checkpoint Run", "trackId": "MAP04",
+      "layout": "Ocean Drive Loop", "mode": "CheckpointRush",
+      "laps": 2, "aiCount": 2, "difficulty": 2, "weather": "sunset",
+      "rivals": ["RV_IVY", "RV_ADAPT"],
+      "winCredits": 3600, "baseCredits": 850, "winXp": 520, "baseXp": 170
+    },
+    {
+      "eventId": "CH2_E4", "name": "Sandstorm Nitro Run", "trackId": "MAP02",
+      "layout": "Desert Highway Sprint", "mode": "NitroChallenge",
+      "laps": 1, "aiCount": 2, "difficulty": 3, "weather": "sandstorm",
+      "rivals": ["RV_VOLT", "RV_STONE"],
+      "winCredits": 4200, "baseCredits": 900, "winXp": 600, "baseXp": 190
+    },
+    {
+      "eventId": "CH2_E5", "name": "Showdown: Volt", "trackId": "MAP03",
+      "layout": "Descent Attack", "mode": "RivalShowdown",
+      "laps": 1, "aiCount": 1, "difficulty": 3, "weather": "fog",
+      "rivals": ["RV_VOLT"],
+      "winCredits": 5000, "baseCredits": 1000, "winXp": 700, "baseXp": 220,
+      "unlockCar": ""
+    },
+    {
+      "eventId": "CH2_E6", "name": "Sunset Elimination", "trackId": "MAP04",
+      "layout": "Sunset Sprint", "mode": "Elimination",
+      "laps": 4, "aiCount": 5, "difficulty": 3, "eliminationInterval": 22, "weather": "sunset",
+      "rivals": ["RV_SABLE", "RV_IVY", "RV_RYU", "RV_JINX", "RV_ADAPT"],
+      "winCredits": 5600, "baseCredits": 1100, "winXp": 780, "baseXp": 240,
+      "unlockTrack": "MAP05"
+    }
+  ]
+}

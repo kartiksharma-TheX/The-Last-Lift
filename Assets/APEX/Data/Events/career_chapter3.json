@@ -1,0 +1,52 @@
+{
+  "_comment": "Career Chapter 3: World Tour Finals. Source for RaceConfig SO creation.",
+  "chapter": 3,
+  "title": "World Tour Finals",
+  "unlockLevel": 10,
+  "events": [
+    {
+      "eventId": "CH3_E1", "name": "Thames in the Rain", "trackId": "MAP05",
+      "layout": "Thames Circuit", "mode": "ClassicCircuit",
+      "laps": 2, "aiCount": 4, "difficulty": 3, "weather": "rain_night",
+      "rivals": ["RV_ONYX", "RV_SABLE", "RV_JINX", "RV_ADAPT"],
+      "winCredits": 4800, "baseCredits": 1000, "winXp": 680, "baseXp": 210,
+      "unlockTrack": "MAP06"
+    },
+    {
+      "eventId": "CH3_E2", "name": "Cliff Sprint", "trackId": "MAP06",
+      "layout": "Cliff Sprint", "mode": "Sprint",
+      "laps": 1, "aiCount": 3, "difficulty": 3, "weather": "golden_hour",
+      "rivals": ["RV_RYU", "RV_IVY", "RV_STONE"],
+      "winCredits": 5200, "baseCredits": 1050, "winXp": 720, "baseXp": 220,
+      "unlockTrack": "MAP07"
+    },
+    {
+      "eventId": "CH3_E3", "name": "Yard Slide Night", "trackId": "MAP07",
+      "layout": "Yard Circuit", "mode": "DriftChallenge",
+      "laps": 2, "aiCount": 1, "difficulty": 3, "targetScore": 40000, "weather": "fog",
+      "rivals": ["RV_JINX"],
+      "winCredits": 5600, "baseCredits": 1100, "winXp": 760, "baseXp": 230,
+      "unlockTrack": "MAP08"
+    },
+    {
+      "eventId": "CH3_E4", "name": "Hyperloop Time Attack", "trackId": "MAP08",
+      "layout": "Grand Prix", "mode": "TimeTrial",
+      "laps": 3, "aiCount": 0, "difficulty": 3, "rivals": [], "weather": "clear_day",
+      "winCredits": 5200, "baseCredits": 1050, "winXp": 720, "baseXp": 220
+    },
+    {
+      "eventId": "CH3_E5", "name": "Grand Prix Championship", "trackId": "MAP08",
+      "layout": "Grand Prix", "mode": "Championship",
+      "laps": 3, "aiCount": 5, "difficulty": 4, "weather": "clear_day",
+      "rivals": ["RV_ONYX", "RV_SABLE", "RV_RYU", "RV_VOLT", "RV_APEX"],
+      "winCredits": 8000, "baseCredits": 1500, "winXp": 1000, "baseXp": 300
+    },
+    {
+      "eventId": "CH3_E6", "name": "Final: Apex Predator", "trackId": "MAP08",
+      "layout": "Hyperloop Short", "mode": "FinalBoss",
+      "laps": 3, "aiCount": 1, "difficulty": 4, "weather": "clear_night",
+      "rivals": ["RV_APEX"],
+      "winCredits": 12000, "baseCredits": 2000, "winXp": 1500, "baseXp": 400
+    }
+  ]
+}

@@ -98,7 +98,7 @@ namespace Apex.Editor
             BuildBootScene();
             BuildMenuScene();
             BuildGarageScene();
-            BuildTokyoRaceScene();
+            BuildAllRaceScenes();
             Debug.Log("[APEX] All scenes built. Open Assets/APEX/Scenes/Menu/MainMenu.unity and press Play.");
         }
 
@@ -158,58 +158,79 @@ namespace Apex.Editor
         }
 
         [MenuItem("APEX/Scene Builder/Build Tokyo Race Scene")]
-        public static void BuildTokyoRaceScene()
+        public static void BuildTokyoRaceScene() => BuildRaceScene("MAP01");
+
+        [MenuItem("APEX/Scene Builder/Build All Race Scenes")]
+        public static void BuildAllRaceScenes()
         {
-            NewScene($"{Root}/Scenes/Races", "Race_TokyoNeon");
-            // Lighting: night district baseline.
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.08f, 0.1f, 0.2f);
-            RenderSettings.ambientGroundColor = new Color(0.02f, 0.02f, 0.04f);
-            RenderSettings.fog = true;
-            RenderSettings.fogColor = new Color(0.03f, 0.04f, 0.09f);
-            RenderSettings.fogDensity = 0.004f;
+            foreach (string id in TrackLayouts.TrackIds) BuildRaceScene(id);
+        }
 
-            // District ground: near-black blue base under the road ribbon.
+        /// <summary>
+        /// Bakes one race scene from the canonical layout + art spec (#20):
+        /// sun rig, horizon ground, TrackPath, theme art, weather bake,
+        /// path-based grid (loops queue behind the line, sprints ahead of
+        /// the start), directors, camera, single shadowless sun.
+        /// </summary>
+        public static void BuildRaceScene(string trackId)
+        {
+            var layout = TrackLayouts.For(trackId);
+            var spec = TrackArtSpec.For(trackId);
+            NewScene($"{Root}/Scenes/Races", layout.Scene);
+
+            var sun = new GameObject("SunLight");
+            var sunLight = sun.AddComponent<Light>();
+            sunLight.type = LightType.Directional;
+            sunLight.shadows = LightShadows.None;
+            sun.transform.rotation = Quaternion.Euler(spec.SunAngles);
+
+            // Horizon ground sized to the layout. Ribbon-less Tokyo sits at
+            // road level; ribbon tracks tuck the horizon below the road.
+            var min = layout.Points[0];
+            var max = layout.Points[0];
+            foreach (var p in layout.Points)
+            {
+                min = Vector3.Min(min, p);
+                max = Vector3.Max(max, p);
+            }
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground_TokyoNeon";
-            ground.transform.localScale = new Vector3(60f, 1f, 60f);
-            ground.GetComponent<Renderer>().sharedMaterial = PlaceholderMaterial("TokyoGround", new Color(0.03f, 0.035f, 0.06f));
+            ground.name = $"Ground_{layout.Scene}";
+            float span = Mathf.Max(max.x - min.x, max.z - min.z, 400f);
+            ground.transform.localScale = new Vector3(span / 10f, 1f, span / 10f);
+            float groundY = spec.SkipGroundRibbon ? min.y : min.y - 5f;
+            ground.transform.position = new Vector3((min.x + max.x) * 0.5f, groundY, (min.z + max.z) * 0.5f);
+            ground.GetComponent<Renderer>().sharedMaterial = TrackMats.FromSpec(spec).Ground;
 
-            // TrackPath with a simple oval so AI/positions work before art lands.
             var pathGo = new GameObject("TrackPath");
             var path = pathGo.AddComponent<TrackPath>();
+            path.EditorSetShape(layout.IsLoop, layout.HalfWidth);
             var wps = new List<Transform>();
-            Vector3[] oval =
+            for (int k = 0; k < layout.Points.Length; k++)
             {
-                new Vector3(0, 0, -160), new Vector3(120, 0, -140), new Vector3(180, 0, -40),
-                new Vector3(150, 0, 80), new Vector3(40, 0, 150), new Vector3(-80, 0, 140),
-                new Vector3(-170, 0, 60), new Vector3(-150, 0, -80),
-            };
-            for (int i = 0; i < oval.Length; i++)
-            {
-                var wp = new GameObject($"WP_{i:00}").transform;
+                var wp = new GameObject($"WP_{k:00}").transform;
                 wp.SetParent(pathGo.transform);
-                wp.position = oval[i];
+                wp.position = layout.Points[k];
                 wps.Add(wp);
             }
             path.EditorSetWaypoints(wps);
 
-            // Tokyo art pass: road, barriers, tunnel, gantry, skyline.
-            var art = TokyoTrackBuilder.Build(path);
-            Debug.Log($"[APEX] Tokyo art: {art.SampleCount} samples, " +
+            var art = TokyoTrackBuilder.Build(path, spec);
+            Debug.Log($"[APEX] {layout.Scene} art: {art.SampleCount} samples, " +
                 $"{art.TriangleTotal} tris in {art.MeshCount} meshes, " +
                 $"{art.ColliderCount} colliders over {art.LengthM:F0}m.");
 
-            // Grid slots ON the road behind the start line, facing travel
-            // direction (loop wrap handles the negative distances).
+            WeatherController.ApplyStatic(spec.DefaultWeather);
+            var weather = new GameObject("Weather").AddComponent<WeatherController>();
+            weather.DefaultWeather = spec.DefaultWeather;
+
             var grid = new GameObject("GridSlots");
-            for (int i = 0; i < 8; i++)
+            for (int k = 0; k < 8; k++)
             {
-                var slot = new GameObject($"Slot_{i}").transform;
+                var slot = new GameObject($"Slot_{k}").transform;
                 slot.SetParent(grid.transform);
-                int row = i / 2;
-                float lateral = i % 2 == 0 ? -3f : 3f;
-                float d = -(6f + row * 8f);
+                int row = k / 2;
+                float lateral = k % 2 == 0 ? -3f : 3f;
+                float d = layout.IsLoop ? -(6f + row * 8f) : (6f + row * 8f);
                 Vector3 c = path.GetPointAtDistance(d);
                 Vector3 t = path.GetTangentAtDistance(d);
                 Vector3 s = Vector3.Cross(Vector3.up, t).normalized;
@@ -231,28 +252,10 @@ namespace Apex.Editor
             raceCam.AddComponent<Apex.Camera.RaceCamera>();
             new GameObject("EventSystem").AddComponent<EventSystem>();
 
-            // Single moonlight directional (no shadows: mobile perf).
-            var moon = new GameObject("MoonLight");
-            var moonLight = moon.AddComponent<Light>();
-            moonLight.type = LightType.Directional;
-            moonLight.color = new Color(0.55f, 0.65f, 0.95f);
-            moonLight.intensity = 0.4f;
-            moonLight.shadows = LightShadows.None;
-            moon.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-
             EditorSceneManager.SaveOpenScenes();
-            AddToBuildSettings($"{Root}/Scenes/Races/Race_TokyoNeon.unity");
+            AddToBuildSettings($"{Root}/Scenes/Races/{layout.Scene}.unity");
             var issues = path.Validate();
             foreach (var issue in issues) Debug.LogWarning($"[APEX] TrackPath: {issue}");
-        }
-
-        private static Material PlaceholderMaterial(string name, Color c)
-        {
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-            mat.name = $"PLACEHOLDER_{name}";
-            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c);
-            else if (mat.HasProperty("_Color")) mat.SetColor("_Color", c);
-            return mat;
         }
 
         /// <summary>

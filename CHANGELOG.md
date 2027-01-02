@@ -4,6 +4,11 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
 
 ## [Unreleased]
 
+- 2027-01-02 — Phase 7 (#20) — World expansion: 7 more tracks (verified
+  layouts, themed art specs, prop scatter, ground ribbons, water), 10
+  weather presets (fog/light/particles/ambience/road-grip), 8 baked
+  race scenes, career chapters 2-3, sprint grids, TrackBuilderTests (6)
+  + WeatherTests (5); Tokyo output byte-identical.
 - 2027-01-02 — Phase 8 (#19) — Free-asset presentation I: CC0 SFX pack
   (countdown, win/lose, checkpoint, coin, UI, crash, horn, ignition,
   crowd) + OFL Chakra Petch UI font wired with synth/Legacy fallbacks;
