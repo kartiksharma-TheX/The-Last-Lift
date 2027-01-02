@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Apex.Core;
 
@@ -113,13 +114,13 @@ namespace Apex.Vehicle
             var go = new GameObject("FX_SkidMark");
             var mf = go.AddComponent<MeshFilter>();
             var mesh = new Mesh { name = "SkidMark" };
-            mesh.SetVertices(new[]
+            mesh.SetVertices(new List<Vector3>
             {
                 new Vector3(-0.2f, 0f, -0.7f), new Vector3(0.2f, 0f, -0.7f),
                 new Vector3(0.2f, 0f, 0.7f), new Vector3(-0.2f, 0f, 0.7f),
             });
-            mesh.SetNormals(new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
-            mesh.SetUVs(0, new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up });
+            mesh.SetNormals(new List<Vector3> { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
+            mesh.SetUVs(0, new List<Vector2> { Vector2.zero, Vector2.right, Vector2.one, Vector2.up });
             mesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0); // faces +Y
             mesh.RecalculateBounds();
             mf.sharedMesh = mesh;
