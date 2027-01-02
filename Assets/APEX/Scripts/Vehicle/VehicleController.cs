@@ -78,7 +78,11 @@ namespace Apex.Vehicle
             RacerIndex = racerIndex;
             Nitro.RacerIndex = racerIndex;
             Rb.mass = data.MassKg;
-            Rb.drag = 0.05f;
+            // Unity drag is stability damping only; aero drag is data-driven
+            // (DragCoefficient). 0.05 made every rated top speed unreachable
+            // (drag alone exceeded engine force); 0.008 keeps stability while
+            // letting the per-car tune dictate equilibrium (#6).
+            Rb.drag = 0.008f;
             Rb.angularDrag = 1.2f;
             Rb.interpolation = RigidbodyInterpolation.Interpolate;
             Rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;

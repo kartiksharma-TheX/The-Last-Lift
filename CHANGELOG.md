@@ -26,6 +26,11 @@ All notable changes. Format: `YYYY-MM-DD — Phase — Summary`.
   class-distinct bodies (Street/Tuned/Super/Electric/Hyper-NOIR-Eclipse/
   Track/Concept/Classic) with trim, lights, aero; factory renamed
   PlaceholderCarFactory -> CarFactory; 8 builder tests added.
+- 2027-01-01 — Phase 2 (#6) — Handling pass: per-car tune in roster.json
+  (mass, power curves, aero, yaw, drift ladder, nitro, ABS) via shared
+  VehicleRoster mapping; Rb.drag retune so rated top speeds are reachable;
+  CI imports data before every Unity job + in-memory roster fallback;
+  RosterTests (6) + HandlingTests (7) + TouchDriveTests (2).
 - 2027-01-01 — Phase 3 (#7) — Tokyo Neon District art pass: procedural
   road ribbon, markings, barrier walls with cyan/magenta neon crowns,
   start gantry + banner, checkpoint gates, drive-through tunnel, street

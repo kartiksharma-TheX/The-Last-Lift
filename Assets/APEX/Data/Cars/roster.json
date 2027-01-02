@@ -1,5 +1,5 @@
 {
-  "_comment": "APEX launch roster. Source of truth for VehicleData SO creation (APEX menu imports this). IDs are stable; never rename.",
+  "_comment": "APEX launch roster. Source of truth for VehicleData SO creation (APEX menu imports this). IDs are stable; never rename. Every row must state ALL handling keys (massKg, power[], drag, rolling, yawResponse, steerSpeed, driftInitiateKmh, driftBoost, counterSteer, driftGripMult, nitroBurn, nitroRegenDrift, nitroRegenAir, abs) — power[] is flat time,value pairs; abs is a required bool (no missing-key default).",
   "vehicles": [
     {
       "id": "ST-01", "name": "Apex Swift S", "class": "Street", "drive": "FWD",
@@ -9,7 +9,11 @@
       "maxSteer": 34, "frontGrip": 8.5, "rearGrip": 8.0, "downforce": 0.8,
       "brakePower": 18000, "stability": 0.8,
       "nitroCapacity": 100, "nitroPower": 1.5,
-      "engineHz": [65, 260], "rasp": 0.25, "turbo": 0.0
+      "engineHz": [65, 260], "rasp": 0.25, "turbo": 0.0,
+      "massKg": 1350, "power": [0, 1, 0.5, 0.92, 0.8, 0.70, 0.95, 0.30, 1, 0.24],
+      "drag": 0.36, "rolling": 10, "yawResponse": 2.1, "steerSpeed": 6,
+      "driftInitiateKmh": 85, "driftBoost": 1.05, "counterSteer": 0.8, "driftGripMult": 0.38,
+      "nitroBurn": 28, "nitroRegenDrift": 14, "nitroRegenAir": 18, "abs": true
     },
     {
       "id": "ST-02", "name": "Kaze R-Tune", "class": "Tuned", "drive": "RWD",
@@ -19,7 +23,11 @@
       "maxSteer": 38, "frontGrip": 8.8, "rearGrip": 7.2, "downforce": 1.0,
       "brakePower": 19000, "stability": 0.55,
       "nitroCapacity": 100, "nitroPower": 1.52,
-      "engineHz": [75, 300], "rasp": 0.5, "turbo": 0.5
+      "engineHz": [75, 300], "rasp": 0.5, "turbo": 0.5,
+      "massKg": 1300, "power": [0, 1, 0.5, 0.93, 0.8, 0.72, 0.95, 0.28, 1, 0.22],
+      "drag": 0.35, "rolling": 10, "yawResponse": 2.5, "steerSpeed": 7.5,
+      "driftInitiateKmh": 55, "driftBoost": 1.35, "counterSteer": 0.9, "driftGripMult": 0.28,
+      "nitroBurn": 28, "nitroRegenDrift": 16, "nitroRegenAir": 18, "abs": true
     },
     {
       "id": "SP-01", "name": "Veltro GTS", "class": "Super", "drive": "RWD",
@@ -29,7 +37,11 @@
       "maxSteer": 32, "frontGrip": 9.5, "rearGrip": 9.0, "downforce": 1.6,
       "brakePower": 23000, "stability": 0.65,
       "nitroCapacity": 105, "nitroPower": 1.55,
-      "engineHz": [80, 340], "rasp": 0.45, "turbo": 0.3
+      "engineHz": [80, 340], "rasp": 0.45, "turbo": 0.3,
+      "massKg": 1400, "power": [0, 1, 0.5, 0.92, 0.8, 0.70, 0.95, 0.24, 1, 0.19],
+      "drag": 0.32, "rolling": 9, "yawResponse": 2.3, "steerSpeed": 6.5,
+      "driftInitiateKmh": 70, "driftBoost": 1.1, "counterSteer": 0.7, "driftGripMult": 0.35,
+      "nitroBurn": 28, "nitroRegenDrift": 14, "nitroRegenAir": 18, "abs": true
     },
     {
       "id": "SP-02", "name": "Magnate S Volt", "class": "Electric", "drive": "AWD",
@@ -39,7 +51,11 @@
       "maxSteer": 31, "frontGrip": 9.6, "rearGrip": 9.4, "downforce": 1.7,
       "brakePower": 24000, "stability": 0.75,
       "nitroCapacity": 115, "nitroPower": 1.5,
-      "engineHz": [120, 480], "rasp": 0.1, "turbo": 0.0
+      "engineHz": [120, 480], "rasp": 0.1, "turbo": 0.0,
+      "massKg": 1750, "power": [0, 1, 0.6, 1.0, 0.85, 0.75, 0.95, 0.20, 1, 0.16],
+      "drag": 0.32, "rolling": 9, "yawResponse": 2.1, "steerSpeed": 6,
+      "driftInitiateKmh": 80, "driftBoost": 1.05, "counterSteer": 0.7, "driftGripMult": 0.38,
+      "nitroBurn": 28, "nitroRegenDrift": 14, "nitroRegenAir": 18, "abs": true
     },
     {
       "id": "HY-01", "name": "NOIR ECLIPSE", "class": "Hyper", "drive": "AWD",
@@ -49,7 +65,11 @@
       "maxSteer": 30, "frontGrip": 10.2, "rearGrip": 10.0, "downforce": 2.4,
       "brakePower": 28000, "stability": 0.7,
       "nitroCapacity": 120, "nitroPower": 1.6,
-      "engineHz": [70, 360], "rasp": 0.55, "turbo": 0.6
+      "engineHz": [70, 360], "rasp": 0.55, "turbo": 0.6,
+      "massKg": 1250, "power": [0, 1, 0.5, 0.93, 0.8, 0.72, 0.95, 0.22, 1, 0.18],
+      "drag": 0.28, "rolling": 8, "yawResponse": 2.3, "steerSpeed": 6.5,
+      "driftInitiateKmh": 90, "driftBoost": 1.05, "counterSteer": 0.7, "driftGripMult": 0.42,
+      "nitroBurn": 26, "nitroRegenDrift": 14, "nitroRegenAir": 18, "abs": true
     },
     {
       "id": "TR-01", "name": "Circuit Falke R", "class": "Track", "drive": "RWD",
@@ -59,7 +79,11 @@
       "maxSteer": 30, "frontGrip": 11.0, "rearGrip": 10.8, "downforce": 3.2,
       "brakePower": 27000, "stability": 0.85,
       "nitroCapacity": 95, "nitroPower": 1.5,
-      "engineHz": [85, 380], "rasp": 0.6, "turbo": 0.2
+      "engineHz": [85, 380], "rasp": 0.6, "turbo": 0.2,
+      "massKg": 1200, "power": [0, 1, 0.5, 0.92, 0.8, 0.70, 0.95, 0.25, 1, 0.20],
+      "drag": 0.34, "rolling": 8, "yawResponse": 2.6, "steerSpeed": 7,
+      "driftInitiateKmh": 95, "driftBoost": 1.0, "counterSteer": 0.8, "driftGripMult": 0.45,
+      "nitroBurn": 32, "nitroRegenDrift": 12, "nitroRegenAir": 16, "abs": true
     },
     {
       "id": "CX-01", "name": "Mirage X Concept", "class": "Concept", "drive": "AWD",
@@ -69,7 +93,11 @@
       "maxSteer": 31, "frontGrip": 9.8, "rearGrip": 9.6, "downforce": 2.0,
       "brakePower": 25000, "stability": 0.6,
       "nitroCapacity": 140, "nitroPower": 1.62,
-      "engineHz": [90, 400], "rasp": 0.4, "turbo": 0.7
+      "engineHz": [90, 400], "rasp": 0.4, "turbo": 0.7,
+      "massKg": 1350, "power": [0, 1, 0.5, 0.93, 0.8, 0.72, 0.95, 0.22, 1, 0.18],
+      "drag": 0.29, "rolling": 8, "yawResponse": 2.4, "steerSpeed": 7,
+      "driftInitiateKmh": 65, "driftBoost": 1.2, "counterSteer": 0.6, "driftGripMult": 0.32,
+      "nitroBurn": 22, "nitroRegenDrift": 20, "nitroRegenAir": 22, "abs": true
     },
     {
       "id": "CL-01", "name": "Heritage GT 72", "class": "Classic", "drive": "RWD",
@@ -79,7 +107,11 @@
       "maxSteer": 33, "frontGrip": 8.2, "rearGrip": 7.6, "downforce": 0.6,
       "brakePower": 17000, "stability": 0.45,
       "nitroCapacity": 100, "nitroPower": 1.5,
-      "engineHz": [60, 240], "rasp": 0.7, "turbo": 0.0
+      "engineHz": [60, 240], "rasp": 0.7, "turbo": 0.0,
+      "massKg": 1500, "power": [0, 1, 0.4, 0.88, 0.7, 0.62, 0.95, 0.30, 1, 0.24],
+      "drag": 0.38, "rolling": 11, "yawResponse": 1.8, "steerSpeed": 5,
+      "driftInitiateKmh": 60, "driftBoost": 1.25, "counterSteer": 0.4, "driftGripMult": 0.30,
+      "nitroBurn": 28, "nitroRegenDrift": 14, "nitroRegenAir": 18, "abs": false
     }
   ]
 }

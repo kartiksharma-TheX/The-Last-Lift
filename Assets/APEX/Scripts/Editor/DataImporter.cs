@@ -53,27 +53,15 @@ namespace Apex.Editor
 
         // ---- Vehicles ----
 
-        [Serializable] private class RosterFile { public VehicleRow[] vehicles; }
-        [Serializable]
-        private class VehicleRow
-        {
-            public string id, name, @class, drive, desc;
-            public int price, unlockLevel;
-            public float topSpeedKmh, zeroToHundred;
-            public int gearCount;
-            public float maxSteer, frontGrip, rearGrip, downforce, brakePower, stability;
-            public float nitroCapacity, nitroPower;
-            public float[] engineHz;
-            public float rasp, turbo;
-        }
-
         private static int ImportCars()
         {
             string path = $"{DataRoot}/Cars/roster.json";
             if (!File.Exists(path)) { Debug.LogWarning("[APEX] roster.json missing."); return 0; }
-            var roster = JsonUtility.FromJson<RosterFile>(File.ReadAllText(path));
+            // Single mapping (VehicleRoster.ApplyRow): imported assets, the
+            // runtime fallback and the handling tests share it by construction.
+            var roster = VehicleRoster.Parse(File.ReadAllText(path));
             int n = 0;
-            foreach (var row in roster.vehicles)
+            foreach (var row in roster)
             {
                 string assetPath = $"{CarDir}/{row.id}.asset";
                 var data = AssetDatabase.LoadAssetAtPath<VehicleData>(assetPath);
@@ -82,31 +70,7 @@ namespace Apex.Editor
                     data = ScriptableObject.CreateInstance<VehicleData>();
                     AssetDatabase.CreateAsset(data, assetPath);
                 }
-                data.VehicleId = row.id;
-                data.DisplayName = row.name;
-                if (Enum.TryParse(row.@class, out VehicleClass vc)) data.Class = vc;
-                if (Enum.TryParse(row.drive, out Drivetrain dt)) data.Drive = dt;
-                data.Description = row.desc;
-                data.PriceCredits = row.price;
-                data.UnlockLevel = row.unlockLevel;
-                data.TopSpeedKmh = row.topSpeedKmh;
-                data.ZeroToHundredSec = row.zeroToHundred;
-                data.GearCount = row.gearCount;
-                data.MaxSteerAngle = row.maxSteer;
-                data.FrontGrip = row.frontGrip;
-                data.RearGrip = row.rearGrip;
-                data.Downforce = row.downforce;
-                data.BrakePower = row.brakePower;
-                data.StabilityAssist = row.stability;
-                data.NitroCapacity = row.nitroCapacity;
-                data.NitroPowerMultiplier = row.nitroPower;
-                if (row.engineHz != null && row.engineHz.Length >= 2)
-                {
-                    data.EngineBaseHz = row.engineHz[0];
-                    data.EngineTopHz = row.engineHz[1];
-                }
-                data.EngineRasp = row.rasp;
-                data.TurboWhistle = row.turbo;
+                VehicleRoster.ApplyRow(data, row);
                 EditorUtility.SetDirty(data);
                 n++;
             }

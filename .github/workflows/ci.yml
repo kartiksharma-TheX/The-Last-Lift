@@ -120,6 +120,26 @@ jobs:
           bash Tools/ci_probe_image.sh base android > probe.out 2> image-probe-tests.log
           cat probe.out >> "$GITHUB_ENV"
           cat probe.out
+      - name: Import data assets (JSON -> generated .assets + Resources)
+        # Run 30-era bug class: zero .assets are versioned, so without this
+        # step VehicleDatabase/Races are missing and no race can start.
+        # -quit is fine here (only -runTests forbids it).
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -o pipefail
+          docker pull "$IMAGE"
+          chmod +x Tools/unity_entrypoint.sh
+          docker run --rm \
+            -v "$PWD:/project" -w /project \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            --entrypoint /project/Tools/unity_entrypoint.sh \
+            "$IMAGE" \
+            -batchmode -nographics -quit -projectPath /project \
+            -executeMethod Apex.Editor.DataImporter.ImportAll \
+            -logFile /project/unity-import.log 2>&1 | tee docker-import.log
+          grep -E "Data import complete" unity-import.log
       - name: Run EditMode tests
         continue-on-error: true
         env:
@@ -240,6 +260,23 @@ jobs:
           bash Tools/ci_probe_image.sh android > probe.out 2> image-probe-android.log
           cat probe.out >> "$GITHUB_ENV"
           cat probe.out
+      - name: Import data assets (JSON -> generated .assets + Resources)
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -o pipefail
+          docker pull "$IMAGE"
+          chmod +x Tools/unity_entrypoint.sh
+          docker run --rm \
+            -v "$PWD:/project" -w /project \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            --entrypoint /project/Tools/unity_entrypoint.sh \
+            "$IMAGE" \
+            -batchmode -nographics -quit -projectPath /project \
+            -executeMethod Apex.Editor.DataImporter.ImportAll \
+            -logFile /project/unity-import.log 2>&1 | tee docker-import.log
+          grep -E "Data import complete" unity-import.log
       - name: Build APK in Unity container (Phoenix-exact licence flow)
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -271,6 +308,8 @@ jobs:
             unity-android.log
             docker-android.log
             image-probe-android.log
+            unity-import.log
+            docker-import.log
           if-no-files-found: warn
 
   verify-android:
@@ -325,6 +364,23 @@ jobs:
           bash Tools/ci_probe_image.sh windows-mono windows-il2cpp windows > probe.out 2> image-probe-windows.log
           cat probe.out >> "$GITHUB_ENV"
           cat probe.out
+      - name: Import data assets (JSON -> generated .assets + Resources)
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -o pipefail
+          docker pull "$IMAGE"
+          chmod +x Tools/unity_entrypoint.sh
+          docker run --rm \
+            -v "$PWD:/project" -w /project \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            --entrypoint /project/Tools/unity_entrypoint.sh \
+            "$IMAGE" \
+            -batchmode -nographics -quit -projectPath /project \
+            -executeMethod Apex.Editor.DataImporter.ImportAll \
+            -logFile /project/unity-import.log 2>&1 | tee docker-import.log
+          grep -E "Data import complete" unity-import.log
       - name: Build Windows player in Unity container
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}

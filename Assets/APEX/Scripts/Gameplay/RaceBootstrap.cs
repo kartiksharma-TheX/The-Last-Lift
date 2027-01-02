@@ -25,7 +25,7 @@ namespace Apex.Gameplay
         private void Start()
         {
             var config = _configOverride != null ? _configOverride : RaceSelection.Load();
-            var vehicles = VehicleDatabase.Load();
+            var vehicles = VehicleRoster.LoadOrBuildFallback();
             var rivals = RivalDatabase.Load();
             var path = FindObjectOfType<TrackPath>();
             var race = RaceManager.Instance ?? FindObjectOfType<RaceManager>();

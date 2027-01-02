@@ -79,8 +79,19 @@ def main():
         ok = ok and all(150 <= c["topSpeedKmh"] <= 420 for c in roster)
         ok = ok and any(c["price"] == 0 for c in roster)
         check("data:roster", ok, f"{len(roster)} cars")
+        # Handling pass (#6): every row states every tuning key, so no car
+        # silently falls back to shared defaults; abs is an explicit bool.
+        hkeys = ["massKg", "power", "drag", "rolling", "yawResponse", "steerSpeed",
+                 "driftInitiateKmh", "driftBoost", "counterSteer", "driftGripMult",
+                 "nitroBurn", "nitroRegenDrift", "nitroRegenAir", "abs"]
+        hok = all(all(k in c for k in hkeys) for c in roster)
+        hok = hok and all(isinstance(c["abs"], bool) for c in roster)
+        hok = hok and all(len(c["power"]) >= 4 and len(c["power"]) % 2 == 0 for c in roster)
+        hok = hok and all(2.0 <= c["zeroToHundred"] <= 10.0 for c in roster)
+        check("data:roster-handling", hok, "14 tuning keys x 8 rows")
     except Exception as ex:
         check("data:roster", False, str(ex))
+        check("data:roster-handling", False, str(ex))
 
     try:
         rivals = json.loads(rd("Assets/APEX/Data/AI/rivals.json"))["rivals"]
@@ -185,7 +196,11 @@ def main():
         "Assets/APEX/Scripts/Vehicle/VehicleDatabase.cs",
         "Assets/APEX/Scripts/Vehicle/CarFactory.cs",
         "Assets/APEX/Scripts/Vehicle/CarModelBuilder.cs",
+        "Assets/APEX/Scripts/Vehicle/VehicleRoster.cs",
         "Assets/Tests/EditMode/CarModelBuilderTests.cs",
+        "Assets/Tests/EditMode/RosterTests.cs",
+        "Assets/Tests/PlayMode/HandlingTests.cs",
+        "Assets/Tests/PlayMode/TouchDriveTests.cs",
         "Assets/APEX/Scripts/AI/RivalDatabase.cs",
         "Assets/APEX/Scripts/UI/UiFactory.cs",
         "Assets/APEX/Scripts/UI/CareerUIController.cs",
@@ -244,9 +259,15 @@ def main():
               and "cancel-in-progress: false" in ci,
               "direct docker, no game-ci actions, no UNITY_LICENSE, never-cancel")
         # -quit is documented-unsupported with -runTests (runs 5-14: no XML);
-        # it must appear ONLY on the two player-build invocations.
-        check("ci:no-quit-on-runtests", ci_code.count("-quit") == 2,
-              f"{ci_code.count('-quit')} -quit flags (expect 2, builds only)")
+        # it must appear ONLY on non-test invocations: 2 player builds +
+        # 3 data imports (#6). Never beside -runTests.
+        check("ci:no-quit-on-runtests", ci_code.count("-quit") == 5,
+              f"{ci_code.count('-quit')} -quit flags (expect 5: 2 builds + 3 imports)")
+        # Zero .assets are versioned, so every Unity job must import data
+        # first or no race can start (missing VehicleDatabase). Exactly 3
+        # import invocations: test, android, windows.
+        check("ci:import-data", ci_code.count("DataImporter.ImportAll") == 3,
+              f"{ci_code.count('DataImporter.ImportAll')} import steps (expect 3)")
         # Release must pass assets space-safely and pin the tag to the built
         # commit (run 16: word-splitting on "APEX World Tour.exe" failed it).
         check("ci:release-assets-safe",

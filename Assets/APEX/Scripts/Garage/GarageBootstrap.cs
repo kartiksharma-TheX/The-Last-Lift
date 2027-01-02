@@ -20,7 +20,7 @@ namespace Apex.Garage
 
         private void Start()
         {
-            var db = VehicleDatabase.Load();
+            var db = VehicleRoster.LoadOrBuildFallback();
             var garage = GarageManager.Instance ?? FindObjectOfType<GarageManager>();
             if (db == null || garage == null)
             {
